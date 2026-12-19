@@ -1,3 +1,7 @@
+# Óptica Mena · F3-12 — Pacientes y privacidad
+
+**Node.js 26.x**, SQLite v37. [Guía y pendientes](docs/F3-12.md). Se conserva el modo demo Vercel.
+
 # Óptica Mena · F3-11-R4 — Modo demostración Vercel
 
 **Node.js 26.x**, SQLite v36. [Despliegue demo y configuración](docs/F3-11-R4-VERCEL.md). El modo local se conserva.
