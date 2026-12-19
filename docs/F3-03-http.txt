@@ -1,0 +1,1 @@
+HTTP compilado: MFA obligatorio sin datos antes de inscribir, cookie y no-store, TOTP reutilizado rechazado, aislamiento de sedes, revocación comprobada en status.

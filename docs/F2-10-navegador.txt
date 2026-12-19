@@ -1,0 +1,7 @@
+F2-10 — prueba de navegador intentada con npm run test:ui.
+El servidor Next.js compilado arrancó. Playwright no pudo iniciar Chromium:
+  /usr/bin/chromium: exec: /usr/lib/chromium/chromium: not found
+  exitCode=127
+No se ejecutó el escenario visual ni se generaron capturas/resultado AXE.
+El script incluye recepción multilínea y vista de deuda, además de las comprobaciones previas.
+Ejecutar VALIDAR_UI.cmd con Chromium disponible.

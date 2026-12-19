@@ -1,0 +1,7 @@
+Chromium listo http://127.0.0.1:43671
+Página abierta
+Sesión iniciada
+Vista stock
+Vista transfer
+Vista reserve
+F3-06-R navegador: paneles de doble conteo, informe PEPS/promedio local, tránsito y reservas visibles; consulta real del informe validada.

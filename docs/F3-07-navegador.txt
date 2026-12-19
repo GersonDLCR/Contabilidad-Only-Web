@@ -1,0 +1,5 @@
+Chromium listo http://127.0.0.1:34715
+Página abierta
+Sesión iniciada
+Vista purchase
+F3-07 navegador: formulario recepción, partidas, guía, cuotas y prorrateo; exportación CSV descargada.

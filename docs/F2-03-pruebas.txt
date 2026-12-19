@@ -1,0 +1,222 @@
+
+> contabilidad@0.1.0 verify
+> npm run lint -- --max-warnings=0 && npm run typecheck && npm test && npm run build && npm run smoke
+
+
+> contabilidad@0.1.0 lint
+> eslint --max-warnings=0
+
+
+> contabilidad@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+
+> contabilidad@0.1.0 test
+> node --test tests/*.test.mjs
+
+✔ E17: alertas conservan simultáneamente reposición y vencimiento (79.507757ms)
+✔ E17: ventana de 30 días inclusiva y exclusión de servicios (98.018845ms)
+✔ S/ 500 y adelanto. Entrega únicamente después del cobro (3.796548ms)
+✔ Rechazo de sobrepago (0.923477ms)
+✔ Devolución, movimiento físico y reembolso (1.228985ms)
+✔ Saldos contables y auxiliares (6.371443ms)
+✔ Reserva convertida en venta una sola vez (1.619482ms)
+✔ Transferencia conserva unidades (1.213393ms)
+✔ Protección de inventario (2.816965ms)
+✔ Bloqueo por cierre contable (1.554146ms)
+✔ Ventas no puede crear usuarios (0.786064ms)
+✔ Recetas históricas protegidas (0.971452ms)
+✔ Cotización vinculada y bloqueo de doble conversión (1.346262ms)
+✔ F2-02 · migración fallida conserva la versión y el historial (180.015658ms)
+✔ F2-02 · índices y protección del historial (97.893201ms)
+✔ F2-02 · recuperación, alteración y clave equivocada (237.426413ms)
+✔ F2-02 · cuatro procesos y 400 escrituras sin pérdidas (353.820437ms)
+✔ F2-03 · TOTP estándar, revocación y rechazo de reutilización (447.616458ms)
+✔ F2-03 · recuperación de contraseña exige dos códigos y consume la reserva (443.091619ms)
+✔ F2-03 · pérdida del dispositivo y sello de auditoría (255.8381ms)
+✔ F2-03 · límite de cuerpo y tráfico (18.632832ms)
+✔ Asiento compuesto, rechazo atómico y reversión conjunta (333.048568ms)
+✔ Venta USD, cambio de regla, cobro, ganancia y devolución (274.311664ms)
+✔ Compra USD y pago con pérdida realizada (231.226627ms)
+✔ Redondeo acumulado y líneas repetidas (0.503692ms)
+✔ E04-R · devolución USD con cobro parcial cancela saldo pendiente (180.761232ms)
+✔ E04-R · devolución USD sin cobros elimina saldo en ambas monedas (163.416882ms)
+✔ E07-R · venta especial USD conserva precio público y saldo contable (138.953267ms)
+✔ E14 · mayor arrastra apertura y balance patrimonial incluye movimientos anteriores (132.997324ms)
+✔ E08: ajuste en depósito y asiento por costo (104.460898ms)
+✔ E08: reserva vencida no se puede crear (90.521064ms)
+✔ E08: almacén inexistente no altera stock (64.479948ms)
+✔ E08: disponibilidad total y aviso de reserva vencida (66.641295ms)
+✔ E08-R: saldos locales reconstruidos y resumen por almacén (75.384676ms)
+✔ Laboratorio: transición controlada y bloqueo de orden lista (103.184758ms)
+✔ Garantía vinculada a la venta del mismo paciente (91.96767ms)
+✔ E02-R · respaldo consistente con WAL y restauración independiente (138.164113ms)
+✔ E02-R · rechaza respaldo inconsistente y limpia temporales (98.630217ms)
+✔ E02-R · no crea una base cuando falta el origen (0.453223ms)
+✔ E09: recepción en almacén elegido y deuda (100.18149ms)
+✔ E09: factura duplicada normalizada (71.017139ms)
+✔ E09: vencimiento anterior rechazado (73.526479ms)
+✔ E09: almacén inválido y sobrepago no alteran stock (62.495737ms)
+✔ E09: documento proveedor duplicado y correo inválido (55.99721ms)
+✔ E09: resumen proveedor y deuda vencida (70.350912ms)
+✔ E09-R: pagos mixtos inválidos no aplican abonos parciales (77.962497ms)
+✔ E09-R: separación de deuda vencida y vigente por proveedor (68.263539ms)
+✔ E16: rentabilidad distribuye base exacta sin perder céntimos (129.249331ms)
+✔ E16: rentabilidad excluye devoluciones y fechas fuera del periodo (78.519715ms)
+✔ E11: cotización vencida o de otro paciente no se convierte (105.188355ms)
+✔ E11: clasificación de cobranza y exclusión de devoluciones (65.038041ms)
+✔ E03 · actualización E02, invalidación de sesiones y rotación de contraseña anterior (292.007648ms)
+✔ E03 · dos empresas y dos sedes de una misma empresa no comparten ventas, inventario ni pacientes (364.506197ms)
+✔ E03 · lectura restringida y autorización real en el servidor (312.525231ms)
+✔ E03 · revocación selectiva, caducidad y cambio de clave (359.895713ms)
+✔ E03 · límite de intentos y bitácora sin secretos (298.988772ms)
+✔ E03 · recuperación de copia, credenciales temporales y suspensión (384.513548ms)
+✔ E05 · datos de identidad, duplicados y archivado reversible (162.701839ms)
+✔ E05 · vínculos y conservación del responsable de venta (152.44478ms)
+✔ E05 · Ventas conserva las notas privadas sin leerlas y respeta restricciones (234.668819ms)
+✔ E05 · contactos de otra sede y aislamiento de vínculos (155.370161ms)
+✔ E06 · atención vinculada, inmutable, privada y persistente (279.370208ms)
+✔ E07 · variantes, precios, códigos y estado comercial (142.816588ms)
+✔ E03-R · permiso de exportación independiente de lectura (218.139888ms)
+✔ E03-R · intentos con usuarios inexistentes comparten límite (309.591259ms)
+✔ E05-R · coincidencias de identidad sin fusión automática y fechas reales (137.4081ms)
+✔ E06-R · intervalos de 30 minutos y atención única por cita (214.149602ms)
+✔ E07-R · precio especial calculado en servidor y permiso de descuento (247.397459ms)
+✔ E15: asistencia válida, duración y duplicados (117.395678ms)
+✔ E15: liquidación inválida no crea comisión ni pago (67.479676ms)
+✔ E02 · esquema reproducible, 39 tablas, claves externas activas (120.445708ms)
+✔ E02 · migración sin alterar el archivo ni repetir semillas (122.382547ms)
+✔ E02 · no se importan datos huérfanos ni se inicia una demo encima (68.663519ms)
+✔ E02 · cobro, devolución, reserva, ajustes, transferencia y orden (117.596758ms)
+✔ E02 · activo, comisión, reversión y cierre de caja (114.683942ms)
+✔ E13: desglose simétrico de IGV y nota de crédito local (0.948611ms)
+✔ E13: correlativos locales no reutilizan huecos (0.818661ms)
+✔ Tesorería: transferencia interna conserva saldo agregado y cambia cuentas (98.222422ms)
+✔ Tesorería: conciliación cambia clasificación sin alterar saldo contable (57.717592ms)
+ℹ tests 79
+ℹ suites 0
+ℹ pass 79
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4759.629223
+
+> contabilidad@0.1.0 build
+> next build
+
+▲ Next.js 16.5.2 (Turbopack)
+✓ Running next.config.ts took 23ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 258ms
+  Running TypeScript ...
+  Finished TypeScript in 1360ms ...
+  Collecting page data using 6 workers ...
+  Generating static pages using 6 workers (0/5) ...
+  Generating static pages using 6 workers (1/5) 
+  Generating static pages using 6 workers (2/5) 
+  Generating static pages using 6 workers (3/5) 
+✓ Generating static pages using 6 workers (5/5) in 137ms
+Turbopack build encountered 3 warnings:
+./lib/vault.mjs:12:18
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m10 |[0m [36mfunction[0m key(create) {
+  [90m11 |[0m   [36mconst[0m path = keyPath();
+[33m[1m>[0m [90m12 |[0m   [36mif[0m (create && !existsSync(path) && !process.env.[33mMENA_KEY_FILE[0m) {
+  [90m   |[0m                  [33m[1m^^^^^^^^^^^^^^^^[0m
+  [90m13 |[0m     mkdirSync(dirname(path), {recursive:[36mtrue[0m, mode:[35m0o700[0m});
+  [90m14 |[0m     writeFileSync(path, randomBytes([35m32[0m), {flag:[32m"wx"[0m, mode:[35m0o600[0m});
+  [90m15 |[0m     console.log([32m"Guarda una copia segura y separada de la clave:"[0m, path);
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.existsSync(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import trace:
+  App Route:
+    ./lib/vault.mjs
+    ./lib/factors.mjs
+    ./lib/security.mjs
+    ./app/api/route.js
+
+
+./lib/vault.mjs:17:17
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m15 |[0m     console.log([32m"Guarda una copia segura y separada de la clave:"[0m, path);
+  [90m16 |[0m   }
+[33m[1m>[0m [90m17 |[0m   [36mconst[0m bytes = readFileSync(path);
+  [90m   |[0m                 [33m[1m^^^^^^^^^^^^^^^^^^[0m
+  [90m18 |[0m   [36mif[0m (bytes.length !== [35m32[0m) [36mthrow[0m [33mError[0m([32m"Clave de respaldo inválida"[0m);
+  [90m19 |[0m   [36mreturn[0m bytes;
+  [90m20 |[0m }
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.readFileSync(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import trace:
+  App Route:
+    ./lib/vault.mjs
+    ./lib/factors.mjs
+    ./lib/security.mjs
+    ./app/api/route.js
+
+
+./lib/vault.mjs:9:30
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m 7 |[0m ... [32m"./db-maintenance.mjs"[0m;
+  [90m 8 |[0m ...
+[33m[1m>[0m [90m 9 |[0m ...) => resolve(process.env.[33mMENA_KEY_FILE[0m || join(homedir(), [32m".mena"[0m, [32m"backup.key"[0m));
+  [90m   |[0m         [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m10 |[0m ...
+  [90m11 |[0m ...;
+  [90m12 |[0m ...ync(path) && !process.env.[33mMENA_KEY_FILE[0m) {
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import trace:
+  App Route:
+    ./lib/vault.mjs
+    ./lib/factors.mjs
+    ./lib/security.mjs
+    ./app/api/route.js
+
+
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api
+└ ƒ /api/status
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+> contabilidad@0.1.0 smoke
+> node scripts/smoke.mjs
+
+HTTP: Ventas con lectura de productos, sin permiso de exportación ni historial administrativo.
+Inicio correcto, SQLite temporal, sesión anónima y rechazo de origen externo.

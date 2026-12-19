@@ -1,0 +1,5 @@
+Chromium listo http://127.0.0.1:39219
+Página abierta
+Sesión iniciada
+Vista journal
+Recuperación después de recarga: dos respuestas perdidas, mismo UUID, un asiento, recibo confirmado.

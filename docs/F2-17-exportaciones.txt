@@ -1,0 +1,2 @@
+XLSX: abierto con openpyxl, 2 hojas, 75 filas, números y texto no ejecutable correctos.
+PDF: abierto con pypdf, 4 páginas; acentos, valores y registros finales verificados.

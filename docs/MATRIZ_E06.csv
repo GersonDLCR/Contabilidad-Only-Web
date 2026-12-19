@@ -1,0 +1,7 @@
+ID;Función;Verificación
+06-01;Migración SQLite v6;Pruebas existentes y nueva prueba E06
+06-02;Atención clínica vinculada;security.test.mjs
+06-03;Privacidad e inmutabilidad;security.test.mjs
+06-04;Estados de citas;security.test.mjs
+06-05;Validación de receta;Pruebas existentes y revisión de código
+06-06;Interfaz e impresión;Pendiente prueba en navegador

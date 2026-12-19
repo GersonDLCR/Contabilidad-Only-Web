@@ -1,0 +1,46 @@
+import {money,today} from '../lib/catalog.mjs';
+const vals=e=>Object.fromEntries(new FormData(e.currentTarget));
+const month=today().slice(0,7);
+function Grid({cols,rows}){return rows.length?<div className="overflow"><table><thead><tr>{cols.map(c=><th key={c} scope="col">{c}</th>)}</tr></thead><tbody>{rows.map((r,i)=><tr key={i}>{r.map((v,j)=><td key={j}>{v}</td>)}</tr>)}</tbody></table></div>:<p>Sin registros.</p>;}
+function Field({name,label=name,type="text",...props}){return <label>{label}<input name={name} type={type} required {...props}/></label>;}
+function Select({name,label=name,items,...props}){return <label>{label}<select name={name} required {...props}><option value="">Seleccionar…</option>{items.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>;}
+function Form({onSubmit,busy,label,children}){return <form className="inventory-form noPrint" onSubmit={onSubmit}>{children}<button className="primary" disabled={busy}>{label}</button></form>;}
+const choices=a=>a.map(x=>[x,x]);
+export function PayrollPanel({d,k,right,send,busy}){
+ const submit=(op,id)=>e=>{e.preventDefault();send({k,op,id,data:vals(e)});};
+ const emps=d.staff.map(x=>[x.id,x.Nombre]),name=e=>d.staff.find(x=>x.id===e)?.Nombre||e;
+ const emp=<Select name="Empleado" items={emps}/>,period=<Field name="Periodo" type="month" defaultValue={month}/>,amount=<Field name="Importe" label="Importe S/" type="number" min=".01" step=".01"/>,reason=<Field name="Motivo" minLength="3"/>,range=<><Field name="Inicio" type="date" defaultValue={today()}/><Field name="Fin" type="date" defaultValue={today()}/></>;
+ const personnel=right('staff','managePersonnel'),attendance=right('attendance','manageAttendance'),manage=right('commission','managePayroll'),settle=right('commission','settlePayroll')&&right('journal','create');
+ if(k==='staff'&&personnel)return <section className="inventory-panel"><h3>Contratos y áreas</h3>
+ <Form busy={busy} label="Crear área" onSubmit={submit('area21')}><Field name="Nombre" label="Área"/></Form>
+ <Form busy={busy} label="Registrar contrato" onSubmit={submit('contract21')}>{emp}<Select name="Area" label="Área" items={(d.Areas21||[]).map(x=>[x.id,x.name])}/><Field name="Cargo"/>{range}<Field name="Sueldo" label="Remuneración mensual S/" type="number" min=".01" step=".01"/><Field name="Minutos" label="Minutos diarios pactados" type="number" min="60" max="720" defaultValue="480"/><Select name="Pension" label="Sistema de pensión" items={choices(['AFP','ONP','Ninguno'])}/></Form>
+ <Grid cols={['Empleado','Cargo','Área','Inicio','Fin','Sueldo mensual','Pensión']} rows={(d.Contratos21||[]).map(x=>[name(x.employee),x.role,(d.Areas21||[]).find(a=>a.id===x.area)?.name,x.start,x.end,money(x.salary),x.pension])}/>
+ {!!d.SedesPersonal21?.length&&<><h4>Asignaciones a otras sedes</h4><Form busy={busy} label="Registrar asignación" onSubmit={submit('assign21')}>{emp}<Select name="Sede" items={d.SedesPersonal21.map(x=>[x.id,x.Sede])}/>{range}{reason}</Form><Grid cols={['Empleado','Sede','Inicio','Fin','Motivo']} rows={(d.Asignaciones21||[]).map(x=>[name(x.employee),d.SedesPersonal21.find(s=>s.id===x.destination)?.Sede||x.destination,x.start,x.end,x.reason])}/><p>Asignación informativa: la nómina se mantiene en la sede de origen.</p></>}
+ </section>;
+ if(k==='attendance')return <section className="inventory-panel"><h3>Asistencia de personal contratado</h3>
+ {attendance&&<><Form busy={busy} label="Registrar turno o incidencia" onSubmit={submit('shift21')}>{emp}<Field name="Fecha" type="date" max={today()} defaultValue={today()}/><Select name="Estado" items={choices(['Trabajado','Ausencia','Descanso','Vacaciones'])}/><Field name="Inicio" label="Inicio programado" type="time" defaultValue="09:00"/><Field name="Fin" label="Fin programado" type="time" defaultValue="17:00"/><Field name="Entrada" label="Entrada real" type="time" defaultValue="09:00"/><Field name="Salida" label="Salida real" type="time" defaultValue="17:00"/><Field name="Descanso" label="Descanso real (min)" type="number" min="0" max="360" defaultValue="0"/><Field name="Extra" label="Sobretiempo aprobado (min)" type="number" min="0" max="960" defaultValue="0"/></Form>
+ <Form busy={busy} label="Registrar vacaciones aprobadas" onSubmit={submit('vacation21')}>{emp}{range}{reason}</Form></>}
+ <Grid cols={['Empleado','Fecha','Situación','Programados min','Trabajados min','Tardanza min','Extra aprobado min']} rows={(d.Turnos21||[]).map(x=>[name(x.employee),x.day,x.kind,x.scheduled,x.worked,x.late,x.extra])}/>
+ <h4>Vacaciones registradas</h4><Grid cols={['Empleado','Inicio','Fin','Motivo']} rows={(d.Vacaciones21||[]).map(x=>[name(x.employee),x.start,x.end,x.reason])}/><p>Las incidencias no generan descuentos automáticos; registra únicamente descuentos autorizados en planilla.</p>
+ </section>;
+ if(k!=='commission'||!d.Planillas21)return null;
+ return <section className="inventory-panel purchase-layout"><h3>Planillas y remuneraciones</h3><p>Modelo de prueba parametrizable; los pagos son registros de transferencias ya realizadas. No es un cálculo legal certificado.</p>
+ {manage&&<><details><summary>Parámetros laborales por periodo</summary><Form busy={busy} label="Guardar versión" onSubmit={submit('policy21')}>{period}{[['AFP','AFP %'],['ONP','ONP %'],['Salud','Salud empleador %'],['CTS','Provisión CTS %'],['Gratificacion','Provisión gratificación %'],['Sobretiempo','Recargo sobretiempo %']].map(([n,l])=><Field key={n} name={n} label={l} type="number" min="0" max="100" step=".01"/>)}<Field name="Divisor" label="Divisor diario" type="number" min="1" max="31" defaultValue="30"/><Field name="Fuente" label="Fuente / régimen de prueba" minLength="5"/></Form><Grid cols={['Vigente desde','AFP %','ONP %','Salud %','CTS %','Grat. %','Extra %','Divisor','Fuente']} rows={d.Politicas21.map(x=>[x.period,x.afp/100,x.onp/100,x.health/100,x.cts/100,x.bonus/100,x.extra/100,x.divisor,x.source])}/></details>
+ <details><summary>Bonos, descuentos y tasas de comisión</summary><Form busy={busy} label="Registrar variable" onSubmit={submit('variable21')}>{emp}{period}<Select name="Tipo" items={choices(['Bono','Descuento'])}/>{amount}{reason}</Form>
+ <Form busy={busy} label="Guardar tasa vigente" onSubmit={submit('rate21')}>{emp}<Field name="Fecha" type="date" min={today()} defaultValue={today()}/><Field name="Tasa" label="Comisión %" type="number" min="0" max="100" step=".01"/>{reason}</Form>
+ <Form busy={busy} label="Guardar meta del mes" onSubmit={submit('goal21')}>{emp}{period}{amount}</Form>
+ <Grid cols={['Empleado','Periodo','Tipo','Importe','Motivo']} rows={d.Variables21.map(x=>[name(x.employee),x.period,x.kind,money(x.amount),x.reason])}/>
+ <Grid cols={['Empleado','Vigencia','Tasa %','Motivo']} rows={d.Tasas21.map(x=>[name(x.employee),x.day,x.rate/100,x.reason])}/>
+ <Grid cols={['Empleado','Periodo','Meta','Ventas netas gestionadas','Comisión neta']} rows={d.Metas21.map(x=>[name(x.employee),x.period,money(x.amount),money(x.base),money(x.commission)])}/>
+ <Grid cols={['Venta','Empleado','Fecha','Base','Tasa %','Comisión']} rows={d.Comisiones21.map(x=>[x.sale,name(x.employee),x.day,money(x.base),x.rate/100,money(x.amount)])}/>
+ <Grid cols={['Nota','Venta','Fecha','Base devuelta','Ajuste']} rows={d.AjustesComision21.map(x=>[x.doc,x.sale,x.day,money(x.base),money(-x.amount)])}/></details></>}
+ {settle&&<details><summary>Adelantos al personal</summary><Form busy={busy} label="Registrar adelanto transferido" onSubmit={submit('advance21')}>{emp}{amount}<Field name="Referencia" label="Referencia bancaria"/></Form><Grid cols={['Empleado','Fecha','Importe','Saldo','Referencia']} rows={d.Adelantos21.map(x=>[name(x.employee),x.day,money(x.amount),money(x.remaining),x.reference])}/></details>}
+ {manage&&<Form busy={busy} label="Calcular borrador mensual" onSubmit={submit('draft21')}>{emp}{period}</Form>}
+ {d.Planillas21.map(p=><article key={p.id}><h4>{name(p.employee)} · {p.period} · {p.state}</h4>
+ <Grid cols={['Básico','Horas extra','Bonos','Comisiones','Bruto','Pensión','Descuentos','Adelantos','Neto','Pendiente']} rows={[[p.detail.salary,p.detail.extra,p.detail.bonus,p.detail.commission,p.detail.gross,p.detail.pension,p.detail.deduction,p.detail.advances.reduce((n,x)=>n+x.amount,0),p.detail.net,p.remaining].map(money)]}/>
+ <p>Salud empleador {money(p.detail.health)} · CTS {money(p.detail.cts)} · gratificaciones {money(p.detail.grat)} · versión política {p.detail.policy}</p>
+ {p.state==='Borrador'&&manage&&<div className="tools noPrint"><button disabled={busy} onClick={()=>send({k,op:'refresh21',id:p.id,data:{}})}>Actualizar cálculo</button>{right('journal','create')&&<button className="primary" disabled={busy} onClick={()=>{if(confirm('¿Aprobar la nómina y contabilizar el devengo? El cálculo aprobado no puede modificarse.'))send({k,op:'approve21',id:p.id,data:{}});}}>Aprobar y contabilizar</button>}</div>}
+ {p.state==='Aprobada'&&settle&&<Form busy={busy} label="Registrar transferencia realizada" onSubmit={submit('payrollPay21',p.id)}>{amount}<Field name="Referencia" label="Referencia bancaria"/></Form>}
+ <Grid cols={['Fecha','Pago registrado','Referencia']} rows={d.Liquidaciones21.filter(x=>x.payroll===p.id).map(x=>[x.day,money(x.amount),x.reference])}/></article>)}
+ </section>;
+}

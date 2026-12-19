@@ -1,0 +1,1 @@
+Migración real v22 → v23, 593 tablas anteriores idénticas, historial preservado, una tabla nueva vacía, cuatro sedes, verifyAll correcto.

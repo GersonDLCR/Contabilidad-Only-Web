@@ -1,0 +1,3 @@
+Sede 1 : datos, asientos y contratos idénticos después de exportar.
+Sede 2 : datos, asientos y contratos idénticos después de exportar.
+Compatibilidad real F2-16 → F2-17: SQLite v21, estructura sin cambios, archivos de exportación generados.

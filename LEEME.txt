@@ -1,0 +1,4 @@
+Óptica Mena · F3-11-R3 · Conexión SIRE oficial de consulta (SQLite v36)
+Usa Node.js 26.x. Extrae en carpeta nueva. Ejecuta INICIAR_DEMO.cmd UNA VEZ; luego INICIAR.cmd.
+Usuario admin / Mena-Demo-2026! (solo pruebas). VALIDAR.cmd ejecuta pruebas.
+No sobrescribe data existente. Lee docs/F3-11-R3.md.

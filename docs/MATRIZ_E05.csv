@@ -1,0 +1,8 @@
+﻿ID;Función;Verificación
+05-01;Migración desde v4;Comparación de datos e integridad
+05-02;Identidad y duplicados;security.test.mjs
+05-03;Archivo reversible;security.test.mjs
+05-04;Vínculos y responsabilidad histórica;security.test.mjs
+05-05;Privacidad de notas y permisos;security.test.mjs
+05-06;Separación por sede;security.test.mjs
+05-07;Venta con pago familiar;Chromium

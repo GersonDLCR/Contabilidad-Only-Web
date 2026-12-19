@@ -1,0 +1,394 @@
+
+> contabilidad@0.1.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: S/ 500 y adelanto. Entrega únicamente después del cobro
+ok 1 - S/ 500 y adelanto. Entrega únicamente después del cobro
+  ---
+  duration_ms: 3.429459
+  type: 'test'
+  ...
+# Subtest: Rechazo de sobrepago
+ok 2 - Rechazo de sobrepago
+  ---
+  duration_ms: 0.746035
+  type: 'test'
+  ...
+# Subtest: Devolución, movimiento físico y reembolso
+ok 3 - Devolución, movimiento físico y reembolso
+  ---
+  duration_ms: 0.824613
+  type: 'test'
+  ...
+# Subtest: Saldos contables y auxiliares
+ok 4 - Saldos contables y auxiliares
+  ---
+  duration_ms: 2.552468
+  type: 'test'
+  ...
+# Subtest: Reserva convertida en venta una sola vez
+ok 5 - Reserva convertida en venta una sola vez
+  ---
+  duration_ms: 1.038877
+  type: 'test'
+  ...
+# Subtest: Transferencia conserva unidades
+ok 6 - Transferencia conserva unidades
+  ---
+  duration_ms: 1.947936
+  type: 'test'
+  ...
+# Subtest: Protección de inventario
+ok 7 - Protección de inventario
+  ---
+  duration_ms: 0.744062
+  type: 'test'
+  ...
+# Subtest: Bloqueo por cierre contable
+ok 8 - Bloqueo por cierre contable
+  ---
+  duration_ms: 0.853557
+  type: 'test'
+  ...
+# Subtest: Ventas no puede crear usuarios
+ok 9 - Ventas no puede crear usuarios
+  ---
+  duration_ms: 0.651021
+  type: 'test'
+  ...
+# Subtest: Recetas históricas protegidas
+ok 10 - Recetas históricas protegidas
+  ---
+  duration_ms: 0.708969
+  type: 'test'
+  ...
+# Subtest: Cotización vinculada y bloqueo de doble conversión
+ok 11 - Cotización vinculada y bloqueo de doble conversión
+  ---
+  duration_ms: 0.877113
+  type: 'test'
+  ...
+# (node:9029) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Asiento compuesto, rechazo atómico y reversión conjunta
+ok 12 - Asiento compuesto, rechazo atómico y reversión conjunta
+  ---
+  duration_ms: 279.71688
+  type: 'test'
+  ...
+# Subtest: Venta USD, cambio de regla, cobro, ganancia y devolución
+ok 13 - Venta USD, cambio de regla, cobro, ganancia y devolución
+  ---
+  duration_ms: 253.78065
+  type: 'test'
+  ...
+# Subtest: Compra USD y pago con pérdida realizada
+ok 14 - Compra USD y pago con pérdida realizada
+  ---
+  duration_ms: 268.245246
+  type: 'test'
+  ...
+# Subtest: Redondeo acumulado y líneas repetidas
+ok 15 - Redondeo acumulado y líneas repetidas
+  ---
+  duration_ms: 0.595798
+  type: 'test'
+  ...
+# Subtest: E04-R · devolución USD con cobro parcial cancela saldo pendiente
+ok 16 - E04-R · devolución USD con cobro parcial cancela saldo pendiente
+  ---
+  duration_ms: 269.071071
+  type: 'test'
+  ...
+# Subtest: E04-R · devolución USD sin cobros elimina saldo en ambas monedas
+ok 17 - E04-R · devolución USD sin cobros elimina saldo en ambas monedas
+  ---
+  duration_ms: 226.48032
+  type: 'test'
+  ...
+# Subtest: E07-R · venta especial USD conserva precio público y saldo contable
+ok 18 - E07-R · venta especial USD conserva precio público y saldo contable
+  ---
+  duration_ms: 200.598278
+  type: 'test'
+  ...
+# Subtest: E08: ajuste en depósito y asiento por costo
+ok 19 - E08: ajuste en depósito y asiento por costo
+  ---
+  duration_ms: 89.172177
+  type: 'test'
+  ...
+# Subtest: E08: reserva vencida no se puede crear
+ok 20 - E08: reserva vencida no se puede crear
+  ---
+  duration_ms: 71.230811
+  type: 'test'
+  ...
+# Subtest: E08: almacén inexistente no altera stock
+ok 21 - E08: almacén inexistente no altera stock
+  ---
+  duration_ms: 76.363943
+  type: 'test'
+  ...
+# Subtest: E08: disponibilidad total y aviso de reserva vencida
+ok 22 - E08: disponibilidad total y aviso de reserva vencida
+  ---
+  duration_ms: 88.827307
+  type: 'test'
+  ...
+# Subtest: E08-R: saldos locales reconstruidos y resumen por almacén
+ok 23 - E08-R: saldos locales reconstruidos y resumen por almacén
+  ---
+  duration_ms: 80.835049
+  type: 'test'
+  ...
+# Subtest: Laboratorio: transición controlada y bloqueo de orden lista
+ok 24 - Laboratorio: transición controlada y bloqueo de orden lista
+  ---
+  duration_ms: 119.629577
+  type: 'test'
+  ...
+# Subtest: Garantía vinculada a la venta del mismo paciente
+ok 25 - Garantía vinculada a la venta del mismo paciente
+  ---
+  duration_ms: 93.27972
+  type: 'test'
+  ...
+# (node:9072) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: E02-R · respaldo consistente con WAL y restauración independiente
+ok 26 - E02-R · respaldo consistente con WAL y restauración independiente
+  ---
+  duration_ms: 158.247078
+  type: 'test'
+  ...
+# Subtest: E02-R · rechaza respaldo inconsistente y limpia temporales
+ok 27 - E02-R · rechaza respaldo inconsistente y limpia temporales
+  ---
+  duration_ms: 130.742095
+  type: 'test'
+  ...
+# Subtest: E02-R · no crea una base cuando falta el origen
+ok 28 - E02-R · no crea una base cuando falta el origen
+  ---
+  duration_ms: 0.582208
+  type: 'test'
+  ...
+# Subtest: E09: recepción en almacén elegido y deuda
+ok 29 - E09: recepción en almacén elegido y deuda
+  ---
+  duration_ms: 110.073171
+  type: 'test'
+  ...
+# Subtest: E09: factura duplicada normalizada
+ok 30 - E09: factura duplicada normalizada
+  ---
+  duration_ms: 51.838547
+  type: 'test'
+  ...
+# Subtest: E09: vencimiento anterior rechazado
+ok 31 - E09: vencimiento anterior rechazado
+  ---
+  duration_ms: 69.745881
+  type: 'test'
+  ...
+# Subtest: E09: almacén inválido y sobrepago no alteran stock
+ok 32 - E09: almacén inválido y sobrepago no alteran stock
+  ---
+  duration_ms: 73.386371
+  type: 'test'
+  ...
+# Subtest: E09: documento proveedor duplicado y correo inválido
+ok 33 - E09: documento proveedor duplicado y correo inválido
+  ---
+  duration_ms: 68.267453
+  type: 'test'
+  ...
+# Subtest: E09: resumen proveedor y deuda vencida
+ok 34 - E09: resumen proveedor y deuda vencida
+  ---
+  duration_ms: 68.435817
+  type: 'test'
+  ...
+# Subtest: E09-R: pagos mixtos inválidos no aplican abonos parciales
+ok 35 - E09-R: pagos mixtos inválidos no aplican abonos parciales
+  ---
+  duration_ms: 72.574055
+  type: 'test'
+  ...
+# Subtest: E09-R: separación de deuda vencida y vigente por proveedor
+ok 36 - E09-R: separación de deuda vencida y vigente por proveedor
+  ---
+  duration_ms: 66.159537
+  type: 'test'
+  ...
+# Subtest: E11: cotización vencida o de otro paciente no se convierte
+ok 37 - E11: cotización vencida o de otro paciente no se convierte
+  ---
+  duration_ms: 107.965108
+  type: 'test'
+  ...
+# Subtest: E11: clasificación de cobranza y exclusión de devoluciones
+ok 38 - E11: clasificación de cobranza y exclusión de devoluciones
+  ---
+  duration_ms: 81.703779
+  type: 'test'
+  ...
+# (node:9105) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: E03 · actualización E02, invalidación de sesiones y rotación de contraseña anterior
+ok 39 - E03 · actualización E02, invalidación de sesiones y rotación de contraseña anterior
+  ---
+  duration_ms: 292.939948
+  type: 'test'
+  ...
+# Subtest: E03 · dos empresas y dos sedes de una misma empresa no comparten ventas, inventario ni pacientes
+ok 40 - E03 · dos empresas y dos sedes de una misma empresa no comparten ventas, inventario ni pacientes
+  ---
+  duration_ms: 391.632298
+  type: 'test'
+  ...
+# Subtest: E03 · lectura restringida y autorización real en el servidor
+ok 41 - E03 · lectura restringida y autorización real en el servidor
+  ---
+  duration_ms: 382.140679
+  type: 'test'
+  ...
+# Subtest: E03 · revocación selectiva, caducidad y cambio de clave
+ok 42 - E03 · revocación selectiva, caducidad y cambio de clave
+  ---
+  duration_ms: 391.423282
+  type: 'test'
+  ...
+# Subtest: E03 · límite de intentos y bitácora sin secretos
+ok 43 - E03 · límite de intentos y bitácora sin secretos
+  ---
+  duration_ms: 393.715643
+  type: 'test'
+  ...
+# Subtest: E03 · recuperación de copia, credenciales temporales y suspensión
+ok 44 - E03 · recuperación de copia, credenciales temporales y suspensión
+  ---
+  duration_ms: 448.954121
+  type: 'test'
+  ...
+# Subtest: E05 · datos de identidad, duplicados y archivado reversible
+ok 45 - E05 · datos de identidad, duplicados y archivado reversible
+  ---
+  duration_ms: 204.169266
+  type: 'test'
+  ...
+# Subtest: E05 · vínculos y conservación del responsable de venta
+ok 46 - E05 · vínculos y conservación del responsable de venta
+  ---
+  duration_ms: 181.970491
+  type: 'test'
+  ...
+# Subtest: E05 · Ventas conserva las notas privadas sin leerlas y respeta restricciones
+ok 47 - E05 · Ventas conserva las notas privadas sin leerlas y respeta restricciones
+  ---
+  duration_ms: 296.360515
+  type: 'test'
+  ...
+# Subtest: E05 · contactos de otra sede y aislamiento de vínculos
+ok 48 - E05 · contactos de otra sede y aislamiento de vínculos
+  ---
+  duration_ms: 192.056727
+  type: 'test'
+  ...
+# Subtest: E06 · atención vinculada, inmutable, privada y persistente
+ok 49 - E06 · atención vinculada, inmutable, privada y persistente
+  ---
+  duration_ms: 324.015425
+  type: 'test'
+  ...
+# Subtest: E07 · variantes, precios, códigos y estado comercial
+ok 50 - E07 · variantes, precios, códigos y estado comercial
+  ---
+  duration_ms: 170.913512
+  type: 'test'
+  ...
+# Subtest: E03-R · permiso de exportación independiente de lectura
+ok 51 - E03-R · permiso de exportación independiente de lectura
+  ---
+  duration_ms: 265.025637
+  type: 'test'
+  ...
+# Subtest: E03-R · intentos con usuarios inexistentes comparten límite
+ok 52 - E03-R · intentos con usuarios inexistentes comparten límite
+  ---
+  duration_ms: 399.708141
+  type: 'test'
+  ...
+# Subtest: E05-R · coincidencias de identidad sin fusión automática y fechas reales
+ok 53 - E05-R · coincidencias de identidad sin fusión automática y fechas reales
+  ---
+  duration_ms: 168.379474
+  type: 'test'
+  ...
+# Subtest: E06-R · intervalos de 30 minutos y atención única por cita
+ok 54 - E06-R · intervalos de 30 minutos y atención única por cita
+  ---
+  duration_ms: 208.166392
+  type: 'test'
+  ...
+# Subtest: E07-R · precio especial calculado en servidor y permiso de descuento
+ok 55 - E07-R · precio especial calculado en servidor y permiso de descuento
+  ---
+  duration_ms: 306.657998
+  type: 'test'
+  ...
+# (node:9111) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: E02 · esquema reproducible, 39 tablas, claves externas activas
+ok 56 - E02 · esquema reproducible, 39 tablas, claves externas activas
+  ---
+  duration_ms: 124.229627
+  type: 'test'
+  ...
+# Subtest: E02 · migración sin alterar el archivo ni repetir semillas
+ok 57 - E02 · migración sin alterar el archivo ni repetir semillas
+  ---
+  duration_ms: 92.76942
+  type: 'test'
+  ...
+# Subtest: E02 · no se importan datos huérfanos ni se inicia una demo encima
+ok 58 - E02 · no se importan datos huérfanos ni se inicia una demo encima
+  ---
+  duration_ms: 70.041848
+  type: 'test'
+  ...
+# Subtest: E02 · cobro, devolución, reserva, ajustes, transferencia y orden
+ok 59 - E02 · cobro, devolución, reserva, ajustes, transferencia y orden
+  ---
+  duration_ms: 132.764303
+  type: 'test'
+  ...
+# Subtest: E02 · activo, comisión, reversión y cierre de caja
+ok 60 - E02 · activo, comisión, reversión y cierre de caja
+  ---
+  duration_ms: 108.307724
+  type: 'test'
+  ...
+# Subtest: Tesorería: transferencia interna conserva saldo agregado y cambia cuentas
+ok 61 - Tesorería: transferencia interna conserva saldo agregado y cambia cuentas
+  ---
+  duration_ms: 89.31998
+  type: 'test'
+  ...
+# Subtest: Tesorería: conciliación cambia clasificación sin alterar saldo contable
+ok 62 - Tesorería: conciliación cambia clasificación sin alterar saldo contable
+  ---
+  duration_ms: 58.601382
+  type: 'test'
+  ...
+1..62
+# tests 62
+# suites 0
+# pass 62
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6274.832198

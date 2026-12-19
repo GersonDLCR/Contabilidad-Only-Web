@@ -1,0 +1,9 @@
+ID;Requisito;Comprobación;Resultado
+SEG-01;Configuración inicial sin clave pública;Instalación limpia y login;Conforme
+SEG-02;Administración de cuentas;Creación y suspensión;Conforme
+SEG-03;Permisos por operación;Prueba directa de acciones restringidas;Conforme
+SEG-04;Empresas y sucursales;Aislamiento operativo de tres sedes;Conforme
+SEG-05;Control de sesiones;Caducidad y revocación;Conforme
+SEG-06;Eventos;Historial de accesos y rechazos;Conforme
+SEG-07;Migración;Comparación E02 y E03;Conforme
+SEG-08;Continuidad;Restauración sin sesiones;Conforme

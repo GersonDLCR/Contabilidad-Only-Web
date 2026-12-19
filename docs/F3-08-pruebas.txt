@@ -1,0 +1,444 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> contabilidad@0.1.0 preverify
+> node scripts/preflight.mjs
+
+SQLite: 3.54.1
+Node: v26.15.1 | Plataforma: linux x64
+Lock SHA-256: 92cb940cd4959a2adab5cd6d6fd0637e675ff208171d95d212d928666402c1b3
+Entorno e instalación directa correctos.
+
+> contabilidad@0.1.0 verify
+> npm run lint -- --max-warnings=0 && npm run typecheck && npm test && npm run build && npm run smoke
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> contabilidad@0.1.0 lint
+> eslint --max-warnings=0
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> contabilidad@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> contabilidad@0.1.0 test
+> node --test tests/*.test.mjs
+
+✔ E17: alertas conservan simultáneamente reposición y vencimiento (104.191401ms)
+✔ E17: ventana de 30 días inclusiva y exclusión de servicios (103.85124ms)
+✔ F2-18: fecha Lima e inventario de retención no destructivo (37.906997ms)
+✔ F2-18: respaldo diario idempotente y recuperable (617.445884ms)
+✔ F3-02 demo: cuatro sedes, volumen de datos y relaciones verificadas (838.846213ms)
+✔ F3-02 demo: copia independiente sin sobrescritura y login local (1759.917267ms)
+✔ F3-02 concurrencia: conexión vigente no adquiere otro bloqueo de escritor (1493.751217ms)
+✔ S/ 500 y adelanto. Entrega únicamente después del cobro (3.886057ms)
+✔ Rechazo de sobrepago (1.305855ms)
+✔ Devolución, movimiento físico y reembolso (1.385415ms)
+✔ Saldos contables y auxiliares (13.785982ms)
+✔ Reserva convertida en venta una sola vez (2.05316ms)
+✔ Transferencia conserva unidades (1.191132ms)
+✔ Protección de inventario (1.012053ms)
+✔ Bloqueo por cierre contable (1.53529ms)
+✔ Ventas no puede crear usuarios (0.908908ms)
+✔ Recetas históricas protegidas (0.875277ms)
+✔ Cotización vinculada y bloqueo de doble conversión (1.359215ms)
+✔ F2-02 · migración fallida conserva la versión y el historial (331.901295ms)
+✔ F2-02 · índices y protección del historial (222.576448ms)
+✔ F2-02 · recuperación, alteración y clave equivocada (579.618852ms)
+✔ F2-02 · cuatro procesos y 400 escrituras sin pérdidas (636.376223ms)
+✔ F2-03 · TOTP estándar, revocación y rechazo de reutilización (785.361332ms)
+✔ F2-03 · recuperación de contraseña exige dos códigos y consume la reserva (811.287272ms)
+✔ F2-03 · pérdida del dispositivo y sello de auditoría (675.382989ms)
+✔ F2-03 · límite de cuerpo y tráfico (24.778573ms)
+✔ F2-04 · diferencia cambiaria sin realizar y saldos a fecha (1.968442ms)
+✔ F2-06 · consolidación conserva venta y auditoría, y bloquea reutilizar origen (863.053597ms)
+✔ F2-06 · consolidación rechaza vínculo activo de origen (530.372273ms)
+✔ F2-06 · consentimiento del menor, representación, canal del adulto y revocación (640.481478ms)
+✔ F2-06 · marca anterior no autoriza y permiso granular de consentimiento (824.858181ms)
+✔ F2-06 · importación CSV atómica y control de duplicados (428.134555ms)
+✔ F2-06 · verificación documental pierde vigencia al editar y coincidencias en sedes de la empresa (635.825014ms)
+✔ F2-06 · cambios de identidad suspenden consentimiento y representación (609.412117ms)
+✔ F2-07 · disponibilidad y duración con contigüidad, edición y bloqueo entre sedes (1085.262894ms)
+✔ F2-07 · cruces con nombres legados entre sedes y profesional estable tras cambio de nombre (952.554825ms)
+✔ F2-07 · historial de cruces heredados, no reescritura del original (519.377205ms)
+✔ F2-07 · consentimiento clínico, atestación autenticada y enmienda conservando original (1089.444885ms)
+✔ F2-07 · adjunto cifrado, recuperación, permisos, aislamiento y validación de formato (1037.247317ms)
+✔ F2-07 · revisión de recordatorio manual respeta autorización y guarda gestor (569.901799ms)
+✔ F2-07 · registro de atención con especialista de la cita y documento legado (901.817785ms)
+✔ F2-09 · conteo pendiente, aprobación contabilizada y bloqueo de conteo desactualizado (848.114544ms)
+✔ F2-09 · lotes reales, FEFO, vencidos excluidos, devolución conserva partida y costo conciliado (964.838472ms)
+✔ F2-09 · reservas en depósito, venta vinculada y liberación automática (761.361712ms)
+✔ F2-09 · stock máximo, revalorización de almacenes y rotación (517.189875ms)
+✔ F2-09 · traslado intersede atómico, lotes y cuenta puente (789.901223ms)
+✔ F2-09 · rol de contabilidad cuenta pero no aprueba, ventas no recibe costos (905.961834ms)
+✔ F2-09 · transferencia local conserva partida y no afecta contabilidad (524.880754ms)
+✔ F2-09 · traslado revertido en ambas sedes si el lote de destino es incompatible (851.359439ms)
+✔ F2-09 · stock inicial nuevo identifica solo el lote explícitamente registrado (613.866349ms)
+✔ F2-10 · solicitud, comparación, aprobación, orden y recepción parcial en dos facturas (1042.851751ms)
+✔ F2-10 · factura multilínea, prorrateo exacto, lotes y saldo (570.973483ms)
+✔ F2-10 · devolución parcialmente pagada produce crédito y resta stock de lote original (706.014835ms)
+✔ F2-10 · anticipo transferido, aplicación parcial, rechazo de exceso y conciliación 104/422 (659.291624ms)
+✔ F2-10 · verificación RUC y serie, duplicado canónico y registro de NC fiscal local (641.895725ms)
+✔ F2-10 · transacción revierte todas las líneas por lote incompatible y permisos (821.15376ms)
+✔ F2-10 · contexto de sucursal aislado y compra multilínea en esquema cualificado (875.906692ms)
+✔ F3-07 · revisión de cotización conserva original y orden parcial admite cierre expreso (866.07929ms)
+✔ F3-07 · varias partidas, prorrateo por unidades, cuotas exactas y devolución específica (755.230018ms)
+✔ F3-07 · serie unitaria recibida y devuelta con rechazo de duplicado (735.546378ms)
+✔ F3-07 · factura fiscal duplicada en otra sede de misma empresa (1025.413547ms)
+✔ F3-07-R · USD multilínea, equivalencia Caja y cronograma variable (759.602139ms)
+✔ F3-07-R · política por umbral, rechazo de compra directa y revisión de solicitud (1245.018477ms)
+✔ F3-07-R · nota fiscal multilínea atómica, consolidada y sin duplicidad (1143.64719ms)
+✔ F3-07-R · corte histórico concilia compras y pagos, no inventa saldo sin evidencia (524.829761ms)
+✔ F3-07-R · cuarentena de recepción bloquea venta hasta liberación (599.325721ms)
+✔ F3-07-R · reembolso de crédito disponible a cuenta bancaria PEN (673.881498ms)
+✔ F2-11 · cuentas, asignación, extracto independiente y conciliación exacta (999.686331ms)
+✔ F2-11 · USD auxiliar por moneda y tipo de cambio de asiento (761.152902ms)
+✔ F2-11 · transferencia conserva saldo agregado y rechaza fondos insuficientes (531.869096ms)
+✔ F2-11 · liquidación tarjeta, comisión y neto, sin duplicación (606.251769ms)
+✔ F2-11 · entrega, rendición y devolución de un fondo sin excedentes (634.343291ms)
+✔ F2-11 · apertura controlada, impedir egreso excesivo y arqueo con motivo (461.225697ms)
+✔ F2-11 · proyección y validación fecha de extracto (453.572107ms)
+✔ F2-11 · separación de permisos y aislamiento de cuentas y extractos por sede (1163.202761ms)
+✔ F3-08 · CSV atómico, desconciliar con motivo y cierre bancario protegido (1025.021466ms)
+✔ F3-08 · cuenta PEN asignada al cobrar y pagar, saldo individual controlado (992.236818ms)
+✔ F3-08 · lote de tarjeta con comisión agregada y abono único (859.380387ms)
+✔ F3-08 · reposición de fondo fijo, rendición con comprobante y cierre (774.239583ms)
+✔ F3-08 · diferencia de arqueo requiere otro administrador y permite apertura corregida (1432.902812ms)
+✔ F3-08 · escenario de liquidez con previsión editable por cancelación y cuotas (1066.109562ms)
+✔ F2-12 · cronograma por céntimos, cobro FIFO y exposición por responsable (856.934209ms)
+✔ F2-12 · límite de crédito y aprobación de uso único, rollback stock (801.734178ms)
+✔ F2-12 · campaña vigente calcula servidor, no acumula y deja historial (703.824989ms)
+✔ F2-12 · devoluciones parciales exactas, lotes, crédito y nota tributaria local (612.642669ms)
+✔ F2-12 · anticipo independiente y aplicación al mismo responsable sin movimiento bancario duplicado (733.240641ms)
+✔ F2-12 · devolución completa por notas, cancelación de orden y anticipo (645.669318ms)
+✔ F2-12 · USD conserva flujo anterior, futuro y retroactividad controlados (908.739524ms)
+✔ F2-12 · permisos y aislamiento por sede (1060.305053ms)
+✔ F2-12 · mora real bloquea nueva venta y aprobación exceptúa un solo saldo (970.888201ms)
+✔ F2-12 · base e IGV exactos en devolución sucesiva de venta mixta con descuento (954.780047ms)
+✔ F2-13 · laboratorio, materiales, calidad, factura y pago (1186.272683ms)
+✔ F2-13 · cobertura inmutable y garantías con decisión, reproceso y QA (876.580257ms)
+✔ F2-14 · perfil fiscal, XML sin firma, rechazo y aceptación local sin asientos (1222.48979ms)
+✔ F2-14 · nota parcial conserva original, céntimos y serie de referencia (1045.642349ms)
+✔ F2-14 · sin perfil, identidad inválida y series incompatibles no generan XML (1320.18547ms)
+✔ F2-14 · permisos fiscales separados, series únicas multisede (1699.274605ms)
+✔ F2-14 · moneda original USD preservada, XML restringido y conciliación de tickets (1365.416206ms)
+✔ F2-15 · estados por rubro, flujo y cuentas de orden/analíticas aisladas (685.018459ms)
+✔ F2-15 · activo lineal con residual, secuencia mensual y provisiones (858.968277ms)
+✔ F2-15 · presupuesto por centro y asiento de resultado; reasignación trazada (873.7487ms)
+✔ F2-15 · cierre anual bloquea periodo, resultado histórico y apertura sin duplicar (714.916236ms)
+✔ F2-15 · revaluación USD ganancia y pérdida, auxiliar intacto y reversión (834.630387ms)
+✔ F2-15 · consolidación de sedes autorizadas sin exponer fichas; permisos contables (1121.845822ms)
+✔ F2-16 · sueldo, sobretiempo nocturno, deducciones, devengo, pagos parciales e inmutabilidad (1037.884136ms)
+✔ F2-16 · comisión congelada, ajuste por devolución, meta, adelanto y permisos (1705.566972ms)
+✔ F2-16 · asignación multisede autorizada, aislamiento, permiso contable selectivo y cierre (1428.293541ms)
+✔ F2-17 · comparativo contable, costes indirectos y sedes autorizadas (1882.724721ms)
+✔ F2-17 · margen exacto por fecha de venta y nota, cuotas y morosidad (833.508647ms)
+✔ F2-17 · reportes clínicos y laboratorio agregados; denegación y formatos nativos (1629.671411ms)
+✔ F2-17 · devolución total histórica por documento, exportación auditada y referencia sin acceso (766.600989ms)
+✔ F2-19 · compra a crédito, venta, cobro, devolución y conciliación de auxiliares (870.311375ms)
+✔ F3-01 acepta Node 26 y rechaza ramas no homologadas (2.034992ms)
+✔ F3-01 detecta manifiesto y lock desincronizados (3.443742ms)
+✔ F3-01 detecta instalación ausente, alterada o sin ejecutables (3.745376ms)
+✔ F3-02: diagnóstico sin creación ni migración; ensayo conserva fuente (443.610309ms)
+✔ F3-02: migración v22 conserva operaciones y crea índices por sede (515.903406ms)
+✔ F3-02: rollback v22 si un índice entra en conflicto (159.448353ms)
+✔ F3-02: fuente histórica inconsistente se rechaza sin modificación ni destino residual (325.548519ms)
+✔ F3-02: respaldo diario corrupto no se acepta ni se sobreescribe (665.894935ms)
+F3-02 carga: [{"successes":6,"conflicts":3,"rejected":2},{"successes":5,"conflicts":2,"rejected":3},{"successes":8,"conflicts":0,"rejected":0},{"successes":5,"conflicts":1,"rejected":3}]
+✔ F3-02: cuatro procesos compiten por inventario y no venden stock inexistente (5046.008034ms)
+✔ F3-03: MFA obligatorio por rol, sin acceso anterior y sin desactivación (1194.070142ms)
+✔ F3-03: renovar reserva sin revincular; consumo, revocación y secreto intacto (1003.246573ms)
+✔ F3-03: configuración real, claves independientes, contraseñas y sesiones demo rechazadas (665.561725ms)
+✔ F3-03: demo real rechaza una contraseña conocida incluso cuando coincide con el hash (1594.929068ms)
+✔ F3-03: auditoría con clave externa independiente y alteración detectada (224.609906ms)
+✔ F3-03: cuotas independientes y techo compartido contra cookies aleatorias (3.478724ms)
+✔ F3-03: cada módulo de cuatro roles, permisos, dos sedes, secretos y revocación (3409.723875ms)
+✔ F3-04: misma solicitud de venta no duplica asiento, stock ni cobro; otro contenido rechazado (810.117558ms)
+✔ F3-04: fallo revierte también recibo de idempotencia; reintento corregido permitido (603.484969ms)
+✔ F3-04: BCRP valida series, fecha, ausencia de cotización y fallo de red (7.339654ms)
+✔ F3-04: importación atómica por sede preserva tasas pactadas y no duplica cotizaciones oficiales (854.371153ms)
+✔ F3-04: revaluación bancaria 10412 y reversión conservan unidades USD (514.296025ms)
+✔ F3-04: auxiliar histórico USD antes y después de pago parcial, con tasa pactada (564.681897ms)
+✔ F3-04: migrar plantilla v22 a v23 no toca original ni operaciones en las cuatro sedes (3791.779196ms)
+✔ F3-04: vista previa oficial vinculada a sesión, sede, fecha, valores y vencimiento (0.866103ms)
+✔ F3-04-R: aprobación por otro usuario, no autoaprobación, rechazo de repetición y propuesta desactualizada (1283.807543ms)
+✔ F3-04-R: cobro y pago USD en banco individual, cambio, saldo e integridad (817.270487ms)
+✔ F3-04-R: revaluación bancaria individual histórica y reversión conservan moneda original (818.007902ms)
+✔ F3-04-R: recuperación del recibo después de nueva sesión y aislamiento de sede (961.175938ms)
+✔ F3-05: contratos por fecha y prioridad, precios programados, promoción y evidencia congelada (969.105971ms)
+✔ F3-05: equivalencias en venta, cotización, reserva y transferencia; cambios históricos bloqueados (677.930785ms)
+✔ F3-05: validación física, consolidación supervisada sin mover historial, control de permiso (920.521921ms)
+✔ F3-05: catálogos aislados por sede y periodos consecutivos, nuevo establecimiento (584.7432ms)
+✔ F3-06 · sesión de conteo, captura ciega en sesión, revisión independiente y bloqueo de cambios (1409.66081ms)
+✔ F3-06 · cuarentena, lote obligatorio, disponibilidad, reservas y reporte (998.202949ms)
+✔ F3-06 · traslado solicitado y autorizado por segundo usuario en destino (1145.131822ms)
+✔ F3-06 · tarea externa libera reservas vencidas sin sesión y es idempotente (1167.944991ms)
+✔ F3-06-R · partida reservada no se vende a otro cliente; división, reasignación y venta parcial (1011.264255ms)
+✔ F3-06-R · series unitarias, duplicado y salida explícita (655.467631ms)
+✔ F3-06-R · doble conteo privado por lote, aprobación independiente (1154.906893ms)
+✔ F3-06-R · tránsito, recepción parcial y devolución del saldo (1570.995448ms)
+✔ F3-06-R · capas PEPS, compra a costo distinto y propuestas no duplicadas (601.673583ms)
+✔ F3-06-R · duplicado de serie en otra sede se rechaza sin afectar ambos inventarios (580.317995ms)
+✔ Asiento compuesto, rechazo atómico y reversión conjunta (632.428863ms)
+✔ Venta USD, cambio de regla, cobro, ganancia y devolución (554.980965ms)
+✔ Compra USD y pago con pérdida realizada (649.263978ms)
+✔ Redondeo acumulado y líneas repetidas (0.731431ms)
+✔ E04-R · devolución USD con cobro parcial cancela saldo pendiente (786.322215ms)
+✔ E04-R · devolución USD sin cobros elimina saldo en ambas monedas (541.445084ms)
+✔ E07-R · venta especial USD conserva precio público y saldo contable (377.540655ms)
+✔ E14 · mayor arrastra apertura y balance patrimonial incluye movimientos anteriores (371.832885ms)
+✔ F2-04 · cierre con instantánea, motivo y bloqueo histórico (511.027674ms)
+✔ F2-04 · evidencia de cotización y cuenta bancaria por moneda (422.032598ms)
+✔ F2-04 · conciliación bancaria revela diferencia manual (730.203069ms)
+✔ F2-04 · pagos parciales USD conservan céntimos de la deuda (451.232126ms)
+✔ E08: ajuste en depósito y asiento por costo (161.302965ms)
+✔ E08: reserva vencida no se puede crear (129.728994ms)
+✔ E08: almacén inexistente no altera stock (100.650673ms)
+✔ E08: disponibilidad total y aviso de reserva vencida (92.335447ms)
+✔ E08-R: saldos locales reconstruidos y resumen por almacén (76.921931ms)
+✔ Laboratorio: transición controlada y bloqueo de orden lista (151.086834ms)
+✔ Garantía vinculada a la venta del mismo paciente (99.723953ms)
+✔ E02-R · respaldo consistente con WAL y restauración independiente (430.970704ms)
+✔ E02-R · rechaza respaldo inconsistente y limpia temporales (272.464547ms)
+✔ E02-R · no crea una base cuando falta el origen (0.583237ms)
+✔ E09: recepción en almacén elegido y deuda (127.753898ms)
+✔ E09: factura duplicada normalizada (75.641349ms)
+✔ E09: vencimiento anterior rechazado (68.183318ms)
+✔ E09: almacén inválido y sobrepago no alteran stock (72.250162ms)
+✔ E09: documento proveedor duplicado y correo inválido (80.528372ms)
+✔ E09: resumen proveedor y deuda vencida (112.575325ms)
+✔ E09-R: pagos mixtos inválidos no aplican abonos parciales (84.888773ms)
+✔ E09-R: separación de deuda vencida y vigente por proveedor (102.319364ms)
+✔ E16: rentabilidad distribuye base exacta sin perder céntimos (142.180314ms)
+✔ E16: rentabilidad excluye devoluciones y fechas fuera del periodo (98.68829ms)
+✔ E11: cotización vencida o de otro paciente no se convierte (155.922249ms)
+✔ E11: clasificación de cobranza y exclusión de devoluciones (138.400476ms)
+✔ E03 · actualización E02, invalidación de sesiones y rotación de contraseña anterior (776.218803ms)
+✔ E03 · dos empresas y dos sedes de una misma empresa no comparten ventas, inventario ni pacientes (1103.246264ms)
+✔ E03 · lectura restringida y autorización real en el servidor (635.87448ms)
+✔ E03 · revocación selectiva, caducidad y cambio de clave (1071.722287ms)
+✔ E03 · límite de intentos y bitácora sin secretos (691.409263ms)
+✔ E03 · recuperación de copia, credenciales temporales y suspensión (755.229599ms)
+✔ E05 · datos de identidad, duplicados y archivado reversible (446.22168ms)
+✔ E05 · vínculos y conservación del responsable de venta (696.840023ms)
+✔ E05 · Ventas conserva las notas privadas sin leerlas y respeta restricciones (435.815304ms)
+✔ E05 · contactos de otra sede y aislamiento de vínculos (572.570298ms)
+✔ E06 · atención vinculada, inmutable, privada y persistente (1072.726906ms)
+✔ E07 · variantes, precios, códigos y estado comercial (419.879547ms)
+✔ E03-R · permiso de exportación independiente de lectura (560.094231ms)
+✔ E03-R · intentos con usuarios inexistentes comparten límite (701.473512ms)
+✔ E05-R · coincidencias de identidad sin fusión automática y fechas reales (655.088735ms)
+✔ E06-R · intervalos de 30 minutos y atención única por cita (603.083636ms)
+✔ E07-R · precio especial calculado en servidor y permiso de descuento (608.415938ms)
+✔ F2-08 · lista automática, promociones inclusivas y atributos persistentes (956.492541ms)
+✔ F2-08 · conversion congela oferta y rechaza manipulación (558.332341ms)
+✔ F2-08 · compra en caja conserva cantidad original y stock base (469.847ms)
+✔ F2-08 · convenio habitual y prioridad explícita del paciente (437.572184ms)
+✔ F2-08 · candidatos históricos sin fusión y corrección auditada (842.513928ms)
+✔ E15: asistencia válida, duración y duplicados (168.763009ms)
+✔ E15: liquidación inválida no crea comisión ni pago (168.613235ms)
+✔ E02 · esquema reproducible, 39 tablas, claves externas activas (273.916608ms)
+✔ E02 · migración sin alterar el archivo ni repetir semillas (249.59882ms)
+✔ E02 · no se importan datos huérfanos ni se inicia una demo encima (104.676046ms)
+✔ E02 · cobro, devolución, reserva, ajustes, transferencia y orden (172.771399ms)
+✔ E02 · activo, comisión, reversión y cierre de caja (128.683136ms)
+✔ E13: desglose simétrico de IGV y nota de crédito local (1.253847ms)
+✔ E13: correlativos locales no reutilizan huecos (1.965287ms)
+✔ Tesorería: transferencia interna conserva saldo agregado y cambia cuentas (240.335196ms)
+✔ Tesorería: conciliación cambia clasificación sin alterar saldo contable (84.415881ms)
+ℹ tests 221
+ℹ suites 0
+ℹ pass 221
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31670.031552
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> contabilidad@0.1.0 build
+> next build
+
+▲ Next.js 16.5.2 (Turbopack)
+✓ Running next.config.ts took 65ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 5.5s
+  Running TypeScript ...
+  Finished TypeScript in 2.3s ...
+  Collecting page data using 6 workers ...
+  Generating static pages using 6 workers (0/5) ...
+  Generating static pages using 6 workers (1/5) 
+  Generating static pages using 6 workers (2/5) 
+  Generating static pages using 6 workers (3/5) 
+✓ Generating static pages using 6 workers (5/5) in 799ms
+Turbopack build encountered 5 warnings:
+./lib/security-config.mjs:19:40
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m17 |[0m ...[36mnction[0m validateExternalKey(path,root=process.cwd()){
+  [90m18 |[0m ...h||!isAbsolute(path))[36mthrow[0m [33mError[0m([32m"Configura una ruta absoluta de clave externa."[0m);
+[33m[1m>[0m [90m19 |[0m ...ctual=realpathSync(path),base=realpathSync(resolve(root)),rel=relative(base,actual);
+  [90m   |[0m                                  [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m20 |[0m ...==[32m""[0m||(!rel.startsWith([32m".."[0m+(process.platform===[32m"win32"[0m?[32m"\\"[0m:[32m"/"[0m))&&rel!==[32m".."[0m&&!isAbso...
+  [90m21 |[0m ...tat=statSync(actual);
+  [90m22 |[0m ...t.isFile()||stat.size!==[35m32[0m)[36mthrow[0m [33mError[0m([32m"La clave debe ser un archivo de 32 bytes."[0m);
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.realpathSync(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import trace:
+  App Route:
+    ./lib/security-config.mjs
+    ./app/api/status/route.js
+
+
+./lib/security-config.mjs:19:53
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m17 |[0m ... validateExternalKey(path,root=process.cwd()){
+  [90m18 |[0m ...Absolute(path))[36mthrow[0m [33mError[0m([32m"Configura una ruta absoluta de clave externa."[0m);
+[33m[1m>[0m [90m19 |[0m ...realpathSync(path),base=realpathSync(resolve(root)),rel=relative(base,actual);
+  [90m   |[0m                                         [33m[1m^^^^^^^^^^^^^[0m
+  [90m20 |[0m ...(!rel.startsWith([32m".."[0m+(process.platform===[32m"win32"[0m?[32m"\\"[0m:[32m"/"[0m))&&rel!==[32m".."[0m&&!isAbsolute(r...
+  [90m21 |[0m ...atSync(actual);
+  [90m22 |[0m ...le()||stat.size!==[35m32[0m)[36mthrow[0m [33mError[0m([32m"La clave debe ser un archivo de 32 bytes."[0m);
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import trace:
+  App Route:
+    ./lib/security-config.mjs
+    ./app/api/status/route.js
+
+
+./lib/vault.mjs:13:18
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m11 |[0m [36mfunction[0m key(create) {
+  [90m12 |[0m   [36mconst[0m path = keyPath();
+[33m[1m>[0m [90m13 |[0m   [36mif[0m (create && !existsSync(path) && !process.env.[33mMENA_KEY_FILE[0m) {
+  [90m   |[0m                  [33m[1m^^^^^^^^^^^^^^^^[0m
+  [90m14 |[0m     mkdirSync(dirname(path), {recursive:[36mtrue[0m, mode:[35m0o700[0m});
+  [90m15 |[0m     [36mtry[0m {
+  [90m16 |[0m       writeFileSync(path, randomBytes([35m32[0m), {flag:[32m"wx"[0m, mode:[35m0o600[0m});
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.existsSync(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./lib/vault.mjs
+    ./lib/security-config.mjs
+    ./app/api/status/route.js
+
+  #2 [App Route]:
+    ./lib/vault.mjs
+    ./lib/factors.mjs
+    ./lib/security.mjs
+    ./app/api/route.js
+
+
+./lib/vault.mjs:20:17
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m18 |[0m     } [36mcatch[0m(e) { [36mif[0m(e.code!==[32m"EEXIST"[0m) [36mthrow[0m e; }
+  [90m19 |[0m   }
+[33m[1m>[0m [90m20 |[0m   [36mconst[0m bytes = readFileSync(path);
+  [90m   |[0m                 [33m[1m^^^^^^^^^^^^^^^^^^[0m
+  [90m21 |[0m   [36mif[0m (bytes.length !== [35m32[0m) [36mthrow[0m [33mError[0m([32m"Clave de respaldo inválida"[0m);
+  [90m22 |[0m   [36mreturn[0m bytes;
+  [90m23 |[0m }
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.readFileSync(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./lib/vault.mjs
+    ./lib/security-config.mjs
+    ./app/api/status/route.js
+
+  #2 [App Route]:
+    ./lib/vault.mjs
+    ./lib/factors.mjs
+    ./lib/security.mjs
+    ./app/api/route.js
+
+
+./lib/vault.mjs:10:30
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m 8 |[0m ...rePlain } [36mfrom[0m [32m"./db-maintenance.mjs"[0m;
+  [90m 9 |[0m ...
+[33m[1m>[0m [90m10 |[0m ...) => resolve(process.env.[33mMENA_KEY_FILE[0m || join(homedir(), [32m".mena"[0m, [32m"backup.key"[0m));
+  [90m   |[0m         [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m11 |[0m ...
+  [90m12 |[0m ...;
+  [90m13 |[0m ...ync(path) && !process.env.[33mMENA_KEY_FILE[0m) {
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./lib/vault.mjs
+    ./lib/security-config.mjs
+    ./app/api/status/route.js
+
+  #2 [App Route]:
+    ./lib/vault.mjs
+    ./lib/factors.mjs
+    ./lib/security.mjs
+    ./app/api/route.js
+
+
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api
+└ ƒ /api/status
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> contabilidad@0.1.0 smoke
+> node scripts/smoke.mjs
+
+HTTP: Ventas con lectura de productos, sin permiso de exportación ni historial administrativo.
+Inicio correcto, SQLite temporal, sesión anónima y rechazo de origen externo.

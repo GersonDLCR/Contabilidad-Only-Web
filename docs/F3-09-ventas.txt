@@ -1,0 +1,24 @@
+✔ F2-12 · cronograma por céntimos, cobro FIFO y exposición por responsable (454.238956ms)
+✔ F2-12 · límite de crédito y aprobación de uso único, rollback stock (524.843791ms)
+✔ F2-12 · campaña vigente calcula servidor, no acumula y deja historial (427.27312ms)
+✔ F2-12 · devoluciones parciales exactas, lotes, crédito y nota tributaria local (347.148787ms)
+✔ F2-12 · anticipo independiente y aplicación al mismo responsable sin movimiento bancario duplicado (446.347912ms)
+✔ F2-12 · devolución completa por notas, cancelación de orden y anticipo (323.847398ms)
+✔ F2-12 · USD conserva flujo anterior, futuro y retroactividad controlados (443.173113ms)
+✔ F2-12 · permisos y aislamiento por sede (529.965804ms)
+✔ F2-12 · mora real bloquea nueva venta y aprobación exceptúa un solo saldo (382.954898ms)
+✔ F2-12 · base e IGV exactos en devolución sucesiva de venta mixta con descuento (398.504277ms)
+✔ F3-09 · cronograma personalizado, reprogramación y cobro acumulado (425.418578ms)
+✔ F3-09 · mensual conserva fin de mes, mora y seguimiento de contacto (277.963789ms)
+✔ F3-09 · política de crédito por sede, revocación y segregación de aprobación (630.631502ms)
+✔ F3-09 · campaña segmentada, presupuesto, máximo de usos y descuento máximo (415.0597ms)
+✔ F3-09 · reembolso de crédito cliente con egreso bancario y partida doble (309.34867ms)
+✔ F3-09 · revisión de cotización conserva versión y bloquea conversión anterior (301.558822ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6825.76945

@@ -1,0 +1,8 @@
+﻿ID;Función;Evidencia
+04-01;Migración de dos sedes;Prueba local y db:check
+04-02;Asiento compuesto y reversión;finance.test.mjs
+04-03;Control de periodo;finance.test.mjs
+04-04;Cobro USD y devolución con regla histórica;finance.test.mjs
+04-05;Compra y pérdida de cambio;finance.test.mjs
+04-06;Redondeo y duplicados;finance.test.mjs
+04-07;Balance y reglas;Chromium y capturas

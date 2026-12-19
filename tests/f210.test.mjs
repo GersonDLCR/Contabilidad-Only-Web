@@ -1,0 +1,245 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {execute} from '../lib/security.mjs';
+import {openDB,verifyAll} from '../lib/sites.mjs';
+import {today} from '../lib/catalog.mjs';
+import {validRuc} from '../lib/purchases-more.mjs';
+import {derive} from '../lib/views.mjs';
+const day=n=>new Date(Date.parse(today())+n*86400000).toISOString().slice(0,10);
+function fixture(t){
+ const dir=mkdtempSync(join(tmpdir(),'mena-f210-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const Clave='Mena-F210-Pruebas';
+ execute({op:'setup',Clave},'',dir);
+ function login(Usuario='admin',password=Clave,nueva){
+  const init=execute({op:'login',Usuario,Clave:password,nueva},'',dir);assert(init.cookie,init.body.error);
+  let state=init.body;
+  function send(cmd,ok=true){
+   const result=execute(cmd?{site:state.me.site,sid:state.me.sid,version:state.db.version,...cmd}:null,init.cookie,dir);
+   assert.equal(result.status,ok?200:400,result.body.error);
+   if(result.body.me)state=result.body;
+   return ok?state.db:result.body;
+  }
+  send.state=()=>state;return send;
+ }
+ const send=login();
+ const d=()=>send.state().db;
+ const pData={Nombre:'Producto ficticio F209',SKU:'F209-P',Categoría:'Contacto',Precio:100,Costo:20,Stock:0,Mínimo:1,Máximo:15,Imagen:'Sin foto',Unidad:'Unidad',Activo:'Sí'};
+ const prod=(data={})=>send({k:'prod',data:{...pData,...data}}).prod[0];
+ const adjust=(p,w,n,extra={},ok=true)=>send({k:'adjust',data:{Fecha:today(),Producto:p.id,Tipo:n>0?'Entrada':'Salida',Cantidad:Math.abs(n),Motivo:'Prueba física',Almacén:w,...extra}},ok);
+ const purchase=(p,w,n,extra={},ok=true)=>send({k:'purchase',data:{Fecha:today(),Proveedor:d().vendor[0].id,Factura:'F209-'+Math.random().toString(36).slice(2),Producto:p.id,Cantidad:n,Total:n*23.6,Vence:today(),Almacén:w,...extra}},ok);
+ const sell=(p,w,n,extra={},ok=true)=>send({k:'pos',data:{Fecha:today(),Paciente:d().pac[0].id,Vendedor:d().staff[0].id,Documento:'Ticket',Detalle:[{product:p.id,q:n}],Almacén:w,...extra}},ok);
+ const reserve=(p,w,n,extra={},ok=true)=>send({k:'reserve',data:{Paciente:d().pac[0].id,Producto:p.id,Cantidad:n,Vence:day(1),Almacén:w,...extra}},ok);
+ const verify=()=>{const sql=openDB(dir);verifyAll(sql);sql.close();};
+ return {send,d,dir,prod,adjust,purchase,sell,reserve,verify,login,pData};
+}
+const line=(p,q,price,w,lot='')=>({Producto:p.id,Cantidad:q,Precio:price,Almacén:w,LotePartida:lot,VencePartida:lot?day(30):''});
+const receive=(send,d,ls,extra={},ok=true)=>send({k:'purchase',op:'receive15',data:{Proveedor:d().vendor[0].id,TipoDocumento:'Referencia interna',Factura:'COMP-'+Math.random().toString(36).slice(2),Fecha:today(),Vence:day(30),Lineas:ls,...extra}},ok);
+test('F2-10 · solicitud, comparación, aprobación, orden y recepción parcial en dos facturas',t=>{
+ const {send,d,prod,verify}=fixture(t),p=prod(),q=prod({SKU:'F210-B'}),w=d().principal;
+ let r=send({k:'purchase',op:'request15',data:{Motivo:'Reposición de contacto',Lineas:[line(p,5,0,w),line(q,4,0,w)]}}).SolicitudesCompra[0];
+ send({k:'purchase',op:'offer15',id:r.id,data:{Proveedor:d().vendor[0].id,Vence:day(5),Plazo:30,Referencia:'COT-01',Lineas:[line(p,5,10,w),line(q,4,20,w)]}},false);
+ send({k:'purchase',op:'approveRequest15',id:r.id,data:{Motivo:'Demanda confirmada'}});
+ const offer=(v,price)=>send({k:'purchase',op:'offer15',id:r.id,data:{Proveedor:v.id,Vence:day(5),Plazo:30,Referencia:'COT-01',Lineas:[line(p,5,price,w),line(q,4,20,w)]}});
+ offer(d().vendor[0],10);
+ const v=d().vendor[1]||send({k:'vendor',data:{Nombre:'Otro proveedor'}}).vendor[0];offer(v,11);
+ r=d().SolicitudesCompra[0];assert.equal(r.offers.length,2);
+ const o=send({k:'purchase',op:'order15',id:r.offers[0].id,data:{Motivo:'Oferta de menor precio'}}).OrdenesCompra[0];
+ assert.equal(o.status,'Emitida');
+ send({k:'purchase',op:'order15',id:r.offers[1].id,data:{Motivo:'No debe duplicar'}},false);
+ receive(send,d,[line(p,6,1,w)],{Orden:o.id},false);
+ let x=receive(send,d,[line(p,3,1,w,'L-A'),line(q,2,1,w,'L-B')],{Orden:o.id,Factura:'F210-A'});
+ assert.equal(x.purchase[0].Total,7000);assert.equal(x.purchase[0].Vence,day(30));assert.equal(x.OrdenesCompra[0].status,'Parcial');
+ x=receive(send,d,[line(p,2,999,w,'L-A'),line(q,2,999,w,'L-B')],{Orden:o.id,Factura:'F210-B'});
+ assert.equal(x.purchase[0].Total,6000);assert.equal(x.OrdenesCompra[0].status,'Recibida');
+ assert.equal(x.prod.find(a=>a.id===p.id).Stock,5);assert.equal(x.prod.find(a=>a.id===q.id).Stock,4);verify();
+});
+test('F2-10 · factura multilínea, prorrateo exacto, lotes y saldo',t=>{
+ const {send,d,prod,verify}=fixture(t),p=prod(),q=prod({SKU:'F210-C'}),w=d().principal,dep=d().warehouse.find(x=>x.id!==w).id;
+ const x=receive(send,d,[line(p,3,'10.01',w,'L-X'),line(q,2,'5.78',dep,'L-Y')],{Recargo:'2.07',MotivoRecargo:'Flete en misma factura',Transferencia:'4.00'});
+ const a=x.purchase[0],ls=a.Recepción.lines;assert.equal(a.Total,4366);assert.equal(a.Saldo,3966);
+ assert.equal(ls.reduce((n,l)=>n+l.extra,0),207);assert.equal(ls.reduce((n,l)=>n+l.base,0),4366);
+ assert.equal(x.prod.find(r=>r.id===q.id).Partidas.find(l=>l.Lote==='L-Y').Cantidad,2);
+ assert.equal(derive(x).review.find(r=>r.id==='Inventario · 201').Diferencia,0);assert.equal(derive(x).review.find(r=>r.id==='Proveedores · 421').Diferencia,0);verify();
+});
+test('F2-10 · devolución parcialmente pagada produce crédito y resta stock de lote original',t=>{
+ const {send,d,prod,verify}=fixture(t),p=prod(),w=d().principal;
+ const r=receive(send,d,[line(p,4,11.8,w,'RET-LOTE')],{Transferencia:40}).purchase[0];
+ const x=send({k:'purchase',op:'return15',id:r.id,data:{Producto:p.id,Cantidad:2,Referencia:'NC-001',Motivo:'Defecto de fabricación'}});
+ const note=x.NotasCompra[0];assert.equal(note.gross,2360);assert.equal(note.applied,720);assert.equal(note.remaining,1640);
+ assert.equal(x.purchase.find(a=>a.id===r.id).Saldo,0);assert.equal(x.prod.find(a=>a.id===p.id).Stock,2);
+ assert.equal(x.CreditosProveedor.find(c=>c.id===note.id).available,1640);
+ assert.equal(derive(x).review.find(r=>r.id==='Inventario · 201').Diferencia,0);assert.equal(derive(x).review.find(r=>r.id==='Proveedores · 421').Diferencia,0);
+ send({k:'purchase',op:'return15',id:r.id,data:{Producto:p.id,Cantidad:3,Referencia:'NC-002',Motivo:'Cantidad no válida'}},false);
+ const b=receive(send,d,[line(p,3,11.8,w)]).purchase[0];
+ const applied=send({k:'purchase',op:'applyCredit15',id:note.id,data:{Compra:b.id,Importe:10}});
+ assert.equal(applied.purchase.find(a=>a.id===b.id).Saldo,2540);assert.equal(applied.CreditosProveedor.find(c=>c.id===note.id).available,640);
+ assert.equal(derive(applied).review.find(r=>r.id==='Anticipos y créditos · 422').Diferencia,0);verify();
+});
+test('F2-10 · anticipo transferido, aplicación parcial, rechazo de exceso y conciliación 104/422',t=>{
+ const {send,d,prod,verify}=fixture(t),p=prod(),w=d().principal,v=d().vendor[0];
+ let x=send({k:'purchase',op:'advance15',data:{Proveedor:v.id,Referencia:'BANCO-DEMO-01',Importe:100}});
+ const credit=x.CreditosProveedor[0];assert.equal(credit.available,10000);
+ assert.equal(derive(x).review.find(r=>r.id==='Bancos · 104').Diferencia,0);
+ send({k:'purchase',op:'advance15',data:{Proveedor:v.id,Referencia:'BANCO-DEMO-01',Importe:100}},false);
+ const r=receive(send,d,[line(p,4,11.8,w)]).purchase[0];
+ send({k:'purchase',op:'applyCredit15',id:credit.id,data:{Compra:r.id,Importe:50}},false);
+ x=send({k:'purchase',op:'applyCredit15',id:credit.id,data:{Compra:r.id,Importe:40}});
+ assert.equal(x.purchase.find(a=>a.id===r.id).Saldo,720);assert.equal(x.CreditosProveedor[0].available,6000);
+ assert.equal(derive(x).review.find(r=>r.id==='Anticipos y créditos · 422').Diferencia,0);verify();
+});
+test('F2-10 · verificación RUC y serie, duplicado canónico y registro de NC fiscal local',t=>{
+ const {send,d,prod,verify}=fixture(t),p=prod(),w=d().principal;
+ assert(validRuc('20999999990'));assert(!validRuc('20999999991'));
+ const v=send({k:'vendor',data:{Nombre:'Proveedor ficticio fiscal',Documento:'20999999990'}}).vendor[0];
+ receive(send,d,[line(p,1,11.8,w)],{TipoDocumento:'Factura',Factura:'INVALIDA',Proveedor:v.id},false);
+ const r=receive(send,d,[line(p,2,11.8,w)],{TipoDocumento:'Factura',Factura:'F001-000001',Proveedor:v.id}).purchase[0];
+ receive(send,d,[line(p,1,11.8,w)],{TipoDocumento:'Factura',Factura:'F001-1',Proveedor:v.id},false);
+ const x=send({k:'purchase',op:'return15',id:r.id,data:{Producto:p.id,Cantidad:1,Referencia:'F002-00001',Motivo:'Devolución de prueba'}});
+ const nc=derive(x).sire.find(a=>a.id===x.NotasCompra[0].id);assert.equal(nc.Total,-1180);assert.equal(nc.Base,-1000);assert.equal(nc.IGV,-180);verify();
+});
+test('F2-10 · transacción revierte todas las líneas por lote incompatible y permisos',t=>{
+ const {send,d,prod,adjust,login,verify}=fixture(t),p=prod(),q=prod({SKU:'F210-D'}),w=d().principal;
+ adjust(q,w,1,{LotePartida:'CONFLICTO',VencePartida:day(10)});
+ const a=d().purchase.length;
+ receive(send,d,[line(p,1,11.8,w),line(q,1,11.8,w,'CONFLICTO')],{},false);
+ assert.equal(send(null).purchase.length,a);assert.equal(d().prod.find(x=>x.id===p.id).Stock,0);
+ send({k:'user',data:{Nombre:'Conta',Usuario:'conta210',Rol:'Contabilidad',Clave:'Temporal.210.Mena',sites:[1],deny:[]}});
+ const c=login('conta210','Temporal.210.Mena','Nueva.210.Mena');
+ const r=c({k:'purchase',op:'request15',data:{Motivo:'Pedido de prueba',Lineas:[line(p,1,0,w)]}}).SolicitudesCompra[0];
+ c({k:'purchase',op:'approveRequest15',id:r.id,data:{Motivo:'No autorizado'}},false);verify();
+});
+test('F2-10 · contexto de sucursal aislado y compra multilínea en esquema cualificado',t=>{
+ const {send,d,prod,verify}=fixture(t),name=send.state().me.places[0].Nombre;
+ const origin=prod(),w=d().principal;
+ receive(send,d,[line(origin,2,11.8,w)],{Factura:'SEDE-1'});
+ send({k:'branch',data:{Nombre:name,Sede:'Sucursal F210'}});
+ send({op:'switch',data:{site:2}});
+ assert.equal(d().OrdenesCompra.length,0);assert.equal(d().CreditosProveedor.length,0);
+ const p=prod(),q=prod({SKU:'SEDE2-Q'}),dest=d().principal;
+ send({k:'vendor',data:{Nombre:'Proveedor sede 2'}});
+ const r=receive(send,d,[line(p,2,10,dest),line(q,1,10,dest)],{Factura:'SEDE-2'}).purchase[0];
+ assert.equal(r.Recepción.lines.length,2);
+ send({op:'switch',data:{site:1}});assert.equal(d().purchase.some(p=>p.Factura==='SEDE-2'),false);verify();
+});
+test('F3-07 · revisión de cotización conserva original y orden parcial admite cierre expreso',t=>{
+ const {send,d,prod,verify}=fixture(t),p=prod(),w=d().principal,v=d().vendor[0];
+ const r=send({k:'purchase',op:'request15',data:{Motivo:'Reposición nueva',Lineas:[line(p,5,0,w)]}}).SolicitudesCompra[0];
+ send({k:'purchase',op:'approveRequest15',id:r.id,data:{Motivo:'Compra autorizada'}});
+ const offer=(price,reason,ok=true)=>send({k:'purchase',op:'offer15',id:r.id,data:{Proveedor:v.id,Vence:day(5),Plazo:30,Referencia:'COT-'+price,MotivoRevision:reason,Lineas:[line(p,5,price,w)]}},ok);
+ offer(10);offer(9,'',false);let x=offer(9,'Mejora negociada');
+ let o=x.SolicitudesCompra[0].offers[0];assert.equal(o.detail[0].price,900);assert.equal(JSON.parse(o.revisions28[0].snapshot).detail[0].price,1000);
+ const oc=send({k:'purchase',op:'order15',id:o.id,data:{Motivo:'Menor importe'}}).OrdenesCompra[0];
+ offer(8,'Intento posterior',false);
+ receive(send,d,[line(p,2,9,w)],{Orden:oc.id,Factura:'PARCIAL-F307'});
+ send({k:'purchase',op:'cancelOrder15',id:oc.id,data:{Motivo:'Saldo cancelado'}},false);
+ x=send({k:'purchase',op:'cancelOrder15',id:oc.id,data:{Motivo:'Proveedor sin stock',CierreParcial:'Sí'}});
+ assert.equal(x.OrdenesCompra[0].status,'Cerrada parcial');assert.equal(x.OrdenesCompra[0].detail[0].pending,3);
+ receive(send,d,[line(p,1,9,w)],{Orden:oc.id},false);verify();
+});
+test('F3-07 · varias partidas, prorrateo por unidades, cuotas exactas y devolución específica',t=>{
+ const {send,d,prod,verify}=fixture(t),p=prod(),q=prod({SKU:'F307-B'}),w=d().principal;
+ const lines=[{...line(p,3,10,w),Partidas28:'A|'+day(40)+'|1\nB|'+day(60)+'|2'},line(q,2,20,w)];
+ receive(send,d,[{...lines[0],Cantidad:4}],{},false);
+ let x=receive(send,d,lines,{Factura:'MULTI-F307',Recargo:'5.01',MotivoRecargo:'Flete de factura',Prorrateo:'Unidades',Guia:'GR-123',Inspeccion:'Recepción conforme',Cuotas:3,Vence:day(10),IntervaloCuotas:15,Transferencia:10});
+ const a=x.purchase[0];assert.equal(a.Total,7501);assert.equal(a.Recepción.meta28.guide,'GR-123');assert.equal(a.Recepción.lines.reduce((n,l)=>n+l.extra,0),501);
+ assert.equal(a.Recepción.lines.find(l=>l.product===p.id).extra,301);
+ assert.equal(a.Cuotas28.length,3);assert.equal(a.Cuotas28.reduce((n,c)=>n+c.amount,0),7501);assert.equal(a.Cuotas28.reduce((n,c)=>n+c.balance,0),6501);
+ assert.equal(a.Cuotas28[1].day,day(25));
+ const ret=(part,qty,reference,ok=true)=>send({k:'purchase',op:'return15',id:a.id,data:{Producto:p.id,Partida28:part,Cantidad:qty,Referencia:reference,Motivo:'Devolución documentada'}},ok);
+ ret('',1,'NC-X',false);ret(1,2,'NC-X',false);x=ret(2,1,'NC-X');
+ const updated=x.purchase.find(p=>p.id===a.id);assert.equal(updated.Recepción.lines.find(l=>l.product===p.id).parts28[1].returned,1);
+ assert.equal(updated.Cuotas28.reduce((n,c)=>n+c.balance,0),updated.Saldo);
+ assert.equal(x.prod.find(a=>a.id===p.id).Partidas.find(z=>z.Lote==='B').Cantidad,1);verify();
+});
+test('F3-07 · serie unitaria recibida y devuelta con rechazo de duplicado',t=>{
+ const {send,d,prod,verify}=fixture(t),p=prod(),w=d().principal;
+ send({k:'stock',op:'serialPolicy27',data:{Producto:p.id,Motivo:'Control de serie'}});
+ const ls=[{...line(p,2,20,w),Series27:'AA-01;AA-02'}];
+ const r=receive(send,d,ls,{Factura:'SERIE-F307'}).purchase[0];
+ assert.equal(r.Recepción.lines[0].parts28.length,2);
+ receive(send,d,ls,{Factura:'SERIE-DUP'},false);
+ const x=send({k:'purchase',op:'return15',id:r.id,data:{Producto:p.id,Partida28:2,Cantidad:1,Referencia:'NC-SER',Motivo:'Serie no conforme'}});
+ assert.equal(x.prod.find(a=>a.id===p.id).Stock,1);verify();
+});
+test('F3-07 · factura fiscal duplicada en otra sede de misma empresa',t=>{
+ const {send,d,prod,verify}=fixture(t),name=send.state().me.places[0].Nombre,p=prod();
+ let v=send({k:'vendor',data:{Nombre:'Proveedor fiscal sede 1',Documento:'20999999990'}}).vendor[0];
+ receive(send,d,[line(p,1,11.8,d().principal)],{TipoDocumento:'Factura',Factura:'F307-00031',Proveedor:v.id});
+ send({k:'branch',data:{Nombre:name,Sede:'Sucursal F307'}});
+ send({op:'switch',data:{site:2}});
+ const q=prod();v=send({k:'vendor',data:{Nombre:'Proveedor fiscal sede 2',Documento:'20999999990'}}).vendor[0];
+ const error=receive(send,d,[line(q,1,11.8,d().principal)],{TipoDocumento:'Factura',Factura:'F307-31',Proveedor:v.id},false);
+ assert.match(error.error,/duplicado en la empresa/);verify();
+});
+test('F3-07-R · USD multilínea, equivalencia Caja y cronograma variable',t=>{
+ const {send,d,prod,verify}=fixture(t),p=prod({UnidadesCaja:6}),q=prod({SKU:'F307R-B'}),w=d().principal;
+ const rate=send({k:'rates',data:{Fecha:today(),Cambio:'3.5000',Fuente:'Prueba F307R'}}).rates[0].rateId;
+ const ls=[{...line(p,2,10,w),UnidadCompra:'Caja'},line(q,3,5,w)];
+ receive(send,d,ls,{Moneda:'USD',TasaId:rate,CuotasPersonalizadas:day(30)+'|100.00'},false);
+ const x=receive(send,d,ls,{Moneda:'USD',TasaId:rate,CuotasPersonalizadas:day(30)+'|50.00\n'+day(60)+'|72.50'});
+ const a=x.purchase[0];assert.equal(a.Total,12250);assert.equal(a.Moneda,'USD');assert.equal(a.saldoUSD,3500);
+ assert.equal(a.Recepción.lines.find(l=>l.product===p.id).quantity,12);
+ assert.equal(a.Recepción.lines.find(l=>l.product===p.id).unit29.price,1000);
+ assert.deepEqual(a.Cuotas28.map(c=>c.amount),[5000,7250]);
+ send({k:'purchase',op:'return15',id:a.id,data:{Producto:p.id,Cantidad:1,Referencia:'NC-USD',Motivo:'No permitido'}},false);
+ verify();
+});
+test('F3-07-R · política por umbral, rechazo de compra directa y revisión de solicitud',t=>{
+ const {send,d,prod,verify,login}=fixture(t),p=prod(),w=d().principal,v=d().vendor[0];
+ send({k:'purchase',op:'policyPurchase29',data:{Umbral:40,Motivo:'Control de compras mayores'}});
+ receive(send,d,[line(p,5,10,w)],{},false);
+ const r=send({k:'purchase',op:'request15',data:{Motivo:'Pedido original',Lineas:[line(p,3,0,w)]}}).SolicitudesCompra[0];
+ let x=send({k:'purchase',op:'reviseRequest29',id:r.id,data:{Motivo:'Pedido revisado',MotivoRevision:'Ajuste de demanda',Lineas:[line(p,5,0,w)]}});
+ assert.equal(JSON.parse(x.SolicitudesCompra[0].revisions29[0].snapshot).detail[0].quantity,3);
+ send({k:'purchase',op:'approveRequest15',id:r.id,data:{Motivo:'Revisión autorizada'}});
+ x=send({k:'purchase',op:'offer15',id:r.id,data:{Proveedor:v.id,Vence:day(5),Plazo:30,Referencia:'F307R-COT',Lineas:[line(p,5,10,w)]}});
+ const o=x.SolicitudesCompra[0].offers[0];
+ send({k:'purchase',op:'order15',id:o.id,data:{Motivo:'Emisión no autorizada'}},false);
+ send({k:'user',data:{Nombre:'Admin segundo',Usuario:'admin307r',Rol:'Administrador',Clave:'Temporal.307.Mena',sites:[1],deny:[]}});
+ const b=login('admin307r','Temporal.307.Mena','Nueva.307.Mena');
+ const oc=b({k:'purchase',op:'order15',id:o.id,data:{Motivo:'Aprobación superior'}}).OrdenesCompra[0];
+ send(null);receive(send,d,[line(p,5,10,w)],{Orden:oc.id});verify();
+});
+test('F3-07-R · nota fiscal multilínea atómica, consolidada y sin duplicidad',t=>{
+ const {send,d,prod,verify}=fixture(t),p=prod(),q=prod({SKU:'F307R-C'}),w=d().principal;
+ const v=send({k:'vendor',data:{Nombre:'Proveedor fiscal F307R',Documento:'20999999990'}}).vendor[0];
+ const a=receive(send,d,[line(p,2,11.8,w),line(q,2,23.6,w)],{TipoDocumento:'Factura',Factura:'F307-99',Proveedor:v.id}).purchase[0];
+ const ret=(n,ok)=>send({k:'purchase',op:'returnMulti29',id:a.id,data:{Referencia:'F308-88',Motivo:'Devolución de dos productos',Lineas:[{Producto:p.id,Cantidad:1},{Producto:q.id,Cantidad:n}]}},ok);
+ ret(3,false);assert.equal(send(null).prod.find(x=>x.id===p.id).Stock,2);
+ const x=ret(1,true);const ns=x.NotasCompra.filter(n=>n.purchase===a.id);assert.equal(ns.length,2);assert(ns.every(n=>n.reference==='F308-88'));
+ const fiscal=derive(x).sire.filter(n=>n.Factura==='F308-88');assert.equal(fiscal.length,1);assert.equal(fiscal[0].Total,-3540);assert.equal(fiscal[0].Base,-3000);
+ ret(1,false);verify();
+});
+test('F3-07-R · corte histórico concilia compras y pagos, no inventa saldo sin evidencia',async t=>{
+ const {statement29}=await import('../lib/supplier-statement29.mjs');
+ const {send,d,prod,verify}=fixture(t),p=prod(),w=d().principal;
+ const a=receive(send,d,[line(p,2,20,w)],{Fecha:day(-1),Vence:day(8)}).purchase[0];
+ const x=send({k:'purchase',op:'pay',id:a.id,data:{Transferencia:10}});
+ const p1=x.purchase.find(z=>z.id===a.id),moves=x.MovimientosProveedor29;assert.equal(p1.Saldo,3000);
+ assert.equal(statement29([p1],moves,day(-1))[0].balance,4000);
+ assert.equal(statement29([p1],moves,today())[0].balance,3000);
+ assert.equal(statement29([p1],[],today())[0].balance,null);verify();
+});
+test('F3-07-R · cuarentena de recepción bloquea venta hasta liberación',t=>{
+ const {send,d,prod,sell,verify}=fixture(t),p=prod(),w=d().principal;
+ receive(send,d,[line(p,2,10,w)],{CuarentenaRecepcion29:'Sí',Inspeccion:'Control de calidad pendiente'},false);
+ const x=receive(send,d,[line(p,2,10,w,'QA-LOTE')],{CuarentenaRecepcion29:'Sí',Inspeccion:'Control de calidad pendiente'});
+ const hold=x.Cuarentenas26.find(h=>h.product===p.id);assert(hold);
+ sell(p,w,1,{},false);
+ send({k:'stock',op:'releaseLot26',id:hold.id,data:{Motivo:'Inspección física conforme'}});
+ sell(p,w,1);verify();
+});
+test('F3-07-R · reembolso de crédito disponible a cuenta bancaria PEN',t=>{
+ const {send,d,verify}=fixture(t),v=d().vendor[0];
+ const b=send({k:'treasury',op:'account16',data:{Nombre:'Banco devolución',Cuenta:'001234',Moneda:'PEN'}}).Bancos16[0];
+ const c=send({k:'purchase',op:'advance15',data:{Proveedor:v.id,Referencia:'F307R-ANT',Importe:100}}).CreditosProveedor[0];
+ const refund=(amount,ref,ok=true)=>send({k:'purchase',op:'refundCredit29',id:c.id,data:{Cuenta:b.id,Importe:amount,Referencia:ref,Motivo:'Proveedor devuelve anticipo'}},ok);
+ refund(101,'REEMB-01',false);
+ const x=refund(40,'REEMB-01');assert.equal(x.CreditosProveedor[0].available,6000);assert.equal(x.Bancos16.find(x=>x.id===b.id).balance,4000);
+ assert.equal(derive(x).review.find(r=>r.id==='Anticipos y créditos · 422').Diferencia,0);
+ assert.equal(derive(x).review.find(r=>r.id==='Bancos · 104').Diferencia,0);
+ refund(10,'REEMB-01',false);verify();
+});

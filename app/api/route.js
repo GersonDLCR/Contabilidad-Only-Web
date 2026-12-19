@@ -1,0 +1,77 @@
+import {sire37} from "../../lib/sire37.mjs";
+import {savePreview,readPreview} from "../../lib/bcrp-preview.mjs";
+import {queryOfficial} from "../../lib/bcrp.mjs";
+import {localOrigin} from "../../lib/local-http.mjs";
+import { readCommand } from "../../lib/http-limit.mjs";
+import { execute } from "../../lib/security.mjs";
+export const runtime = "nodejs";
+const privateHeaders={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer"};
+function handle(req, cmd) {
+  try {
+    const { body, cookie, status } = execute(
+      cmd,
+      req.cookies.get("mena")?.value,
+    );
+    if(cmd?.sid&&status===200&&["logout","switch","password","factor","renewRescue"].includes(cmd.op))sire37.purge(cmd.sid);
+    const headers = {...privateHeaders};
+    if (cookie !== undefined)
+      headers["Set-Cookie"] =
+        "mena=" +
+        cookie +
+        "; HttpOnly; SameSite=Strict; Path=/; Max-Age=" +
+        (cookie ? 28800 : 0) +
+        (req.nextUrl.protocol === "https:" ? "; Secure" : "");
+    return Response.json(body, { headers, status });
+  } catch {
+    return Response.json(
+      { error: "No se pudo abrir la base. Revisa npm run db:check." },
+      { status: 500, headers:privateHeaders },
+    );
+  }
+}
+export function GET(req) {
+  if(!localOrigin(req))return Response.json({error:"Acceso local únicamente."},{status:403,headers:privateHeaders});
+  return handle(req);
+}
+export async function POST(req) {
+  const origin = req.headers.get("origin");
+  const expected=localOrigin(req);
+  const sameOrigin=expected && (!origin || origin===expected);
+  if (
+    !req.headers.get("content-type")?.startsWith("application/json") ||
+    req.headers.get("sec-fetch-site") === "cross-site" ||
+    !sameOrigin
+  )
+    return Response.json({error:"Origen o formato de solicitud no autorizado."},{status:403,headers:privateHeaders});
+  const cmd=await readCommand(req,req.cookies.get("mena")?.value);
+  if(typeof cmd==="number") return Response.json({error:cmd===429?"Demasiadas solicitudes. Espera un minuto.":"Solicitud inválida o demasiado grande."},{status:cmd,headers:{...privateHeaders,...(cmd===429?{"Retry-After":"60"}:{})}});
+  if(cmd.op==="sire37"){
+    // Never pass SOL credentials or response files to the persistence/audit pathway.
+    const credential=req.cookies.get("mena")?.value;
+    const authorize=()=>{const p=execute({op:"sireAuth37",sid:cmd.sid,site:cmd.site},credential);return p.body.authorized?p.body:null;};
+    try{
+      if(!origin||origin!==expected||cmd.k!=="sire")return Response.json({error:"Origen de consulta no autorizado."},{status:403,headers:privateHeaders});
+      const ctx=authorize();
+      if(!ctx){sire37.purge(cmd.sid);return Response.json({error:"Sesión o permiso SIRE no disponible."},{status:403,headers:privateHeaders});}
+      const result=await sire37.run(ctx,{op:cmd.action,data:cmd.data},()=>{const p=authorize();return !!p&&p.ruc===ctx.ruc&&p.site===ctx.site;});
+      return Response.json(result,{headers:privateHeaders});
+    }catch(e){return Response.json({error:e instanceof Error&&typeof e.message==="string"&&/^(SUNAT|No se pudo|Respuesta|Revisa|Sesión|La sesión|Hay|Demasiadas|Conecta|Consulta|Libro|Ticket|Archivo|Estado|El |Directorio|Datos|Entrada|ZIP|Operación)/.test(e.message)?e.message:"No fue posible completar la consulta SIRE."},{status:400,headers:privateHeaders});}
+  }
+  if(cmd.op==="sireAuth37")return Response.json({error:"Operación interna."},{status:400,headers:privateHeaders});
+  if(["bcrpPreview23","bcrpImport23","bcrpAuth23"].includes(cmd.op)){
+    if(cmd.op==="bcrpAuth23"||cmd.k!=="rates")return Response.json({error:"Solicitud inválida."},{status:400,headers:privateHeaders});
+    const permission=execute({op:"bcrpAuth23",sid:cmd.sid,site:cmd.site},req.cookies.get("mena")?.value);
+    if(!permission.body.authorized)return Response.json({error:permission.body.error||"Inicia sesión."},{status:403,headers:privateHeaders});
+    try{
+      if(cmd.op==="bcrpPreview23"){
+        const rows=await queryOfficial(cmd.data?.Fecha);
+        const previewId=savePreview(cmd.sid,cmd.site,cmd.data.Fecha,rows);
+        return Response.json({rows,previewId},{headers:privateHeaders});
+      }
+      const rows=readPreview(cmd.data?.previewId,cmd.sid,cmd.site,cmd.data?.Fecha,cmd.data?.expected);
+      if(!rows)return Response.json({error:"La consulta venció, cambió o falta confirmar. Consulta nuevamente."},{status:409,headers:privateHeaders});
+      return handle(req,{...cmd,data:{rows}});
+    }catch(e){return Response.json({error:e.message},{status:502,headers:privateHeaders});}
+  }
+  return handle(req,cmd);
+}

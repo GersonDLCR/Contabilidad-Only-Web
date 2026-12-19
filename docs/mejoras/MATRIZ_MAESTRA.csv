@@ -1,0 +1,137 @@
+﻿ID;Etapa;Requerimiento agrupado;Estado;Prioridad;Fuente;Evidencia/decisión
+E01-M01;E01;Validación integral de escritorio, tablet y móvil;En validación;Por priorizar;"E01-R.md; E09-V.md";Avance y pendientes en docs/F2-05.md
+E01-M02;E01;Accesibilidad por teclado y lector de pantalla;En validación;Por priorizar;"E01-R.md; E09-V.md";Avance y pendientes en docs/F2-05.md
+E01-M03;E01;Contraste y modo oscuro;En validación;Por priorizar;"E01-R.md; E09-V.md";Avance y pendientes en docs/F2-05.md
+E01-M04;E01;Consistencia de formularios, tablas, filtros, impresión y feedback;En validación;Por priorizar;"E01-R.md; E09-V.md";Avance y pendientes en docs/F2-05.md
+E01-M05;E01;Pruebas visuales y regresión de interfaz;En validación;Por priorizar;"E01-R.md; E09-V.md";Avance y pendientes en docs/F2-05.md
+E02-M01;E02;Carga y concurrencia;En validación;Por priorizar;"E02-R.md; E09-V.md";"F3-02-R: prueba de carga 120s, 16 usuarios, 4 sedes, sin errores inesperados ni pérdidas; aceptación del usuario pendiente."
+E02-M02;E02;Planes de consulta e índices;En validación;Por priorizar;"E02-R.md; E09-V.md";"F3-02.md: Cuatro índices nuevos por sede en v22; EXPLAIN de consultas de negocio y microbenchmark sintético de 100 000 filas. Medir volumen real de todos los módulos.; ampliación no seleccionada para F3-02-R, no se reabre automáticamente."
+E02-M03;E02;Normalización y migraciones;En validación;Por priorizar;"E02-R.md; E09-V.md";"F3-02.md: Migración transaccional v22 de índices por sede; 303 tablas de v21 comparadas sin cambios en registros. Normalización integral y datos legados.; ampliación no seleccionada para F3-02-R, no se reabre automáticamente."
+E02-M04;E02;Cifrado de datos y respaldos;En desarrollo;Por priorizar;"E02-R.md; E09-V.md";"F3-02.md: Verificación AES-GCM de respaldos existentes, temporales privados y restauración limpia. Cifrado de base activa y rotación integral de clave compartida pendientes.; ampliación no seleccionada para F3-02-R, no se reabre automáticamente."
+E02-M05;E02;Respaldos automáticos y recuperación;En validación;Por priorizar;"E02-R.md; E09-V.md";"F3-02.md: Respaldo diario verifica copia existente; CLI backup:verify y guía de tarea independiente Windows. Simulacro Windows, copia externa y retención operativa pendientes.; ampliación no seleccionada para F3-02-R, no se reabre automáticamente."
+E03-M01;E03;MFA;En validación;Por priorizar;"E03-R.md; E09-V.md";"F3-03.md: alcance local probado; revisar límites externos y aceptación del usuario."
+E03-M02;E03;Recuperación autónoma segura;Implementado y probado;Por priorizar;"E03-R.md; E09-V.md";"F3-03.md: alcance local probado; revisar límites externos y aceptación del usuario."
+E03-M03;E03;Cifrado en reposo y copias;En validación;Por priorizar;"E03-R.md; E09-V.md";"F3-03.md: alcance local probado; revisar límites externos y aceptación del usuario."
+E03-M04;E03;Auditoría resistente a manipulación;En validación;Por priorizar;"E03-R.md; E09-V.md";"F3-03.md: alcance local probado; revisar límites externos y aceptación del usuario."
+E03-M05;E03;Límites de tráfico y proxy;En validación;Por priorizar;"E03-R.md; E09-V.md";"F3-03.md: alcance local probado; revisar límites externos y aceptación del usuario."
+E03-M06;E03;Privacidad y aislamiento;En validación;Por priorizar;"E03-R.md; E09-V.md";"F3-03.md: alcance local probado; revisar límites externos y aceptación del usuario."
+E03-M07;E03;Pruebas HTTP y permisos de exportación;En validación;Por priorizar;"E03-R.md; E09-V.md";"F3-03.md: alcance local probado; revisar límites externos y aceptación del usuario."
+E04-M01;E04;Revisión PCGE;En desarrollo;Por priorizar;"E04-R.md; E09-V.md";"F3-04.md: Inventario visible; revisión PCGE oficial con contador futura."
+E04-M02;E04;Conciliación operativa-contable;En validación;Por priorizar;"E04-R.md; E09-V.md";"F3-04.md: Regresión de conciliación; auxiliar USD por corte; aprobación independiente futura."
+E04-M03;E04;Tipos de cambio externos;En desarrollo;Por priorizar;"E04-R.md; E09-V.md";F3-04.md: Adaptador BCRPData probado en consulta real, registro validado.
+E04-M04;E04;Cuentas bancarias por moneda;En desarrollo;Por priorizar;"E04-R.md; E09-V.md";"F3-04.md: Catálogo y extractos existentes; movimientos 10412 USD de demo; cuenta individual en cobros/pagos futura."
+E04-M05;E04;Diferencias no realizadas y revaluación;En desarrollo;Por priorizar;"E04-R.md; E09-V.md";"F3-04.md: Revaluación 10412 agregada y reversión probadas; granular por cuenta/fecha de cierre previa futura."
+E04-M06;E04;Cierres avanzados;En validación;Por priorizar;"E04-R.md; E09-V.md";"F3-04.md: Cierre anual, apertura y bloqueo en regresión; autorización independiente futura."
+E04-M07;E04;Redondeos y saldos históricos;En validación;Por priorizar;"E04-R.md; E09-V.md";"F3-04.md: Auxiliar USD histórico y redondeos verificados; integral PEN futura."
+E05-M01;E05;Fusión transaccional auditada;En validación;Por priorizar;"E05-R.md; E09-V.md";Avance y pendientes en docs/F2-06.md
+E05-M02;E05;Consentimiento versionado y evidencia;En validación;Por priorizar;"E05-R.md; E09-V.md";Avance y pendientes en docs/F2-06.md
+E05-M03;E05;Representación legal de menores;En validación;Por priorizar;"E05-R.md; E09-V.md";Avance y pendientes en docs/F2-06.md
+E05-M04;E05;Importación masiva;En validación;Por priorizar;"E05-R.md; E09-V.md";Avance y pendientes en docs/F2-06.md
+E05-M05;E05;Segmentación y recordatorios;En validación;Por priorizar;"E05-R.md; E09-V.md";Avance y pendientes en docs/F2-06.md
+E05-M06;E05;Verificación de identidad y duplicados entre sedes;En validación;Por priorizar;"E05-R.md; E09-V.md";Avance y pendientes en docs/F2-06.md
+E06-M01;E06;Duración configurable y disponibilidad de especialistas entre sedes;En validación;Por priorizar;"E06-R.md; E09-V.md";Avance y pendientes en docs/F2-07.md
+E06-M02;E06;Identificador profesional estable;En validación;Por priorizar;"E06-R.md; E09-V.md";Avance y pendientes en docs/F2-07.md
+E06-M03;E06;Adjuntos e imágenes clínicas;En validación;Por priorizar;"E06-R.md; E09-V.md";Avance y pendientes en docs/F2-07.md
+E06-M04;E06;Firma y consentimiento;En validación;Por priorizar;"E06-R.md; E09-V.md";Avance y pendientes en docs/F2-07.md
+E06-M05;E06;Calendario, plantillas e impresión;En validación;Por priorizar;"E06-R.md; E09-V.md";Avance y pendientes en docs/F2-07.md
+E06-M06;E06;Recordatorios;En validación;Por priorizar;"E06-R.md; E09-V.md";Avance y pendientes en docs/F2-07.md
+E06-M07;E06;Revisión de cruces históricos y enmiendas clínicas;En validación;Por priorizar;"E06-R.md; E09-V.md";Avance y pendientes en docs/F2-07.md
+E07-M01;E07;Asignación automática de listas por cliente y convenio;En validación;Por priorizar;"E07-R.md; E09-V.md";Avances y límites en docs/F2-08.md
+E07-M02;E07;Vigencias y promociones;En validación;Por priorizar;"E07-R.md; E09-V.md";Avances y límites en docs/F2-08.md
+E07-M03;E07;Atributos ópticos estructurados;En validación;Por priorizar;"E07-R.md; E09-V.md";Avances y límites en docs/F2-08.md
+E07-M04;E07;Conversión de unidades;En validación;Por priorizar;"E07-R.md; E09-V.md";Avances y límites en docs/F2-08.md
+E07-M05;E07;Duplicados históricos;En validación;Por priorizar;"E07-R.md; E09-V.md";Avances y límites en docs/F2-08.md
+E07-M06;E07;Preservación de lista, precio y descuentos al convertir cotizaciones;En validación;Por priorizar;"E07-R.md; E09-V.md";Avances y límites en docs/F2-08.md
+E08-M01;E08;Conteos físicos y aprobación;En validación;Por priorizar;"E08-R.md; E09-V.md";Avances, aceptación y límites en docs/F2-09.md
+E08-M02;E08;Lotes y vencimientos por partida;En validación;Por priorizar;"E08-R.md; E09-V.md";Avances, aceptación y límites en docs/F2-09.md
+E08-M03;E08;Stock máximo;En validación;Por priorizar;"E08-R.md; E09-V.md";Avances, aceptación y límites en docs/F2-09.md
+E08-M04;E08;Reservas por almacén y liberación automática;En validación;Por priorizar;"E08-R.md; E09-V.md";Avances, aceptación y límites en docs/F2-09.md
+E08-M05;E08;Kardex histórico valorizado local;En validación;Por priorizar;"E08-R.md; E09-V.md";Avances, aceptación y límites en docs/F2-09.md
+E08-M06;E08;Transferencias entre sucursales;En validación;Por priorizar;"E08-R.md; E09-V.md";Avances, aceptación y límites en docs/F2-09.md
+E08-M07;E08;Rotación avanzada;En validación;Por priorizar;"E08-R.md; E09-V.md";Avances, aceptación y límites en docs/F2-09.md
+E09-M01;E09;Solicitudes, cotizaciones comparativas y órdenes de compra;En validación;Por priorizar;"E09-R.md; E09-V.md";Avances, aceptación y límites en docs/F2-10.md
+E09-M02;E09;Aprobaciones;En validación;Por priorizar;"E09-R.md; E09-V.md";Avances, aceptación y límites en docs/F2-10.md
+E09-M03;E09;Compras multilínea;En validación;Por priorizar;"E09-R.md; E09-V.md";Avances, aceptación y límites en docs/F2-10.md
+E09-M04;E09;Recepciones parciales;En validación;Por priorizar;"E09-R.md; E09-V.md";Avances, aceptación y límites en docs/F2-10.md
+E09-M05;E09;Devoluciones y notas de crédito;En validación;Por priorizar;"E09-R.md; E09-V.md";Avances, aceptación y límites en docs/F2-10.md
+E09-M06;E09;Costos adicionales;En validación;Por priorizar;"E09-R.md; E09-V.md";Avances, aceptación y límites en docs/F2-10.md
+E09-M07;E09;Anticipos, condiciones y plazos;En validación;Por priorizar;"E09-R.md; E09-V.md";Avances, aceptación y límites en docs/F2-10.md
+E09-M08;E09;Validación tributaria;En validación;Por priorizar;"E09-R.md; E09-V.md";Avances, aceptación y límites en docs/F2-10.md
+E09-M09;E09;Interfaz de deuda desglosada;En validación;Por priorizar;"E09-R.md; E09-V.md";Avances, aceptación y límites en docs/F2-10.md
+E10-M01;E10;Cuentas bancarias individuales PEN/USD;En validación;Por priorizar;E10.md;Avance y pendientes en docs/F2-11.md
+E10-M02;E10;Extractos y conciliación real;En validación;Por priorizar;E10.md;Avance y pendientes en docs/F2-11.md
+E10-M03;E10;Comisiones y liquidación de tarjetas;En validación;Por priorizar;E10.md;Avance y pendientes en docs/F2-11.md
+E10-M04;E10;Caja chica y fondos por rendir;En validación;Por priorizar;E10.md;Avance y pendientes en docs/F2-11.md
+E10-M05;E10;Proyección de liquidez;En validación;Por priorizar;E10.md;Avance y pendientes en docs/F2-11.md
+E10-M06;E10;Arqueos por denominación;En validación;Por priorizar;E10.md;Avance y pendientes en docs/F2-11.md
+E10-M07;E10;Disponibilidad y controles de turnos;En validación;Por priorizar;E10.md;Avance y pendientes en docs/F2-11.md
+E11-M01;E11;Preservación de precios cotizados y descuentos;En validación;Por priorizar;E11.md;Avance y pendientes en docs/F2-12.md
+E11-M02;E11;Vencimientos y cronogramas;En validación;Por priorizar;E11.md;Avance y pendientes en docs/F2-12.md
+E11-M03;E11;Límites y aprobación de crédito;En validación;Por priorizar;E11.md;Avance y pendientes en docs/F2-12.md
+E11-M04;E11;Morosidad y estado de cuenta por responsable;En validación;Por priorizar;E11.md;Avance y pendientes en docs/F2-12.md
+E11-M05;E11;Promociones;En validación;Por priorizar;E11.md;Avance y pendientes en docs/F2-12.md
+E11-M06;E11;Devoluciones parciales;En validación;Por priorizar;E11.md;Avance y pendientes en docs/F2-12.md
+E11-M07;E11;Trazabilidad persistente;En validación;Por priorizar;E11.md;Avance y pendientes en docs/F2-12.md
+E11-M08;E11;Anticipos independientes;En validación;Por priorizar;E11.md;Avance y pendientes en docs/F2-12.md
+E11-M09;E11;Revisión multimoneda y retroactividad;En validación;Por priorizar;E11.md;Avance y pendientes en docs/F2-12.md
+E12-M01;E12;Directorio de laboratorios;En validación;Por priorizar;E12.md;Avance y pendientes en docs/F2-13.md
+E12-M02;E12;Especificaciones por línea;En validación;Por priorizar;E12.md;Avance y pendientes en docs/F2-13.md
+E12-M03;E12;Consumo de materiales;En validación;Por priorizar;E12.md;Avance y pendientes en docs/F2-13.md
+E12-M04;E12;Contabilización de costos y garantías;En validación;Por priorizar;E12.md;Avance y pendientes en docs/F2-13.md
+E12-M05;E12;Checklist y evidencias de calidad;En validación;Por priorizar;E12.md;Avance y pendientes en docs/F2-13.md
+E12-M06;E12;Plazos y cobertura;En validación;Por priorizar;E12.md;Avance y pendientes en docs/F2-13.md
+E12-M07;E12;Historial de estados y responsables;En validación;Por priorizar;E12.md;Avance y pendientes en docs/F2-13.md
+E12-M08;E12;Reprocesos con costos;En validación;Por priorizar;E12.md;Avance y pendientes en docs/F2-13.md
+E12-M09;E12;Alertas de atraso y permisos;En validación;Por priorizar;E12.md;Avance y pendientes en docs/F2-13.md
+E13-M01;E13;Normativa vigente y regímenes;En validación;Por priorizar;E13.md;Avance parcial y pendientes en docs/F2-14.md
+E13-M02;E13;Identidad fiscal y RUC;En validación;Por priorizar;E13.md;Avance parcial y pendientes en docs/F2-14.md
+E13-M03;E13;Afectaciones IGV y moneda original;En validación;Por priorizar;E13.md;Avance parcial y pendientes en docs/F2-14.md
+E13-M04;E13;Series fiscales por establecimiento;En validación;Por priorizar;E13.md;Avance parcial y pendientes en docs/F2-14.md
+E13-M05;E13;Notas de débito y crédito parciales con motivos;En validación;Por priorizar;E13.md;Avance parcial y pendientes en docs/F2-14.md
+E13-M06;E13;XML UBL y firma digital;En validación;Por priorizar;E13.md;Avance parcial y pendientes en docs/F2-14.md
+E13-M07;E13;QR y representación impresa;En validación;Por priorizar;E13.md;Avance parcial y pendientes en docs/F2-14.md
+E13-M08;E13;SUNAT/OSE y CDR;En validación;Por priorizar;E13.md;Avance parcial y pendientes en docs/F2-14.md
+E13-M09;E13;Bajas y contingencias;En validación;Por priorizar;E13.md;Avance parcial y pendientes en docs/F2-14.md
+E13-M10;E13;SIRE y conciliación tributaria;En validación;Por priorizar;E13.md;Avance parcial y pendientes en docs/F2-14.md
+E14-M01;E14;PCGE y estados financieros formales;En validación;Por priorizar;E14.md;Avance parcial y pendientes en docs/F2-15.md
+E14-M02;E14;Flujo por actividad y cambios patrimoniales;En validación;Por priorizar;E14.md;Avance parcial y pendientes en docs/F2-15.md
+E14-M03;E14;Activos y depreciación;En validación;Por priorizar;E14.md;Avance parcial y pendientes en docs/F2-15.md
+E14-M04;E14;Provisiones;En validación;Por priorizar;E14.md;Avance parcial y pendientes en docs/F2-15.md
+E14-M05;E14;Centros de costos y presupuestos;En validación;Por priorizar;E14.md;Avance parcial y pendientes en docs/F2-15.md
+E14-M06;E14;Cierre y apertura formal;En validación;Por priorizar;E14.md;Avance parcial y pendientes en docs/F2-15.md
+E14-M07;E14;Revaluación;En validación;Por priorizar;E14.md;Avance parcial y pendientes en docs/F2-15.md
+E14-M08;E14;Consolidación y conciliación;En validación;Por priorizar;E14.md;Avance parcial y pendientes en docs/F2-15.md
+E14-M09;E14;Cuentas fuera de clases 1–7;En validación;Por priorizar;E14.md;Avance parcial y pendientes en docs/F2-15.md
+E15-M01;E15;Contratos, cargos y áreas;En validación;Por priorizar;E15.md;Avance parcial y pendientes en docs/F2-16.md
+E15-M02;E15;Asignaciones multisede;En validación;Por priorizar;E15.md;Avance parcial y pendientes en docs/F2-16.md
+E15-M03;E15;Turnos, descansos, tardanzas y ausencias;En validación;Por priorizar;E15.md;Avance parcial y pendientes en docs/F2-16.md
+E15-M04;E15;Horas extras y vacaciones;En validación;Por priorizar;E15.md;Avance parcial y pendientes en docs/F2-16.md
+E15-M05;E15;Remuneraciones, adelantos, bonos y descuentos;En validación;Por priorizar;E15.md;Avance parcial y pendientes en docs/F2-16.md
+E15-M06;E15;AFP/ONP, EsSalud, CTS y gratificaciones;En validación;Por priorizar;E15.md;Avance parcial y pendientes en docs/F2-16.md
+E15-M07;E15;Planillas e integración contable;En validación;Por priorizar;E15.md;Avance parcial y pendientes en docs/F2-16.md
+E15-M08;E15;Historial de tasas y ajustes de comisiones;En validación;Por priorizar;E15.md;Avance parcial y pendientes en docs/F2-16.md
+E15-M09;E15;Metas por periodo y privacidad laboral;En validación;Por priorizar;E15.md;Avance parcial y pendientes en docs/F2-16.md
+E16-M01;E16;XLSX y PDF nativos;En validación;Por priorizar;E16.md;Avance parcial y pendientes en docs/F2-17.md
+E16-M02;E16;Comparaciones entre periodos;En validación;Por priorizar;E16.md;Avance parcial y pendientes en docs/F2-17.md
+E16-M03;E16;Rentabilidad por sucursal y costos indirectos;En validación;Por priorizar;E16.md;Avance parcial y pendientes en docs/F2-17.md
+E16-M04;E16;Morosidad avanzada;En validación;Por priorizar;E16.md;Avance parcial y pendientes en docs/F2-17.md
+E16-M05;E16;Reportes clínicos y laboratorio;En validación;Por priorizar;E16.md;Avance parcial y pendientes en docs/F2-17.md
+E16-M06;E16;Filtros y gráficos;En validación;Por priorizar;E16.md;Avance parcial y pendientes en docs/F2-17.md
+E16-M07;E16;Permisos y rendimiento;En validación;Por priorizar;E16.md;Avance parcial y pendientes en docs/F2-17.md
+E17-M01;E17;Centro unificado y estados leído/no leído;Pendiente;Por priorizar;E17.md;
+E17-M02;E17;Recordatorios de citas, cobranza, entregas y garantías;Pendiente;Por priorizar;E17.md;
+E17-M03;E17;Canales externos;Pendiente;Por priorizar;E17.md;
+E17-M04;E17;Automatización programada;En validación;Por priorizar;E17.md;"Avance parcial de respaldo diario y recuperación; docs/F2-18.md"
+E17-M05;E17;Preferencias y configuración por sede;Pendiente;Por priorizar;E17.md;
+E17-M06;E17;Ventana configurable y lotes;Pendiente;Por priorizar;E17.md;
+E17-M07;E17;Respaldos automáticos cifrados;En validación;Por priorizar;E17.md;"Avance parcial de respaldo diario y recuperación; docs/F2-18.md"
+E17-M08;E17;Importación masiva;Pendiente;Por priorizar;E17.md;
+E17-M09;E17;Incidencias y recuperación ante desastre;En validación;Por priorizar;E17.md;"Avance parcial de respaldo diario y recuperación; docs/F2-18.md"
+E18-M01;E18;Compilación y lint con Node 24;En validación;Por priorizar;E18.md;"F3-01.md: preflight, instalación limpia y verify Linux Node 24; Windows/CI pendientes"
+E18-M02;E18;Pruebas visuales y HTTP de extremo a extremo;Pendiente;Por priorizar;E18.md;
+E18-M03;E18;Auditoría de arquitectura y seguridad independiente;Pendiente;Por priorizar;E18.md;
+E18-M04;E18;Carga, concurrencia y recuperación;Pendiente;Por priorizar;E18.md;
+E18-M05;E18;Conciliación integral con escenarios realistas;Pendiente;Por priorizar;E18.md;
+E18-M06;E18;Optimización basada en mediciones;Pendiente;Por priorizar;E18.md;
+E18-M07;E18;Configuración de producción y manuales definitivos;Pendiente;Por priorizar;E18.md;
+E18-M08;E18;Validación normativa y aceptación antes de datos reales;Pendiente;Por priorizar;E18.md;

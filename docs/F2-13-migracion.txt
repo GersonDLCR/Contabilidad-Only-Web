@@ -1,0 +1,3 @@
+Sede 1 registros operativos, asientos y existencias idénticos; auxiliares bancarios conservados y sin trabajos ni garantías ficticias.
+Sede 2 registros operativos, asientos y existencias idénticos; auxiliares bancarios conservados y sin trabajos ni garantías ficticias.
+Migración real F2-12 v17 → F2-13 v18: correcta.

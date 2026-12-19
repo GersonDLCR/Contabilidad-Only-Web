@@ -1,0 +1,16 @@
+[
+  {
+    "Fecha": "2026-12-16",
+    "Cambio": "3.4730",
+    "Tipo": "Compra",
+    "Fuente": "BCRPData · SBS PD04639PD",
+    "Evidencia": "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PD04639PD-PD04640PD/json/2026-12-16/2026-12-16"
+  },
+  {
+    "Fecha": "2026-12-16",
+    "Cambio": "3.4800",
+    "Tipo": "Venta",
+    "Fuente": "BCRPData · SBS PD04640PD",
+    "Evidencia": "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PD04639PD-PD04640PD/json/2026-12-16/2026-12-16"
+  }
+]

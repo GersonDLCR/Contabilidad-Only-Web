@@ -1,0 +1,20 @@
+Linux x64; Node 24.24.0; salida 0
+{
+  "rows": 100000,
+  "queries": 1000,
+  "before": {
+    "plan": [
+      "SEARCH move USING INDEX move_producto (Producto=?)"
+    ],
+    "value": -1,
+    "ms": 199.23
+  },
+  "after": {
+    "plan": [
+      "SEARCH move USING INDEX move_concept_prod_warehouse22 (Concepto=? AND Producto=? AND Almacén=?)"
+    ],
+    "value": -1,
+    "ms": 2.14
+  },
+  "scope": "Microbenchmark sintético en memoria; tiempos no garantizados."
+}

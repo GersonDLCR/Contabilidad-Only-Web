@@ -1,0 +1,7 @@
+ID;Requisito;Evidencia;Resultado
+E02-01;Cambio a Mena;Capturas y datos iniciales;Conforme
+E02-02;Modelo relacional y restricciones;docs/E02.sql y tests/store.test.mjs;Conforme
+E02-03;Migración E01 no destructiva y repetible;Comparación de registros y del archivo origen;Conforme
+E02-04;Escritura transaccional;Prueba de error y de solicitudes simultáneas;Conforme
+E02-05;Respaldo y recuperación;Restauración comparada y cero sesiones;Conforme
+E02-06;Continuidad visual;Recorrido de 46 vistas en Chromium;Conforme

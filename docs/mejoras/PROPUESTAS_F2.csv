@@ -1,0 +1,5 @@
+﻿ID propuesto;Requerimiento;Entrega;Criterio específico;Estado
+E04-M08;Idempotencia de operaciones y reversión transaccional;F2-04;Repetir identificador de solicitud no duplica asiento, stock ni pago;En análisis
+E02-M06;Migración verificable con datos históricos inconsistentes;F2-02;Informe previo, copia intacta y rollback probado;En análisis
+E03-M08;Gestión de secretos y credenciales demo;F2-03;"Producción rechaza credenciales demo; secretos fuera del repositorio";En análisis
+E18-M09;Escenarios integrales con datos ficticios reproducibles;F2-19;Compra, venta, crédito, devolución y cierre conciliados de extremo a extremo;En análisis

@@ -1,0 +1,1 @@
+Node v26.15.1 · v27→v28: 671 tablas anteriores idénticas, 24 nuevas, agregados de 4 sedes iguales, plantilla original intacta.

@@ -1,0 +1,6 @@
+[ [Object: null prototype] { integrity_check: 'ok' } ]
+FK []
+[
+  [Object: null prototype] { type: 'index', n: 270 },
+  [Object: null prototype] { type: 'table', n: 160 }
+]

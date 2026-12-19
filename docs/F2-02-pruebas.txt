@@ -1,0 +1,135 @@
+
+> contabilidad@0.1.0 verify
+> npm run lint -- --max-warnings=0 && npm run typecheck && npm test && npm run build && npm run smoke
+
+
+> contabilidad@0.1.0 lint
+> eslint --max-warnings=0
+
+
+> contabilidad@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+
+> contabilidad@0.1.0 test
+> node --test tests/*.test.mjs
+
+✔ E17: alertas conservan simultáneamente reposición y vencimiento (83.918193ms)
+✔ E17: ventana de 30 días inclusiva y exclusión de servicios (70.663037ms)
+✔ S/ 500 y adelanto. Entrega únicamente después del cobro (3.332009ms)
+✔ Rechazo de sobrepago (0.856824ms)
+✔ Devolución, movimiento físico y reembolso (1.518739ms)
+✔ Saldos contables y auxiliares (6.253287ms)
+✔ Reserva convertida en venta una sola vez (1.608215ms)
+✔ Transferencia conserva unidades (1.165094ms)
+✔ Protección de inventario (1.064293ms)
+✔ Bloqueo por cierre contable (3.485689ms)
+✔ Ventas no puede crear usuarios (0.860067ms)
+✔ Recetas históricas protegidas (0.9721ms)
+✔ Cotización vinculada y bloqueo de doble conversión (1.349133ms)
+✔ F2-02 · migración fallida conserva la versión y el historial (148.22174ms)
+✔ F2-02 · índices y protección del historial (154.774902ms)
+✔ F2-02 · recuperación, alteración y clave equivocada (188.527107ms)
+✔ F2-02 · cuatro procesos y 400 escrituras sin pérdidas (245.916505ms)
+✔ Asiento compuesto, rechazo atómico y reversión conjunta (338.124506ms)
+✔ Venta USD, cambio de regla, cobro, ganancia y devolución (274.520728ms)
+✔ Compra USD y pago con pérdida realizada (227.775426ms)
+✔ Redondeo acumulado y líneas repetidas (0.564897ms)
+✔ E04-R · devolución USD con cobro parcial cancela saldo pendiente (224.459208ms)
+✔ E04-R · devolución USD sin cobros elimina saldo en ambas monedas (172.462618ms)
+✔ E07-R · venta especial USD conserva precio público y saldo contable (140.74787ms)
+✔ E14 · mayor arrastra apertura y balance patrimonial incluye movimientos anteriores (133.729058ms)
+✔ E08: ajuste en depósito y asiento por costo (107.823739ms)
+✔ E08: reserva vencida no se puede crear (94.152427ms)
+✔ E08: almacén inexistente no altera stock (84.965424ms)
+✔ E08: disponibilidad total y aviso de reserva vencida (65.274384ms)
+✔ E08-R: saldos locales reconstruidos y resumen por almacén (64.968259ms)
+✔ Laboratorio: transición controlada y bloqueo de orden lista (74.140439ms)
+✔ Garantía vinculada a la venta del mismo paciente (48.245523ms)
+✔ E02-R · respaldo consistente con WAL y restauración independiente (201.270383ms)
+✔ E02-R · rechaza respaldo inconsistente y limpia temporales (158.924324ms)
+✔ E02-R · no crea una base cuando falta el origen (0.537377ms)
+✔ E09: recepción en almacén elegido y deuda (86.879957ms)
+✔ E09: factura duplicada normalizada (64.428877ms)
+✔ E09: vencimiento anterior rechazado (90.563877ms)
+✔ E09: almacén inválido y sobrepago no alteran stock (59.757792ms)
+✔ E09: documento proveedor duplicado y correo inválido (55.69041ms)
+✔ E09: resumen proveedor y deuda vencida (56.055539ms)
+✔ E09-R: pagos mixtos inválidos no aplican abonos parciales (55.93941ms)
+✔ E09-R: separación de deuda vencida y vigente por proveedor (67.259506ms)
+✔ E16: rentabilidad distribuye base exacta sin perder céntimos (116.262575ms)
+✔ E16: rentabilidad excluye devoluciones y fechas fuera del periodo (60.811242ms)
+✔ E11: cotización vencida o de otro paciente no se convierte (101.559417ms)
+✔ E11: clasificación de cobranza y exclusión de devoluciones (60.651375ms)
+✔ E03 · actualización E02, invalidación de sesiones y rotación de contraseña anterior (368.722622ms)
+✔ E03 · dos empresas y dos sedes de una misma empresa no comparten ventas, inventario ni pacientes (434.593438ms)
+✔ E03 · lectura restringida y autorización real en el servidor (288.888741ms)
+✔ E03 · revocación selectiva, caducidad y cambio de clave (318.66219ms)
+✔ E03 · límite de intentos y bitácora sin secretos (306.451807ms)
+✔ E03 · recuperación de copia, credenciales temporales y suspensión (417.961326ms)
+✔ E05 · datos de identidad, duplicados y archivado reversible (171.24671ms)
+✔ E05 · vínculos y conservación del responsable de venta (153.967621ms)
+✔ E05 · Ventas conserva las notas privadas sin leerlas y respeta restricciones (237.469418ms)
+✔ E05 · contactos de otra sede y aislamiento de vínculos (158.180761ms)
+✔ E06 · atención vinculada, inmutable, privada y persistente (282.697549ms)
+✔ E07 · variantes, precios, códigos y estado comercial (138.23434ms)
+✔ E03-R · permiso de exportación independiente de lectura (214.774786ms)
+✔ E03-R · intentos con usuarios inexistentes comparten límite (306.701974ms)
+✔ E05-R · coincidencias de identidad sin fusión automática y fechas reales (139.263508ms)
+✔ E06-R · intervalos de 30 minutos y atención única por cita (217.464465ms)
+✔ E07-R · precio especial calculado en servidor y permiso de descuento (263.523809ms)
+✔ E15: asistencia válida, duración y duplicados (106.845228ms)
+✔ E15: liquidación inválida no crea comisión ni pago (72.300793ms)
+✔ E02 · esquema reproducible, 39 tablas, claves externas activas (87.644583ms)
+✔ E02 · migración sin alterar el archivo ni repetir semillas (96.999045ms)
+✔ E02 · no se importan datos huérfanos ni se inicia una demo encima (66.937246ms)
+✔ E02 · cobro, devolución, reserva, ajustes, transferencia y orden (99.532408ms)
+✔ E02 · activo, comisión, reversión y cierre de caja (81.613393ms)
+✔ E13: desglose simétrico de IGV y nota de crédito local (0.974706ms)
+✔ E13: correlativos locales no reutilizan huecos (0.791119ms)
+✔ Tesorería: transferencia interna conserva saldo agregado y cambia cuentas (126.383598ms)
+✔ Tesorería: conciliación cambia clasificación sin alterar saldo contable (54.484067ms)
+ℹ tests 75
+ℹ suites 0
+ℹ pass 75
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4908.17634
+
+> contabilidad@0.1.0 build
+> next build
+
+▲ Next.js 16.5.2 (Turbopack)
+✓ Running next.config.ts took 51ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 551ms
+  Running TypeScript ...
+  Finished TypeScript in 1567ms ...
+  Collecting page data using 6 workers ...
+  Generating static pages using 6 workers (0/5) ...
+  Generating static pages using 6 workers (1/5) 
+  Generating static pages using 6 workers (2/5) 
+  Generating static pages using 6 workers (3/5) 
+✓ Generating static pages using 6 workers (5/5) in 159ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api
+└ ƒ /api/status
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+> contabilidad@0.1.0 smoke
+> node scripts/smoke.mjs
+
+Inicio correcto, SQLite temporal, sesión anónima y rechazo de origen externo.

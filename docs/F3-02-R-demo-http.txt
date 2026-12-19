@@ -1,0 +1,2 @@
+Linux x64; Node 24.24.0; código de salida 0
+HTTP demo ampliada, 4 sedes: [{"site":1,"pac":57,"sale":82},{"site":2,"pac":49,"sale":74},{"site":3,"pac":49,"sale":74},{"site":4,"pac":49,"sale":74}]

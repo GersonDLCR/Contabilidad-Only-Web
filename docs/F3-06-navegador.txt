@@ -1,0 +1,5 @@
+Chromium listo http://127.0.0.1:41633
+Página abierta
+Sesión iniciada
+Vista stock
+Inventarios UI: sesión, captura, envío, informe y exportación verificados.

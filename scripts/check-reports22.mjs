@@ -1,0 +1,11 @@
+import {mkdtempSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {xlsx22,pdf22} from '../lib/report-export22.mjs';
+import assert from 'node:assert/strict';
+const destination=process.argv[2]?resolve(process.argv[2]):mkdtempSync(join(tmpdir(),'mena-report22-'));
+const sample={title:'Prueba de exportación',company:'Óptica Mena',scope:'Sede de prueba',from:'2026-12-01',to:'2026-12-18',generated:'2026-12-18',notes:['Validación nativa; importes expresados en soles.'],sections:[{title:'Comparativo',columns:[{label:'Concepto',type:'text'},{label:'Importe (S/)',type:'money'},{label:'Variación %',type:'number'}],rows:Array.from({length:75},(_,i)=>[i===0?'=SUM(1+1)':'Atención número '+i,i===0?-12345:12345,i===0?null:12.5])}]};
+const workbook=xlsx22(sample),document=pdf22(sample);
+assert.equal(workbook.subarray(0,2).toString(),'PK');assert(document.toString('latin1').startsWith('%PDF-1.4'));
+writeFileSync(join(destination,'check.xlsx'),workbook);writeFileSync(join(destination,'check.pdf'),document);
+console.log('Archivos de inspección:',destination);

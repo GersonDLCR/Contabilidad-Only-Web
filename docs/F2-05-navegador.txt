@@ -1,0 +1,97 @@
+Chromium listo http://127.0.0.1:42919
+Página abierta
+Sesión iniciada
+Vista home
+Vista agenda
+Vista pac
+Vista family
+Vista rx
+Vista clinical
+Vista delivery
+Vista order
+Vista lab
+Vista warranty
+Vista pos
+Vista quote
+Vista sale
+Vista prod
+Vista stock
+Vista reserve
+Vista warehouse
+Vista transfer
+Vista move
+Vista adjust
+Vista vendor
+Vista purchase
+Vista cash
+Vista pay
+Vista bank
+Vista treasury
+Vista due
+Vista expense
+Vista fund
+Vista budget
+Vista chart
+Vista journal
+Vista books
+Vista trial
+Vista rates
+Vista rules
+Vista review
+Vista ledger
+Vista period
+Vista asset
+Vista doc
+Vista sire
+Vista staff
+Vista attendance
+Vista report
+Vista flow
+Vista analysis
+Vista alerts
+Vista margin
+Vista branch
+Vista user
+Vista audit
+Vista commission
+Vista config
+Vistas accesibles de administrador en escritorio: 54
+Vista prod
+Vista journal
+Vista prod
+AXE Productos claro []
+AXE Productos oscuro []
+Vista home
+Vista prod
+Vista pac
+Vista pos
+Vista journal
+Vista review
+Vista period
+Vista home
+AXE Inicio 768 []
+Vista pos
+AXE Venta 768 []
+Vista home
+Vista prod
+Vista pac
+Vista pos
+Vista journal
+Vista review
+Vista period
+Vista home
+AXE Inicio 390 []
+Vista pos
+AXE Venta 390 []
+Vista home
+Vista prod
+Vista pac
+Vista pos
+Vista journal
+Vista review
+Vista period
+Vista home
+AXE Inicio 320 []
+Vista pos
+AXE Venta 320 []
+UI: navegación, filtro, ordenamiento, diálogos, teclado, exportación, impresión, tema persistente y adaptación a cuatro anchos correctos.

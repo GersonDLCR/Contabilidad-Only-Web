@@ -1,0 +1,3 @@
+Prueba dirigida: MENA_CHROMIUM_PATH=/usr/bin/chromium node scripts/security-ui.mjs
+Lanzamiento fallido, exit 127: /usr/bin/chromium: 153: exec: /usr/lib/chromium/chromium: not found
+El lanzador no dispone del binario real. No se ejecutaron los pasos UI.

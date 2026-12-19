@@ -1,0 +1,3 @@
+Sede 1 registros operativos, asientos y existencias idénticos; no se inventaron recepciones antiguas.
+Sede 2 registros operativos, asientos y existencias idénticos; no se inventaron recepciones antiguas.
+Migración real F2-09 v14 → F2-10 v15: correcta.

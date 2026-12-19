@@ -1,0 +1,16 @@
+Linux x64; Node 24.24.0; salida 0
+✔ F3-02: diagnóstico sin creación ni migración; ensayo conserva fuente (283.304217ms)
+✔ F3-02: migración v22 conserva operaciones y crea índices por sede (398.623016ms)
+✔ F3-02: rollback v22 si un índice entra en conflicto (141.047469ms)
+✔ F3-02: fuente histórica inconsistente se rechaza sin modificación ni destino residual (226.578327ms)
+✔ F3-02: respaldo diario corrupto no se acepta ni se sobreescribe (267.849501ms)
+F3-02 carga: [{"successes":0,"conflicts":0,"rejected":8},{"successes":8,"conflicts":0,"rejected":0},{"successes":8,"conflicts":1,"rejected":0},{"successes":8,"conflicts":0,"rejected":0}]
+✔ F3-02: cuatro procesos compiten por inventario y no venden stock inexistente (2999.234447ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4460.748696

@@ -1,0 +1,19 @@
+✔ F2-10 · solicitud, comparación, aprobación, orden y recepción parcial en dos facturas (890.69914ms)
+✔ F2-10 · factura multilínea, prorrateo exacto, lotes y saldo (448.886429ms)
+✔ F2-10 · devolución parcialmente pagada produce crédito y resta stock de lote original (894.754411ms)
+✔ F2-10 · anticipo transferido, aplicación parcial, rechazo de exceso y conciliación 104/422 (495.058814ms)
+✔ F2-10 · verificación RUC y serie, duplicado canónico y registro de NC fiscal local (502.408971ms)
+✔ F2-10 · transacción revierte todas las líneas por lote incompatible y permisos (1093.120792ms)
+✔ F2-10 · contexto de sucursal aislado y compra multilínea en esquema cualificado (713.49262ms)
+✔ F3-07 · revisión de cotización conserva original y orden parcial admite cierre expreso (668.648125ms)
+✔ F3-07 · varias partidas, prorrateo por unidades, cuotas exactas y devolución específica (573.614064ms)
+✔ F3-07 · serie unitaria recibida y devuelta con rechazo de duplicado (774.798595ms)
+✔ F3-07 · factura fiscal duplicada en otra sede de misma empresa (694.69013ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8070.722762

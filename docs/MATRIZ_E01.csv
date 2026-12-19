@@ -1,0 +1,47 @@
+﻿ID;Área;Vista;Criterio E01;Estado
+UI-001;Inicio;Resumen del día;Abrir vista;Verificado en Chromium
+UI-002;Atención óptica;Agenda;Abrir vista y formulario;Verificado en Chromium
+UI-003;Atención óptica;Pacientes y clientes;Abrir vista y formulario;Verificado en Chromium
+UI-004;Atención óptica;Historia visual y recetas;Abrir vista y formulario;Verificado en Chromium
+UI-005;Atención óptica;Entregas;Abrir vista;Verificado en Chromium
+UI-006;Atención óptica;Órdenes de trabajo;Abrir vista y formulario;Verificado en Chromium
+UI-007;Atención óptica;Laboratorios;Abrir vista y formulario;Verificado en Chromium
+UI-008;Atención óptica;Garantías y reparaciones;Abrir vista y formulario;Verificado en Chromium
+UI-009;Ventas;Punto de venta;Abrir vista y formulario;Verificado en Chromium
+UI-010;Ventas;Cotizaciones;Abrir vista y formulario;Verificado en Chromium
+UI-011;Ventas;Ventas y devoluciones;Abrir vista;Verificado en Chromium
+UI-012;Inventario;Productos y servicios;Abrir vista y formulario;Verificado en Chromium
+UI-013;Inventario;Existencias;Abrir vista;Verificado en Chromium
+UI-014;Inventario;Reservas;Abrir vista y formulario;Verificado en Chromium
+UI-015;Inventario;Almacenes;Abrir vista y formulario;Verificado en Chromium
+UI-016;Inventario;Transferencias;Abrir vista y formulario;Verificado en Chromium
+UI-017;Inventario;Kardex;Abrir vista;Verificado en Chromium
+UI-018;Inventario;Ajustes de inventario;Abrir vista y formulario;Verificado en Chromium
+UI-019;Compras;Proveedores;Abrir vista y formulario;Verificado en Chromium
+UI-020;Compras;Compras;Abrir vista y formulario;Verificado en Chromium
+UI-021;Finanzas;Turnos de caja;Abrir vista y formulario;Verificado en Chromium
+UI-022;Finanzas;Cobros y pagos;Abrir vista;Verificado en Chromium
+UI-023;Finanzas;Conciliación bancaria;Abrir vista;Verificado en Chromium
+UI-024;Finanzas;Cuentas por cobrar y pagar;Abrir vista;Verificado en Chromium
+UI-025;Finanzas;Gastos;Abrir vista y formulario;Verificado en Chromium
+UI-026;Finanzas;Transferencias de dinero;Abrir vista y formulario;Verificado en Chromium
+UI-027;Finanzas;Presupuestos;Abrir vista y formulario;Verificado en Chromium
+UI-028;Contabilidad;Plan contable;Abrir vista y formulario;Verificado en Chromium
+UI-029;Contabilidad;Libro diario;Abrir vista y formulario;Verificado en Chromium
+UI-030;Contabilidad;Libro mayor;Abrir vista;Verificado en Chromium
+UI-031;Contabilidad;Cierres mensuales;Abrir vista y formulario;Verificado en Chromium
+UI-032;Contabilidad;Activos fijos;Abrir vista y formulario;Verificado en Chromium
+UI-033;Tributación;Comprobantes simulados;Abrir vista;Verificado en Chromium
+UI-034;Tributación;Registros y SIRE;Abrir vista;Verificado en Chromium
+UI-035;Personal;Equipo y comisiones;Abrir vista y formulario;Verificado en Chromium
+UI-036;Personal;Asistencia;Abrir vista y formulario;Verificado en Chromium
+UI-037;Reportes;Resultados;Abrir vista;Verificado en Chromium
+UI-038;Reportes;Flujo de caja;Abrir vista;Verificado en Chromium
+UI-039;Reportes;Ventas por vendedor;Abrir vista;Verificado en Chromium
+UI-040;Reportes;Reposición y vencimientos;Abrir vista;Verificado en Chromium
+UI-041;Reportes;Rentabilidad por producto;Abrir vista;Verificado en Chromium
+UI-042;Administración;Empresa y sucursales;Abrir vista y formulario;Verificado en Chromium
+UI-043;Administración;Usuarios y roles;Abrir vista y formulario;Verificado en Chromium
+UI-044;Administración;Auditoría;Abrir vista;Verificado en Chromium
+UI-045;Personal;Liquidar comisiones;Abrir vista y formulario;Verificado en Chromium
+UI-046;Administración;Configuración;Abrir vista;Verificado en Chromium

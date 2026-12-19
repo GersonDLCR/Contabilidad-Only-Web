@@ -1,0 +1,12 @@
+✔ F2-13 · laboratorio, materiales, calidad, factura y pago (1001.022601ms)
+✔ F2-13 · cobertura inmutable y garantías con decisión, reproceso y QA (831.650911ms)
+✔ F3-10 · directorio versionado, plan, presupuesto, merma y calidad independiente (1318.991456ms)
+✔ F3-10 · duplicidad fiscal cruzada y reclamo sin política (1058.457631ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4440.955826

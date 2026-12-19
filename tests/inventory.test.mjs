@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {seed} from '../lib/seed.mjs';
+import {run} from '../lib/core.mjs';
+import {derive} from '../lib/views.mjs';
+import {today} from '../lib/catalog.mjs';
+test('E08: ajuste en depósito y asiento por costo',()=>{const d=seed(),p=d.prod.at(-1),w=d.warehouse[0].id,n=p.Stock,local=p.ubicación[w]||0;const r=run(d,{k:'adjust',data:{Fecha:today(),Producto:p.id,Tipo:'Entrada',Cantidad:2,Motivo:'Conteo físico',Almacén:w}});assert.equal(p.Stock,n+2);assert.equal(p.ubicación[w],local+2);assert.equal(d.move[0].Almacén,w);assert.ok(d.move[0].Concepto.includes(r.id));assert.equal(d.journal[0].Total,2*p.Costo);});
+test('E08: reserva vencida no se puede crear',()=>{const d=seed(),p=d.prod.at(-1);assert.throws(()=>run(d,{k:'reserve',data:{Paciente:d.pac[0].id,Producto:p.id,Cantidad:1,Vence:'2000-01-01'}}),/vencer/);});
+test('E08: almacén inexistente no altera stock',()=>{const d=seed(),p=d.prod.at(-1),n=p.Stock;assert.throws(()=>run(d,{k:'adjust',data:{Fecha:today(),Producto:p.id,Tipo:'Entrada',Cantidad:1,Motivo:'Conteo',Almacén:'inexistente'}}),/Almacén/);assert.equal(p.Stock,n);});
+test('E08: disponibilidad total y aviso de reserva vencida',()=>{const d=seed(),r=d.reserve[0];r.Vence='2000-01-01';const v=derive(d);assert.equal(v.reserve[0].Vigencia,'Vencida · liberar');for(const p of v.stock)assert.equal(p.DisponibleTotal,p.Stock-p.Reserva);});
+test('E08-R: saldos locales reconstruidos y resumen por almacén',()=>{const d=seed(),p=d.prod.at(-1),w=d.warehouse[0].id;const before=p.ubicación[w]||0;run(d,{k:'adjust',data:{Fecha:today(),Producto:p.id,Tipo:'Entrada',Cantidad:3,Motivo:'Conteo',Almacén:w}});run(d,{k:'adjust',data:{Fecha:today(),Producto:p.id,Tipo:'Entrada',Cantidad:2,Motivo:'Conteo',Almacén:w}});const v=derive(d);assert.equal(v.move[0].SaldoLocal,before+5);assert.equal(v.move[1].SaldoLocal,before+3);assert.equal(v.warehouse.reduce((a,b)=>a+b.Disponibles,0),v.stock.reduce((a,b)=>a+b.DisponibleTotal,0));assert.equal(v.warehouse.reduce((a,b)=>a+b.ValorActual,0),v.stock.reduce((a,b)=>a+b.Valor,0));});

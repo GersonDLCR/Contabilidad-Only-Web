@@ -1,0 +1,1 @@
+Node v26.15.1 · v24→v25: 596 tablas anteriores idénticas, 20 nuevas por 4 sedes, balances agregados iguales, base original intacta.

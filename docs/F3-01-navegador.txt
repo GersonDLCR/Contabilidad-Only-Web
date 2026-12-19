@@ -1,0 +1,1 @@
+Chromium: intento npm exec -- playwright install chromium, exit status 1. CDN devuelve Site Unavailable y ECONNRESET. /usr/bin/chromium es un lanzador sin binario /usr/lib/chromium/chromium. No se ejecutó test:ui. No equivale a fallo funcional de Mena.

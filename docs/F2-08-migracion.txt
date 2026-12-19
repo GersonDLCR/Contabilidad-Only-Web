@@ -1,0 +1,1 @@
+Migración real F2-07 v12 → v13, dos sedes: datos operativos idénticos, cinco tablas nuevas vacías por sede, integridad verificada.

@@ -1,0 +1,23 @@
+import {useCallback,useEffect,useRef,useState} from 'react';
+import {fields36,table36,normalize36,reconcile36,localRows36} from '../lib/sire36.mjs';
+import {SireLive37} from './sire37';
+import {money} from '../lib/catalog.mjs';
+export function Sire36({d,month,me}){
+ const [kind,setKind]=useState('RCE'),[table,setTable]=useState(null),[mapping,setMapping]=useState({}),[comparison,setComparison]=useState(null),[error,setError]=useState(''),[filter,setFilter]=useState('Todos');
+ const sequence=useRef({value:0}),ref=useRef(null),ruc=d.PerfilSire36?.ruc;
+ useEffect(()=>{const counter=sequence.current;const stop=()=>{counter.value++;setTable(null);setComparison(null);setMapping({});setError('');if(ref.current)ref.current.value='';};window.addEventListener('pagehide',stop);return ()=>{counter.value++;window.removeEventListener('pagehide',stop);};},[]);
+ const clear=useCallback(()=>{sequence.current.value++;setTable(null);setMapping({});setComparison(null);setError('');if(ref.current)ref.current.value='';},[]);
+ function fromLive(text){clear();try{const parsed=table36(text);setTable(parsed);setMapping(parsed.mapping);}catch(e){setError(e.message);}}
+ async function load(e){const file=e.target.files?.[0];clear();if(!file)return;const seq=sequence.current.value;try{if(file.size>4_000_000)throw Error('Máximo 4 MB. Divide el archivo por periodos o bloques.');const parsed=table36(await file.text());if(seq!==sequence.current.value)return;setTable(parsed);setMapping(parsed.mapping);}catch(e){if(seq===sequence.current.value)setError(e.message);}}
+ function compare(){try{const external=normalize36(table,mapping,{ruc,period:month,kind});setComparison({external});setFilter('Todos');setError('');}catch(e){setError(e.message);setComparison(null);}}
+ const rows=comparison?reconcile36(comparison.external,localRows36(d,kind,month,ruc)):[],states=[...new Set(rows.map(x=>x.state))];
+ return <section className="inventory-panel"><h3>Conciliar archivo SIRE · consulta temporal</h3><p>Descarga el RCE o RVIE desde SOL y abre el TXT/CSV con encabezados. Descomprime el ZIP previamente. No se envía el archivo al servidor ni se crean asientos. También puedes usar la conexión directa de consulta.</p>
+ {!ruc?<p>Configura el RUC en Comprobantes → Perfil y series antes de comparar.</p>:<><p>RUC de la sede: {ruc} · periodo {month}</p><label>Registro<select value={kind} onChange={e=>{clear();setKind(e.target.value);}}><option>RCE</option><option>RVIE</option></select></label>
+ <SireLive37 {...{me,ruc,month,kind}} onClear={clear} onFile={fromLive}/>
+ <label>Archivo de texto<input ref={ref} type="file" accept=".txt,.csv,.tsv" onChange={load}/></label><button type="button" onClick={clear}>Cerrar consulta y limpiar datos</button>
+ {table&&<><p>{table.rows.length} filas. Comprueba el mapeo de columnas antes de consultar. Para registros con varias bases o impuestos, prepara columnas de suma previa; no se infiere una tasa.</p><div className="inventory-form">{Object.entries(fields36).map(([k,label])=><label key={k}>{label}<select value={mapping[k]} onChange={e=>{setMapping(m=>({...m,[k]:Number(e.target.value)}));setComparison(null);}}><option value={-1}>Asignar manualmente…</option>{table.heads.map((h,i)=><option value={i} key={i}>{i+1} · {h||'(vacío)'}</option>)}</select></label>)}</div><button className="primary" type="button" onClick={compare}>Comparar con registros Mena</button></>}
+ {error&&<p role="alert">{error}</p>}
+ {comparison&&<><h4>Resultado de conciliación</h4><p>Las coincidencias son documentales, no certifican validez tributaria. Los registros extranjeros o con otros tributos se revisan por separado. Solo se compara la sede actual.</p><div className="tools">{states.map(s=><button key={s} type="button" onClick={()=>setFilter(s)}>{s}: {rows.filter(x=>x.state===s).length}</button>)}<button type="button" onClick={()=>setFilter('Todos')}>Todos: {rows.length}</button></div><p>{filter} · hasta 200 filas visibles</p><div className="overflow"><table><thead><tr>{['Documento','Contraparte','Fecha archivo / Mena','Moneda','Total archivo','Total Mena','Diferencia (PEN)','Estado'].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{rows.filter(x=>filter==='Todos'||x.state===filter).slice(0,200).map((r,i)=><tr key={i}><td>{r.external?.doc||r.local?.doc||'Sin serie'}</td><td>{r.external?.party||r.local?.party||'—'}</td><td>{r.external?.day||'—'} / {r.local?.day||'—'}</td><td>{r.external?.currency||r.local?.currency}</td><td>{r.external?(r.external.total/100).toFixed(2):'—'}</td><td>{r.local?money(r.local.total):'—'}</td><td>{r.external?.currency==='PEN'&&r.local?.currency==='PEN'?money(r.external.total-r.local.total):'—'}</td><td>{r.state}</td></tr>)}</tbody></table></div></>}
+ </>}
+ </section>;
+}

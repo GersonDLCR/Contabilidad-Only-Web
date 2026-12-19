@@ -1,0 +1,3 @@
+HTTP: Ventas con lectura de productos, sin permiso de exportación ni historial administrativo.
+HTTP SIRE: perfil, permiso, origen, sesión y estado sin token verificados; sin conexión externa.
+Inicio correcto, SQLite temporal, sesión anónima y rechazo de origen externo.

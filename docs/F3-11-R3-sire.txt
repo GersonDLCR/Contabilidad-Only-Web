@@ -1,0 +1,13 @@
+✔ SIRE 37 · rutas y parámetros documentados RCE v29/RVIE v32 (2.614594ms)
+✔ SIRE 37 · OAuth con credenciales transitorias y errores sin secretos (8.736606ms)
+✔ SIRE 37 · seguimiento de ticket estricto y ZIP seguro (3.093415ms)
+✔ SIRE 37 · flujo simulado de punta a punta, aislamiento, cierre, datos no persistentes (3.537904ms)
+✔ SIRE 37 · cancelación, cambio de sede y autorización revocada (1.519897ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 150.816312

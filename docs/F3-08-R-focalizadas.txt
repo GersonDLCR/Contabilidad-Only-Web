@@ -1,0 +1,31 @@
+✔ F2-11 · cuentas, asignación, extracto independiente y conciliación exacta (449.048373ms)
+✔ F2-11 · USD auxiliar por moneda y tipo de cambio de asiento (316.775169ms)
+✔ F2-11 · transferencia conserva saldo agregado y rechaza fondos insuficientes (412.571059ms)
+✔ F2-11 · liquidación tarjeta, comisión y neto, sin duplicación (388.687741ms)
+✔ F2-11 · entrega, rendición y devolución de un fondo sin excedentes (317.855214ms)
+✔ F2-11 · apertura controlada, impedir egreso excesivo y arqueo con motivo (261.445675ms)
+✔ F2-11 · proyección y validación fecha de extracto (303.419155ms)
+✔ F2-11 · separación de permisos y aislamiento de cuentas y extractos por sede (664.250516ms)
+✔ F3-08 · CSV atómico, desconciliar con motivo y cierre bancario protegido (374.382789ms)
+✔ F3-08 · cuenta PEN asignada al cobrar y pagar, saldo individual controlado (340.939885ms)
+✔ F3-08 · lote de tarjeta con comisión agregada y abono único (382.856653ms)
+✔ F3-08 · reposición de fondo fijo, rendición con comprobante y cierre (411.149365ms)
+✔ F3-08 · diferencia de arqueo requiere otro administrador y permite apertura corregida (536.315437ms)
+✔ F3-08 · escenario de liquidez con previsión editable por cancelación y cuotas (328.646167ms)
+✔ F3-08-R · OFX, grupo exacto, cierre y reapertura independiente (617.702711ms)
+✔ F3-08-R · política PEN opcional y validación del saldo (474.478328ms)
+✔ F3-08-R · límites por responsable y desembolso con revisión independiente (679.781805ms)
+✔ F3-08-R · previsiones recurrentes independientes y cancelación (308.371873ms)
+✔ F3-08-R · registro de disputa sin asiento y límite por cobro (345.205998ms)
+✔ F3-08-R · desembolso de fondo desde caja física controlada (349.011608ms)
+✔ F2-16 · sueldo, sobretiempo nocturno, deducciones, devengo, pagos parciales e inmutabilidad (546.383219ms)
+✔ F2-16 · comisión congelada, ajuste por devolución, meta, adelanto y permisos (684.55246ms)
+✔ F2-16 · asignación multisede autorizada, aislamiento, permiso contable selectivo y cierre (608.402863ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8451.236148

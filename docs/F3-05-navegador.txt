@@ -1,0 +1,5 @@
+Chromium listo http://127.0.0.1:32931
+Página abierta
+Sesión iniciada
+Vista prod
+Catálogo UI: búsqueda, producto, formulario de regla, persistencia y representación comprobadas.

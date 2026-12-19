@@ -1,0 +1,1 @@
+Validación visual no ejecutada: el lanzador local /usr/bin/chromium no encontró el binario de Chromium. La instalación de Playwright desde su CDN fue rechazada por el entorno (HTTP 403). No se generaron capturas ni se afirman resultados de accesibilidad F2-08. Ejecutar VALIDAR_UI.cmd en Windows cuando Chromium esté disponible.

@@ -1,0 +1,25 @@
+
+> contabilidad@0.1.0 db:check
+> node scripts/check.mjs
+
+(node:11949) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Mena · Integridad correcta [Object: null prototype] {
+  id: 1,
+  version: 57,
+  n: 188,
+  origen: 'Demo',
+  creado: '2026-12-17 11:49:04'
+}
+┌────────────────┬────────┐
+│ (index)        │ Values │
+├────────────────┼────────┤
+│ pacientes      │ 8      │
+│ ventas         │ 8      │
+│ saldo_centimos │ 112000 │
+│ asientos       │ 43     │
+│ existencias    │ 148    │
+└────────────────┴────────┘
+[ [Object: null prototype] { integrity_check: 'ok' } ] [] [Object: null prototype] { user_version: 7 }
+(node:12275) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

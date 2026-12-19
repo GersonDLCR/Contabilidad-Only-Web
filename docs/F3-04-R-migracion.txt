@@ -1,0 +1,1 @@
+Node v26.15.1 · v23 → v24 ensayo y migración en copia: 595 tablas anteriores idénticas, demo fuente intacta, 4 sedes, aprobación24 nueva, integridad OK.

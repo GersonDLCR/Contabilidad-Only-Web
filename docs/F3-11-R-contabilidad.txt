@@ -1,0 +1,22 @@
+✔ F2-15 · estados por rubro, flujo y cuentas de orden/analíticas aisladas (511.532703ms)
+✔ F2-15 · activo lineal con residual, secuencia mensual y provisiones (392.508742ms)
+✔ F2-15 · presupuesto por centro y asiento de resultado; reasignación trazada (384.326615ms)
+✔ F2-15 · cierre anual bloquea periodo, resultado histórico y apertura sin duplicar (322.376957ms)
+✔ F2-15 · revaluación USD ganancia y pérdida, auxiliar intacto y reversión (447.53197ms)
+✔ F2-15 · consolidación de sedes autorizadas sin exponer fichas; permisos contables (668.924158ms)
+✔ F3-11 · referencia PCGE, importación única y provisiones clasificadas (437.358468ms)
+✔ F3-11 · distribución exacta de céntimos y reversión por centro (380.750295ms)
+✔ F3-11 · revisión independiente de cierre invalida cambios posteriores (604.405038ms)
+✔ F3-11 · anticipos reclasificados sin cambiar ecuación y comparativos (328.556843ms)
+✔ F3-11 · depreciación mensual en lote sin saltos ni duplicados (269.381639ms)
+✔ F3-11-R · activo a crédito, pago parcial, baja controlada y flujo de inversión (380.249612ms)
+✔ F3-11-R · revisión PCGE y bloqueo conciliación de cierre (370.358705ms)
+✔ F3-11-R · compromiso con presupuesto, aprobación independiente y liberación (534.140204ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6234.69396

@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {seed} from '../lib/seed.mjs';
+import {run} from '../lib/core.mjs';
+import {derive} from '../lib/views.mjs';
+import {today} from '../lib/catalog.mjs';
+const setup=()=>{const d=seed(),p=d.prod.find(p=>p.Categoría!=='Servicio'),w=d.warehouse[0].id;return {d,p,w,data:{Proveedor:d.vendor[0].id,Factura:'F009-100',Producto:p.id,Cantidad:2,Total:118,Fecha:today(),Vence:today(),Almacén:w}}};
+test('E09: recepción en almacén elegido y deuda',()=>{const {d,p,w,data}=setup(),n=p.ubicación[w]||0;const r=run(d,{k:'purchase',data});assert.equal(p.ubicación[w],n+2);assert.equal(r.Saldo,11800);assert.equal(derive(d).purchase.find(x=>x.id===r.id).Almacén,w);assert.ok(d.journal.some(x=>x.Concepto===r.id&&x.Haber==='421'));});
+test('E09: factura duplicada normalizada',()=>{const {d,data}=setup();run(d,{k:'purchase',data});assert.throws(()=>run(d,{k:'purchase',data:{...data,Factura:' f009 - 100 '}}),/duplicada/);});
+test('E09: vencimiento anterior rechazado',()=>{const {d,data}=setup();assert.throws(()=>run(d,{k:'purchase',data:{...data,Vence:'2000-01-01'}}),/Vencimiento/);});
+test('E09: almacén inválido y sobrepago no alteran stock',()=>{const {d,p,data}=setup(),n=p.Stock;assert.throws(()=>run(d,{k:'purchase',data:{...data,Almacén:'X'}}),/Almacén/);assert.throws(()=>run(d,{k:'purchase',data:{...data,Yape:119}}),/Pago mayor/);assert.equal(p.Stock,n);});
+test('E09: documento proveedor duplicado y correo inválido',()=>{const d=seed();run(d,{k:'vendor',data:{Nombre:'A',Documento:'12345678'}});assert.throws(()=>run(d,{k:'vendor',data:{Nombre:'B',Documento:'1234 5678'}}),/duplicado/);assert.throws(()=>run(d,{k:'vendor',data:{Nombre:'B',Correo:'correo'}}),/Correo/);});
+test('E09: resumen proveedor y deuda vencida',()=>{const {d,data}=setup();const r=run(d,{k:'purchase',data:{...data,Fecha:'2000-01-01',Vence:'2000-01-02'}});const v=derive(d);assert.equal(v.purchase.find(x=>x.id===r.id).Vencimiento,'Vencida');assert.equal(v.vendor[0].Saldo,d.purchase.filter(x=>x.Proveedor===v.vendor[0].id).reduce((a,x)=>a+x.Saldo,0));});
+test('E09-R: pagos mixtos inválidos no aplican abonos parciales',()=>{const {d,data}=setup();const r=run(d,{k:'purchase',data});const count=d.pay.length;assert.throws(()=>run(d,{k:'purchase',op:'pay',id:r.id,data:{Yape:50,Plin:100}}),/Pago mayor/);assert.equal(r.Saldo,11800);assert.equal(d.pay.length,count);assert.throws(()=>run(d,{k:'purchase',op:'pay',id:r.id,data:{Yape:50,Plin:-1}}),/inválido/);assert.equal(r.Saldo,11800);});
+test('E09-R: separación de deuda vencida y vigente por proveedor',()=>{const {d,data}=setup();run(d,{k:'purchase',data:{...data,Fecha:'2000-01-01',Vence:'2000-01-02'}});run(d,{k:'purchase',data:{...data,Factura:'F009-101'}});const v=derive(d).vendor.find(v=>v.id===data.Proveedor);assert.equal(v.DeudaVencida+v.DeudaVigente,v.Saldo);assert.ok(v.DeudaVencida>=11800);assert.ok(v.DeudaVigente>=11800);});

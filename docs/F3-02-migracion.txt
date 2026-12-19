@@ -1,0 +1,2 @@
+Linux x64; Node 24.24.0; salida 0
+Migración F3-01 v21 → F3-02 v22: 303 tablas comparadas, datos idénticos, eventos anteriores preservados, dos sedes, ocho índices nuevos.

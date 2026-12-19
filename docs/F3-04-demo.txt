@@ -1,0 +1,9 @@
+Sede 1 venta SALE-1478 compra PURCHASE-1466
+Sede 2 venta SALE-1291 compra PURCHASE-1279
+Sede 3 venta SALE-1292 compra PURCHASE-1280
+Sede 4 venta SALE-1301 compra PURCHASE-1289
+{"site":1,"day":"2026-12-18","rows":[{"id":"PURCHASE-1466","kind":"purchase","usd":6667,"pen":24001,"alert":""},{"id":"SALE-1478","kind":"sale","usd":5478,"pen":19721,"alert":""}],"bank":{"amount":11000,"book":39600,"unclassified":0}}
+{"site":2,"day":"2026-12-18","rows":[{"id":"PURCHASE-1279","kind":"purchase","usd":6667,"pen":24001,"alert":""},{"id":"SALE-1291","kind":"sale","usd":5478,"pen":19721,"alert":""}],"bank":{"amount":12000,"book":43200,"unclassified":0}}
+{"site":3,"day":"2026-12-18","rows":[{"id":"PURCHASE-1280","kind":"purchase","usd":6667,"pen":24001,"alert":""},{"id":"SALE-1292","kind":"sale","usd":5478,"pen":19721,"alert":""}],"bank":{"amount":13000,"book":46800,"unclassified":0}}
+{"site":4,"day":"2026-12-18","rows":[{"id":"PURCHASE-1289","kind":"purchase","usd":6667,"pen":24001,"alert":""},{"id":"SALE-1301","kind":"sale","usd":5478,"pen":19721,"alert":""}],"bank":{"amount":14000,"book":50400,"unclassified":0}}
+{"status":"ok","version":23,"sites":[{"id":1,"pacientes":57,"ventas":83,"saldo_clientes":1016221,"saldo_proveedores":7848581,"asientos":436,"existencias":1058},{"id":2,"pacientes":49,"ventas":75,"saldo_clientes":904221,"saldo_proveedores":7771881,"asientos":394,"existencias":910},{"id":3,"pacientes":49,"ventas":75,"saldo_clientes":904221,"saldo_proveedores":7771881,"asientos":394,"existencias":910},{"id":4,"pacientes":49,"ventas":75,"saldo_clientes":904221,"saldo_proveedores":7771881,"asientos":394,"existencias":910}],"tables":596,"indexes":1027}

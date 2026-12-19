@@ -1,0 +1,14 @@
+import "@fontsource-variable/inter";
+import "./globals.css";
+import "./workspace.css";
+export const metadata = {
+  title: "Mena · Gestión óptica",
+  description: "Óptica, ventas y administración local",
+};
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="es-PE">
+      <body>{children}</body>
+    </html>
+  );
+}

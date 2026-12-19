@@ -1,0 +1,7 @@
+F2-09 — prueba de navegador intentada con npm run test:ui.
+El servidor compilado arrancó. Playwright no consiguió iniciar Chromium:
+  /usr/bin/chromium: exec: /usr/lib/chromium/chromium: not found
+  exitCode=127
+No se ejecutó la secuencia visual, no se generaron capturas nuevas ni se afirman resultados AXE.
+El script incluye conteo físico, aprobación, vistas de traslado y kardex, y pruebas de ancho en pantallas móviles.
+Ejecutar VALIDAR_UI.cmd con Chromium disponible. Las pruebas anteriores de interfaz son históricas.
