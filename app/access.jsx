@@ -49,6 +49,7 @@ export function Login({ session, busy, send, error }) {
     rotate = session?.rotate;
   const [enrollment,setEnrollment]=useState(null);
   const mandatory=session?.enroll;
+  if(session?.demoGate)return <main className="login"><section><div className="logo"><Glasses size={42}/> Mena</div><h1>Demo en línea</h1><p>Datos ficticios. Las modificaciones son temporales y pueden perderse al cambiar de instancia. No ingreses datos personales ni credenciales SOL.</p><form onSubmit={e=>{e.preventDefault();const Clave=new FormData(e.currentTarget).get("Clave");e.currentTarget.reset();send({op:"demoStart",Clave});}}><label>Clave de acceso demo<input name="Clave" type="password" required maxLength={256} autoComplete="off"/></label><button className="primary" disabled={busy}>Abrir demo <ShieldCheck/></button></form>{session.notice&&<p>{session.notice}</p>}{error&&<p className="error" role="alert">{error}</p>}</section></main>;
   return (
     <main className="login">
       <section>
@@ -67,11 +68,12 @@ export function Login({ session, busy, send, error }) {
             ? "Elige una contraseña para la cuenta admin. Guárdala en un lugar seguro."
             : mandatory ? "Tu rol requiere un autenticador antes de acceder a los datos." : rotate
               ? "Cambia la contraseña inicial para entrar. Vuelve a escribirla en el primer campo."
-              : "Óptica Mena · Entorno local de prueba"}
+              : session?.hostedDemo ? "Óptica Mena · Demo en línea (datos ficticios)" : "Óptica Mena · Entorno local de prueba"}
         </p>
         {!session && !error && (
           <p role="status">Preparando el entorno local…</p>
         )}
+        {session?.hostedDemo && <p>Cuenta ficticia inicial: admin / Mena-Demo-2026! · No ingreses datos reales.</p>}
         {session && (
           <form
             onSubmit={(e) => {

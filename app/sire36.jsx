@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {fields36,table36,normalize36,reconcile36,localRows36} from '../lib/sire36.mjs';
+import {fields36,table36,normalize36,reconcile36,localRows36,demoSireText36} from '../lib/sire36.mjs';
 import {SireLive37} from './sire37';
 import {money} from '../lib/catalog.mjs';
 export function Sire36({d,month,me}){
@@ -13,7 +13,7 @@ export function Sire36({d,month,me}){
  const rows=comparison?reconcile36(comparison.external,localRows36(d,kind,month,ruc)):[],states=[...new Set(rows.map(x=>x.state))];
  return <section className="inventory-panel"><h3>Conciliar archivo SIRE · consulta temporal</h3><p>Descarga el RCE o RVIE desde SOL y abre el TXT/CSV con encabezados. Descomprime el ZIP previamente. No se envía el archivo al servidor ni se crean asientos. También puedes usar la conexión directa de consulta.</p>
  {!ruc?<p>Configura el RUC en Comprobantes → Perfil y series antes de comparar.</p>:<><p>RUC de la sede: {ruc} · periodo {month}</p><label>Registro<select value={kind} onChange={e=>{clear();setKind(e.target.value);}}><option>RCE</option><option>RVIE</option></select></label>
- <SireLive37 {...{me,ruc,month,kind}} onClear={clear} onFile={fromLive}/>
+ {me?.hostedDemo?<><p role="status">Demo pública: conexión SUNAT real deshabilitada. Usa únicamente archivos de prueba ficticios.</p><button type="button" onClick={()=>fromLive(demoSireText36(d,kind,month,ruc))}>Cargar propuesta SIRE ficticia</button></>:<SireLive37 {...{me,ruc,month,kind}} onClear={clear} onFile={fromLive}/> }
  <label>Archivo de texto<input ref={ref} type="file" accept=".txt,.csv,.tsv" onChange={load}/></label><button type="button" onClick={clear}>Cerrar consulta y limpiar datos</button>
  {table&&<><p>{table.rows.length} filas. Comprueba el mapeo de columnas antes de consultar. Para registros con varias bases o impuestos, prepara columnas de suma previa; no se infiere una tasa.</p><div className="inventory-form">{Object.entries(fields36).map(([k,label])=><label key={k}>{label}<select value={mapping[k]} onChange={e=>{setMapping(m=>({...m,[k]:Number(e.target.value)}));setComparison(null);}}><option value={-1}>Asignar manualmente…</option>{table.heads.map((h,i)=><option value={i} key={i}>{i+1} · {h||'(vacío)'}</option>)}</select></label>)}</div><button className="primary" type="button" onClick={compare}>Comparar con registros Mena</button></>}
  {error&&<p role="alert">{error}</p>}

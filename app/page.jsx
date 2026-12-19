@@ -198,7 +198,7 @@ export default function App() {
     if (!sid) return;
     let disposed = false;
     const check = () =>
-      fetch("/api/status")
+      fetch("/api?status=1")
         .then((r) => r.json())
         .then((info) => {
           if (!disposed && (info.sid !== sid || info.site !== site))
@@ -1031,10 +1031,11 @@ export default function App() {
             </div>
           );
         })}
-        <p>●　Datos de prueba</p>
+        <p>{me.hostedDemo?"●　Demo web temporal":"●　Datos de prueba"}</p>
       </aside>
       {mobile && <div className="shade" onClick={() => menu(false)} />}
       <main inert={!!modal || mobile}>
+        {me.hostedDemo&&<div role="status" className="inventory-panel">Demo ficticia · cambios temporales (máximo 2 horas). No ingreses datos reales. <button disabled={busy} onClick={()=>{if(confirm("¿Descartar todos los cambios de esta copia?"))send({op:"demoReset"});}}>Reiniciar demo</button></div>}
         <header>
           <button
             className="fold"
@@ -1309,11 +1310,9 @@ export default function App() {
               )}
               {k === "config" && (
                 <section>
-                  <h3>Base local · data/mena.sqlite</h3>
+                  <h3>{me.hostedDemo?"Base temporal · demo":"Base local · data/mena.sqlite"}</h3>
                   <p>
-                    Ejecuta npm run backup para crear un respaldo en
-                    data/respaldos. Entorno local, moneda PEN e IGV de
-                    demostración fijo.
+                    {me.hostedDemo?"Copia ficticia temporal sin persistencia ni respaldos garantizados.":"Ejecuta npm run backup para crear un respaldo en data/respaldos. Entorno local, moneda PEN e IGV de demostración fijo."}
                   </p>
                   <button onClick={() => go("branch")}>Editar empresa</button>
                 </section>
