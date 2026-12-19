@@ -237,6 +237,7 @@ export function Profile({ r, d, view, edit, right, send, busy, me }) {
         return history.length >= 2 && <section><h3>Comparación de las dos últimas recetas</h3><div style={{overflowX:"auto"}}><table><thead><tr><th>Medición</th><th>{history[1].Fecha}</th><th>{history[0].Fecha}</th></tr></thead><tbody>{fields.map(f => <tr key={f}><td>{f}</td><td>{history[1][f] ?? "—"}</td><td>{history[0][f] ?? "—"}</td></tr>)}</tbody></table></div></section>;
       })()}
       <PatientAdministration key={r.id} {...{r,d,view,send,busy,right,me}}/>
+      {right("pac","privacy37")&&<PrivacyCases37 key={r.id} {...{r,send,busy}}/>}
       <h3>Datos de la ficha</h3>
     </section>
   );
@@ -251,7 +252,7 @@ export function ContactImport({send,busy}){
   };
   return <section>
     <h3>Importar contactos</h3>
-    <p>CSV UTF-8 separado por punto y coma. Máximo 100 fichas. La importación crea fichas nuevas y se cancela completa si hay un error. No importa consentimientos ni notas clínicas.</p>
+    <p>CSV UTF-8 separado por punto y coma. Las columnas pueden estar en cualquier orden, conservando los nombres de la plantilla. Máximo 100 fichas. La importación crea fichas nuevas y se cancela completa si hay un error. No importa consentimientos ni notas clínicas.</p>
     <button type="button" onClick={template}>Descargar plantilla CSV</button>
     <label>Archivo CSV<input type="file" accept=".csv,text/csv" onChange={async e=>{
       const file=e.target.files?.[0];if(!file)return;
@@ -261,9 +262,9 @@ export function ContactImport({send,busy}){
     <label>Contenido CSV<textarea value={csv} onChange={e=>update(e.target.value)} maxLength={200000} rows={6} placeholder={importHeaders.join(";")}/></label>
     <button type="button" disabled={busy} onClick={()=>{try{setPreview(parseContacts(csv));setError("");setConfirmed(false);}catch(e){setPreview(null);setError(e.message);}}}>Previsualizar</button>
     {error&&<p role="alert" className="error">{error}</p>}
-    {preview&&<><p role="status">{preview.length} fichas detectadas. Se muestran hasta 10. La validación de identidad se realiza al guardar.</p>
+    {preview&&<><p role="status">{preview.length} fichas detectadas. Revisa todas las filas. La validación definitiva de identidad y duplicados se realiza al guardar.</p>
       <div className="overflow"><table><thead><tr><th>Nombre</th><th>Tipo</th><th>Documento</th></tr></thead><tbody>
-        {preview.slice(0,10).map((r,i)=><tr key={i}><td>{r.Nombre}</td><td>{r.Tipo}</td><td>{r.Documento||"—"}</td></tr>)}
+        {preview.map((r,i)=><tr key={i}><td>{r.Nombre}</td><td>{r.Tipo}</td><td>{r.Documento||"—"}</td></tr>)}
       </tbody></table></div>
       <label className="payer"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> Revisé los registros y quiero crear las fichas</label>
       <button type="button" className="primary submit" disabled={!confirmed||busy} onClick={()=>send({k:"pac",op:"importContacts",data:{CSV:csv,Confirmar:true}})}>Importar {preview.length} fichas</button>
@@ -284,6 +285,7 @@ function PatientAdministration({r,d,view,send,busy,right,me}){
     e.preventDefault();
     const data=Object.fromEntries(new FormData(e.currentTarget));
     data.Confirmar=data.Confirmar==="on";
+    data.ContactosRevisados=data.ContactosRevisados==="on";
     send({k:"pac",id:r.id,op:mode,data});
   };
   return <>
@@ -318,6 +320,7 @@ function PatientAdministration({r,d,view,send,busy,right,me}){
         <label>Ficha principal<select name="Destino" required><option value="">Selecciona ficha</option>{candidates.map(p=><option key={p.id} value={p.id}>{p.Nombre} · {p.Documento||p.id}</option>)}</select></label>
         <label>Motivo<input name="Motivo" required minLength={10} maxLength={200}/></label>
         <label className="payer"><input type="checkbox" name="Confirmar" required/> Verifiqué que pertenecen a la misma persona</label>
+        <label className="payer"><input type="checkbox" name="ContactosRevisados"/> Revisé las diferencias de teléfono y correo; se conservan los datos originales</label>
       </>}
       {mode==="represent"&&<>
         <label>Representante adulto<select name="Representante" required><option value="">Selecciona ficha</option>{d.pac.filter(p=>p.id!==r.id&&p.Tipo!=="Empresa"&&p.Estado==="Activo"&&ageOn(p.Nacimiento,today())>=18).map(p=><option key={p.id} value={p.id}>{p.Nombre} · {p.Documento||p.id}</option>)}</select></label>
@@ -350,4 +353,33 @@ export function PatientTools({d,view,edit,right,me,segment,setSegment}){
       {reminders.map((r,i)=><button className="familyRow" key={r.Tipo+r.id+r.Person+i} type="button" onClick={()=>view("pac",d.pac.find(p=>p.id===r.Person))}>{r.Fecha} · {r.Nombre} · {r.id} · {r.Canal} · {r.Gestión||"Pendiente"}</button>)}
     </details>
   </section>;
+}
+
+function PrivacyCases37({r,send,busy}){
+ const options=["Acceso","Rectificación","Cancelación","Oposición","Conflicto de representación","Revisión de conservación","Incidente de privacidad",...(r.FichaPrincipal?["Reversión de fusión"]:[])];
+ const action=(e,op,Expediente)=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget));send({k:"pac",id:r.id,op,data:{...data,Expediente}});};
+ return <section className="noPrint">
+  <h3>Privacidad y revisión supervisada</h3>
+  <p>Registra únicamente referencias internas, no documentos, contraseñas ni información clínica. La fecha es una meta interna de revisión, no un plazo legal calculado.</p>
+  <details><summary>Abrir expediente</summary>
+   <form className="patient-action" onSubmit={e=>action(e,"privacyOpen37")}>
+    <label>Tipo<select name="Tipo">{options.map(x=><option key={x}>{x}</option>)}</select></label>
+    <label>Fecha objetivo<input name="Vence" type="date" required min={today()} defaultValue={today()}/></label>
+    <label>Referencia interna<input name="Referencia" minLength={5} maxLength={200} required/></label>
+    <button type="submit" disabled={busy}>Registrar expediente</button>
+   </form>
+  </details>
+  {(r.Privacidad37||[]).map(c=><details key={c.case_id}>
+   <summary>{c.kind} · {c.state} · {c.due}{["Registrado","Revisado"].includes(c.state)&&c.due<today()?" · Revisión vencida":""}</summary>
+   <p>{c.case_id}{c.target?" · Ficha principal "+c.target:""}</p>
+   {c.original_merge&&<p>Consolidación original: {JSON.parse(c.original_merge).actor} · {JSON.parse(c.original_merge).stamp} UTC · {JSON.parse(c.original_merge).reason}</p>}
+   {c.history.map(h=><p key={h.id}>{h.state} · {h.actor} · {h.stamp} UTC · {h.evidence}</p>)}
+   {["Registrado","Revisado"].includes(c.state)&&<form className="patient-action" onSubmit={e=>{const op=e.nativeEvent.submitter?.value;action(e,op,c.case_id);}}>
+    <label>Referencia de decisión<input name="Referencia" required minLength={5} maxLength={200}/></label>
+    {c.kind==="Reversión de fusión"&&<p>El cierre restaura la ficha original sin mover ventas ni historias. Requiere un administrador distinto al solicitante; las autorizaciones anteriores no se reactivan.</p>}
+    {c.kind!=="Reversión de fusión"&&<p>El cierre documenta la decisión; no elimina registros ni envía información automáticamente.</p>}
+    <div className="tools"><button type="submit" value={c.state==="Registrado"?"privacyReview37":"privacyClose37"} disabled={busy}>{c.state==="Registrado"?"Registrar revisión":"Cerrar expediente"}</button><button type="submit" value="privacyReject37" disabled={busy}>Rechazar expediente</button></div>
+   </form>}
+  </details>)}
+ </section>;
 }
