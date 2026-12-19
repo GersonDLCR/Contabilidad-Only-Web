@@ -1,3 +1,5 @@
+import {hostedDemo,demoConfig,demoDirectory,checkDemoKey,createDemo,demoCookie,destroyDemo} from "../../lib/hosted-demo.mjs";
+import {sessionStatus} from "../../lib/session-status.mjs";
 import {sire37} from "../../lib/sire37.mjs";
 import {savePreview,readPreview} from "../../lib/bcrp-preview.mjs";
 import {queryOfficial} from "../../lib/bcrp.mjs";
@@ -6,11 +8,14 @@ import { readCommand } from "../../lib/http-limit.mjs";
 import { execute } from "../../lib/security.mjs";
 export const runtime = "nodejs";
 const privateHeaders={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer"};
-function handle(req, cmd) {
+const reject=(error,status=403)=>Response.json({error},{status,headers:privateHeaders});
+const demoGate=(notice)=>Response.json({login:true,hostedDemo:true,demoGate:true,notice},{headers:privateHeaders});
+const directory=req=>hostedDemo()?demoDirectory(req.cookies.get("mena_demo")?.value):"data";
+function handle(req, cmd, dir="data") {
   try {
     const { body, cookie, status } = execute(
       cmd,
-      req.cookies.get("mena")?.value,
+      req.cookies.get("mena")?.value,dir,
     );
     if(cmd?.sid&&status===200&&["logout","switch","password","factor","renewRescue"].includes(cmd.op))sire37.purge(cmd.sid);
     const headers = {...privateHeaders};
@@ -20,7 +25,8 @@ function handle(req, cmd) {
         cookie +
         "; HttpOnly; SameSite=Strict; Path=/; Max-Age=" +
         (cookie ? 28800 : 0) +
-        (req.nextUrl.protocol === "https:" ? "; Secure" : "");
+        (hostedDemo()||req.nextUrl.protocol === "https:" ? "; Secure" : "");
+    if(hostedDemo()){body.hostedDemo=true;if(body.me)body.me.hostedDemo=true;}
     return Response.json(body, { headers, status });
   } catch {
     return Response.json(
@@ -30,13 +36,16 @@ function handle(req, cmd) {
   }
 }
 export function GET(req) {
-  if(!localOrigin(req))return Response.json({error:"Acceso local únicamente."},{status:403,headers:privateHeaders});
-  return handle(req);
+  if(!localOrigin(req))return reject(hostedDemo()?"Demo no configurada o dominio no autorizado.":"Acceso local únicamente.");
+  const dir=directory(req);
+  if(req.nextUrl.searchParams.get("status")==="1")return dir?sessionStatus(req,dir):Response.json({},{headers:privateHeaders});
+  if(!dir)return demoGate("Abre una copia temporal con tu clave de acceso demo.");
+  return handle(req,undefined,dir);
 }
 export async function POST(req) {
   const origin = req.headers.get("origin");
   const expected=localOrigin(req);
-  const sameOrigin=expected && (!origin || origin===expected);
+  const sameOrigin=expected && (hostedDemo()?origin===expected:(!origin || origin===expected));
   if (
     !req.headers.get("content-type")?.startsWith("application/json") ||
     req.headers.get("sec-fetch-site") === "cross-site" ||
@@ -45,10 +54,34 @@ export async function POST(req) {
     return Response.json({error:"Origen o formato de solicitud no autorizado."},{status:403,headers:privateHeaders});
   const cmd=await readCommand(req,req.cookies.get("mena")?.value);
   if(typeof cmd==="number") return Response.json({error:cmd===429?"Demasiadas solicitudes. Espera un minuto.":"Solicitud inválida o demasiado grande."},{status:cmd,headers:{...privateHeaders,...(cmd===429?{"Retry-After":"60"}:{})}});
+  let dir=directory(req);
+  if(hostedDemo()){
+    if(!demoConfig())return reject("Demo no configurada.");
+    if(cmd.op==="demoStart"){
+      if(!checkDemoKey(cmd.Clave))return reject("Clave de acceso demo incorrecta.",401);
+      if(dir)return handle(req,undefined,dir);
+      try{
+        const created=createDemo();dir=created.dir;
+        const response=handle(req,undefined,dir);
+        if(response.status!==200){destroyDemo(dir);return response;}
+        response.headers.append("Set-Cookie",demoCookie(created.cookie));
+        return response;
+      }catch{return reject("No se pudo preparar la copia temporal. Comprueba la plantilla o reintenta más tarde.",503);}
+    }
+    if(cmd.op==="demoReset"){
+      destroyDemo(dir);
+      const response=demoGate("Copia descartada. Puedes comenzar otra.");
+      response.headers.append("Set-Cookie",demoCookie("",0));
+      response.headers.append("Set-Cookie","mena=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0");
+      return response;
+    }
+    if(!dir)return reject("La copia temporal venció o cambió de instancia. Recarga para crear otra.",409);
+    if(cmd.op==="sire37")return reject("SUNAT real no disponible en la demo pública. Usa archivos ficticios o el entorno local.");
+  }
   if(cmd.op==="sire37"){
     // Never pass SOL credentials or response files to the persistence/audit pathway.
     const credential=req.cookies.get("mena")?.value;
-    const authorize=()=>{const p=execute({op:"sireAuth37",sid:cmd.sid,site:cmd.site},credential);return p.body.authorized?p.body:null;};
+    const authorize=()=>{const p=execute({op:"sireAuth37",sid:cmd.sid,site:cmd.site},credential,dir);return p.body.authorized?p.body:null;};
     try{
       if(!origin||origin!==expected||cmd.k!=="sire")return Response.json({error:"Origen de consulta no autorizado."},{status:403,headers:privateHeaders});
       const ctx=authorize();
@@ -60,7 +93,7 @@ export async function POST(req) {
   if(cmd.op==="sireAuth37")return Response.json({error:"Operación interna."},{status:400,headers:privateHeaders});
   if(["bcrpPreview23","bcrpImport23","bcrpAuth23"].includes(cmd.op)){
     if(cmd.op==="bcrpAuth23"||cmd.k!=="rates")return Response.json({error:"Solicitud inválida."},{status:400,headers:privateHeaders});
-    const permission=execute({op:"bcrpAuth23",sid:cmd.sid,site:cmd.site},req.cookies.get("mena")?.value);
+    const permission=execute({op:"bcrpAuth23",sid:cmd.sid,site:cmd.site},req.cookies.get("mena")?.value,dir);
     if(!permission.body.authorized)return Response.json({error:permission.body.error||"Inicia sesión."},{status:403,headers:privateHeaders});
     try{
       if(cmd.op==="bcrpPreview23"){
@@ -70,8 +103,8 @@ export async function POST(req) {
       }
       const rows=readPreview(cmd.data?.previewId,cmd.sid,cmd.site,cmd.data?.Fecha,cmd.data?.expected);
       if(!rows)return Response.json({error:"La consulta venció, cambió o falta confirmar. Consulta nuevamente."},{status:409,headers:privateHeaders});
-      return handle(req,{...cmd,data:{rows}});
+      return handle(req,{...cmd,data:{rows}},dir);
     }catch(e){return Response.json({error:e.message},{status:502,headers:privateHeaders});}
   }
-  return handle(req,cmd);
+  return handle(req,cmd,dir);
 }

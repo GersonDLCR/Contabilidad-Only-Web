@@ -1,3 +1,7 @@
+# Óptica Mena · F3-11-R4 — Modo demostración Vercel
+
+**Node.js 26.x**, SQLite v36. [Despliegue demo y configuración](docs/F3-11-R4-VERCEL.md). El modo local se conserva.
+
 # Óptica Mena · F3-11-R3 — Conexión SIRE oficial de consulta
 
 **Node.js 26.x**, SQLite v36. [Guía F3-11-R3](docs/F3-11-R3.md). Las instrucciones posteriores son históricas.
