@@ -2,19 +2,22 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {request} from 'node:http';
-import {mkdtempSync,rmSync,cpSync,symlinkSync,existsSync} from 'node:fs';
+import {mkdtempSync,rmSync,cpSync,symlinkSync,existsSync,writeFileSync,readFileSync,readdirSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {setTimeout as sleep} from 'node:timers/promises';
-import {randomBytes} from 'node:crypto';
+import {randomBytes,randomUUID} from 'node:crypto';
 const dir=mkdtempSync(join(tmpdir(),'mena-hosted-test-'));
-const optIn=process.env.MENA_TEST_SIRE_OPTIN==='1',testRuc='20987654326';
+const any=process.env.MENA_TEST_SIRE_OPTIN==='any',optIn=any||process.env.MENA_TEST_SIRE_OPTIN==='1',testRuc='20987654326';
 const key=randomBytes(32).toString('hex'),domain='demo.example.test',origin='https://'+domain;
 let server,closed;
 try{
  for(const item of ['package.json','public','.next','demo'])cpSync(item,join(dir,item),{recursive:true,filter:p=>!['cache','dev'].includes(p.split(/[\\/]/).pop())});
  symlinkSync(resolve('node_modules'),join(dir,'node_modules'),'junction');
- server=spawn(process.execPath,[resolve('node_modules/next/dist/bin/next'),'start','-H','127.0.0.1','-p','0'],{cwd:dir,env:{...process.env,VERCEL:'1',MENA_MODE:'demo',MENA_DEMO_ORIGIN:origin,MENA_DEMO_ACCESS_KEY:key,MENA_SIRE_READONLY:optIn?'1':'0',MENA_SIRE_READONLY_RUC:optIn?testRuc:'',TMPDIR:dir,NO_COLOR:'1'},stdio:['ignore','pipe','inherit']});
+ const preload=join(dir,'sunat-mock.mjs');
+ // Test-only process preload; no mock switch or endpoint is included in the application.
+ if(any)writeFileSync(preload,`const orig=globalThis.fetch;globalThis.fetch=async(input,options={})=>{const u=new URL(typeof input==="string"?input:input.url||input.href);if(u.hostname==="api-seguridad.sunat.gob.pe"){const b=new URLSearchParams(options.body);if(b.get("client_id")!=="mock-client-40"||b.get("client_secret")!=="mock-secret-40"||b.get("password")!=="mock-sol-40"||!["20987654326mockuser","20999999990mockuser"].includes(b.get("username")))return Response.json({cod:401},{status:401});return Response.json({access_token:"mock-token-"+b.get("username").slice(0,11),expires_in:300,token_type:"Bearer"});}if(u.hostname==="api-sire.sunat.gob.pe"){const a=new Headers(options.headers).get("Authorization");if(!["Bearer mock-token-20987654326","Bearer mock-token-20999999990"].includes(a))return Response.json({cod:403},{status:403});if(u.pathname.endsWith("/periodos"))return Response.json([{numEjercicio:"2026",lisPeriodos:[{perTributario:a.endsWith("26")?"202611":"202610",codEstado:"1",desEstado:"SIMULADO"}]}]);return Response.json({cod:404},{status:404});}return orig(input,options);};`);
+ server=spawn(process.execPath,[...(any?['--import',preload]:[]),resolve('node_modules/next/dist/bin/next'),'start','-H','127.0.0.1','-p','0'],{cwd:dir,env:{...process.env,VERCEL:'1',MENA_MODE:'demo',MENA_DEMO_ORIGIN:origin,MENA_DEMO_ACCESS_KEY:key,MENA_SIRE_READONLY:optIn?'1':'0',MENA_SIRE_READONLY_RUC:optIn&&!any?testRuc:'',TMPDIR:dir,NO_COLOR:'1'},stdio:['ignore','pipe','inherit']});
  closed=once(server,'close');let output='';server.stdout.on('data',chunk=>output+=chunk);
  for(let i=0;i<300&&!output.includes('Ready')&&server.exitCode===null;i++)await sleep(100);
  const url=output.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];assert(url,output);
@@ -41,21 +44,44 @@ try{
  assert.equal(rename.status,200,JSON.stringify(rename.body).slice(0,300));
  const bb=await login(cb);assert.equal(bb.body.me.places[0].Nombre,oldName);
  assert.equal((await call('/api',undefined,auth)).body.me.places[0].Nombre,'Demo aislada HTTP');
- const sireCmd={op:'sire37',k:'sire',sid:aa.body.me.sid,site:aa.body.me.site};
- assert.equal(aa.body.me.sireReadonly39,optIn);
+ const sireCmd={op:'sire37',k:'sire',sid:aa.body.me.sid,site:aa.body.me.site,binding:randomUUID()};
+ assert.equal(aa.body.me.sireReadonly39,optIn);assert.equal(aa.body.me.sireAny40,any);
  assert(!Object.hasOwn(aa.body.me,'sireRuc39'));
  if(optIn){
   const status=await call('/api',{...sireCmd,action:'status'},auth);assert.equal(status.status,200);assert.equal(status.body.connected,false);
-  assert.equal((await call('/api',{...sireCmd,action:'connect',data:{ruc:'20999999990',confirmed:true}},auth)).status,403);
+  assert.equal((await call('/api',{...sireCmd,action:'connect',data:{ruc:'20999999990',confirmed:true}},auth)).status,any?400:403);
+  assert.equal((await call('/api',{...sireCmd,action:'connect',data:{ruc:'20123456789',confirmed:true}},auth)).status,403);
+  assert.equal((await call('/api',{...sireCmd,binding:'bogus',action:'connect',data:{ruc:testRuc,confirmed:true}},auth)).status,403);
   assert.equal((await call('/api',{...sireCmd,action:'connect',data:{ruc:testRuc,confirmed:false}},auth)).status,403);
   // Missing API credentials rejected before any outbound call.
   const invalid=await call('/api',{...sireCmd,action:'connect',data:{ruc:testRuc,confirmed:true}},auth);assert.equal(invalid.status,400);
   assert.equal((await call('/api',{...sireCmd,action:'status'},cb+'; '+sa)).status,403);
   assert.equal((await call('/api',{...sireCmd,action:'disconnect'},auth)).body.connected,false);
+  if(any){
+   const credentials={confirmed:true,clientId:'mock-client-40',clientSecret:'mock-secret-40',user:'mockuser',password:'mock-sol-40'};
+   const connected=await call('/api',{...sireCmd,action:'connect',data:{...credentials,ruc:testRuc}},auth);assert.equal(connected.status,200,JSON.stringify(connected.body));assert.equal(connected.body.ruc,testRuc);
+   const otherAuth=cb+'; '+getCookie(bb,'mena'),otherCmd={...sireCmd,sid:bb.body.me.sid,site:bb.body.me.site,binding:randomUUID()};
+   const other=await call('/api',{...otherCmd,action:'connect',data:{...credentials,ruc:'20999999990'}},otherAuth);assert.equal(other.status,200,JSON.stringify(other.body));assert.equal(other.body.ruc,'20999999990');
+   for(const kind of ['RCE','RVIE']){
+    const x=await call('/api',{...sireCmd,action:'periods',data:{kind,ruc:'20999999990'}},auth);assert.equal(x.status,200,JSON.stringify(x.body));assert.equal(x.body.periods[0].period,'2026-11');
+   }
+   const y=await call('/api',{...otherCmd,action:'periods',data:{kind:'RCE'}},otherAuth);assert.equal(y.body.periods[0].period,'2026-10');
+   const stale={...sireCmd,binding:randomUUID()};
+   assert.equal((await call('/api',{...stale,action:'status'},auth)).body.connected,false);
+   assert.equal((await call('/api',{...stale,action:'disconnect'},auth)).body.connected,false);
+   assert.equal((await call('/api',{...sireCmd,action:'status'},auth)).body.connected,true);
+   assert.equal((await call('/api',{...sireCmd,action:'disconnect'},auth)).body.connected,false);
+   assert.equal((await call('/api',{...otherCmd,action:'status'},otherAuth)).body.connected,true);
+   assert.equal((await call('/api?status=1',undefined,auth)).body.sid,aa.body.me.sid);
+   for(const demoId of readdirSync(join(dir,'mena-vercel-demo-v1')))for(const file of readdirSync(join(dir,'mena-vercel-demo-v1',demoId)).filter(f=>f.includes('sqlite'))){
+    const bytes=readFileSync(join(dir,'mena-vercel-demo-v1',demoId,file));
+    for(const secret of ['mock-secret-40','mock-sol-40','mockuser','mock-token-'])assert(!bytes.includes(secret),'no persistir credenciales');
+   }
+  }
  }else assert.equal((await call('/api',{...sireCmd,action:'connect'},auth)).status,403);
  assert.equal((await call('/api',{op:'demoReset'},auth)).body.demoGate,true);
  assert.equal((await call('/api',undefined,auth)).body.demoGate,true);
  assert.equal((await call('/api',undefined,cb)).body.hostedDemo,true);
  assert(!existsSync(join(dir,'data','mena.sqlite')));
- console.log('Demo HTTP: dominio/origen, clave, dos copias aisladas, login, sesión, SIRE '+(optIn?'opt-in aislado sin red':'bloqueado')+', reset y ausencia de base local verificados.');
+ console.log('Demo HTTP: dominio/origen, clave, dos copias aisladas, login, sesión, SIRE '+(optIn?(any?'multi-RUC con transporte simulado aislado, sin red real':'RUC fijo aislado sin red'):'bloqueado')+', reset y ausencia de base local verificados.');
 }finally{if(server){server.kill();await closed;}rmSync(dir,{recursive:true,force:true,maxRetries:5});}

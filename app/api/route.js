@@ -1,4 +1,4 @@
-import {hostedDemo,demoSireRuc39,demoConfig,demoDirectory,checkDemoKey,createDemo,demoCookie,destroyDemo} from "../../lib/hosted-demo.mjs";
+import {hostedDemo,demoSirePolicy40,permitSireRuc40,demoConfig,demoDirectory,checkDemoKey,createDemo,demoCookie,destroyDemo} from "../../lib/hosted-demo.mjs";
 import {sessionStatus} from "../../lib/session-status.mjs";
 import {sire37} from "../../lib/sire37.mjs";
 import {savePreview,readPreview} from "../../lib/bcrp-preview.mjs";
@@ -26,7 +26,7 @@ function handle(req, cmd, dir="data") {
         "; HttpOnly; SameSite=Strict; Path=/; Max-Age=" +
         (cookie ? 28800 : 0) +
         (hostedDemo()||req.nextUrl.protocol === "https:" ? "; Secure" : "");
-    if(hostedDemo()){body.hostedDemo=true;if(body.me){body.me.hostedDemo=true;body.me.sireReadonly39=!!demoSireRuc39()&&body.me.Rol==="Administrador";}}
+    if(hostedDemo()){body.hostedDemo=true;if(body.me){body.me.hostedDemo=true;body.me.sireReadonly39=!!demoSirePolicy40()&&body.me.Rol==="Administrador";body.me.sireAny40=body.me.sireReadonly39&&!demoSirePolicy40().fixed;}}
     return Response.json(body, { headers, status });
   } catch {
     return Response.json(
@@ -77,7 +77,7 @@ export async function POST(req) {
       return response;
     }
     if(!dir)return reject("La copia temporal venció o cambió de instancia. Recarga para crear otra.",409);
-    if(cmd.op==="sire37"&&!demoSireRuc39())return reject("SUNAT real no disponible en la demo pública. Usa archivos ficticios o el entorno local.");
+    if(cmd.op==="sire37"&&!demoSirePolicy40())return reject("SUNAT real no disponible en la demo pública. Usa archivos ficticios o el entorno local.");
   }
   if(cmd.op==="sire37"){
     // Never pass SOL credentials or response files to the persistence/audit pathway.
@@ -87,8 +87,20 @@ export async function POST(req) {
       if(!origin||origin!==expected||cmd.k!=="sire")return Response.json({error:"Origen de consulta no autorizado."},{status:403,headers:privateHeaders});
       const ctx=authorize();
       if(!ctx){return Response.json({error:"Sesión o permiso SIRE no disponible."},{status:403,headers:privateHeaders});}
-      if(ctx.isolated&&cmd.action==="connect"&&(cmd.data?.ruc!==ctx.ruc||cmd.data?.confirmed!==true))return reject("RUC no autorizado o falta confirmación de consulta privada.");
-      const result=await sire37.run(ctx,{op:cmd.action,data:cmd.data},()=>{const p=authorize();return !!p&&p.ruc===ctx.ruc&&p.site===ctx.site&&p.isolated===ctx.isolated;});
+      if(ctx.isolated){
+        const policy=demoSirePolicy40();
+        if(typeof cmd.binding!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(cmd.binding))return reject("Abre la vista privada de SIRE nuevamente.");
+        ctx.binding=cmd.binding;
+        if(cmd.action==="connect"){
+          if(!permitSireRuc40(policy,cmd.data?.ruc)||cmd.data?.confirmed!==true)return reject("RUC no autorizado o inválido, o falta confirmación de consulta privada.");
+          ctx.ruc=cmd.data.ruc;
+        }else{
+          // Never accept a RUC supplied by the browser after authentication.
+          ctx.ruc=sire37.boundRuc(ctx.sid,ctx.site,ctx.binding);
+          if(!ctx.ruc||!permitSireRuc40(policy,ctx.ruc)){if(ctx.ruc)sire37.purge(ctx.sid);if(["status","disconnect"].includes(cmd.action))return Response.json({connected:false},{headers:privateHeaders});return reject("Conecta SUNAT primero.");}
+        }
+      }
+      const result=await sire37.run(ctx,{op:cmd.action,data:cmd.data},()=>{const p=authorize();return !!p&&p.site===ctx.site&&p.isolated===ctx.isolated&&(ctx.isolated?permitSireRuc40(demoSirePolicy40(),ctx.ruc):p.ruc===ctx.ruc);});
       if(ctx.isolated&&Buffer.byteLength(JSON.stringify(result))>3_000_000)return reject("Respuesta supera el límite de la demo. Consulta este archivo en la instalación local.",413);
       return Response.json(result,{headers:privateHeaders});
     }catch(e){return Response.json({error:e instanceof Error&&typeof e.message==="string"&&/^(SUNAT|No se pudo|Respuesta|Revisa|Sesión|La sesión|Hay|Demasiadas|Conecta|Consulta|Libro|Ticket|Archivo|Estado|El |Directorio|Datos|Entrada|ZIP|Operación)/.test(e.message)?e.message:"No fue posible completar la consulta SIRE."},{status:400,headers:privateHeaders});}
