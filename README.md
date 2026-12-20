@@ -1,3 +1,7 @@
+# Óptica Mena · F3-14-R-D — Diagnóstico seguro SUNAT
+
+[Diagnóstico y prueba real](docs/F3-14-R-D.md). Node 26 y SQLite v39, sin cambios de base de datos.
+
 # Óptica Mena · F3-14-R — Login SIRE por contribuyente
 
 **Node.js 26.x**, SQLite v39. [Configuración y prueba guiada](docs/F3-14-R.md). Login SIRE opcional multi-RUC en demo privada; servicios no conectados a SUNAT con muestras etiquetadas.

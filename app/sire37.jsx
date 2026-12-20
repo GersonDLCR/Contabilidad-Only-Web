@@ -62,6 +62,6 @@ export function SireLive37({me,ruc,month:initialMonth,kind:initialKind,onFile,on
  {files.length>0&&<><label>Parte descomprimida<select value={selected} onChange={e=>{setSelected(Number(e.target.value));setPartPage(0);}}>{files.map((f,i)=><option key={i} value={i}>{f.name}</option>)}</select></label>{!isolated&&!summary&&<button disabled={busy||connection.job?.kind!==kind||connection.job?.period!==month} onClick={()=>onFile(files[selected].text)}>Abrir en conciliador temporal</button>}
  <details open><summary>{summary?"Resumen oficial":"Texto de propuesta"} · vista temporal</summary><p>Bloque {partPage+1} de {Math.max(1,Math.ceil(files[selected].text.length/12000))}</p><pre style={{overflow:'auto',maxHeight:420}}>{files[selected].text.slice(partPage*12000,(partPage+1)*12000)}</pre><div className="tools"><button type="button" disabled={partPage===0} onClick={()=>setPartPage(p=>p-1)}>Anterior</button><button type="button" disabled={(partPage+1)*12000>=files[selected].text.length} onClick={()=>setPartPage(p=>p+1)}>Siguiente</button></div></details><p>{isolated?"Sin traslado al registro ficticio.":"Se leen las partes individualmente. Verifica columnas y titular antes de comparar; no se generan asientos."}</p></>}
  </>}
- {busy&&<p role="status">Consultando SUNAT…</p>}{error&&<p role="alert">{error}</p>}
+ {busy&&<p role="status">Consultando SUNAT…</p>}{error&&<p role="alert">{error} {error.includes("AUTH-")&&"Comparte únicamente el código de diagnóstico, sin credenciales, token ni capturas del formulario."}</p>}
  </section>;
 }
