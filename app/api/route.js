@@ -1,4 +1,4 @@
-import {hostedDemo,demoConfig,demoDirectory,checkDemoKey,createDemo,demoCookie,destroyDemo} from "../../lib/hosted-demo.mjs";
+import {hostedDemo,demoSireRuc39,demoConfig,demoDirectory,checkDemoKey,createDemo,demoCookie,destroyDemo} from "../../lib/hosted-demo.mjs";
 import {sessionStatus} from "../../lib/session-status.mjs";
 import {sire37} from "../../lib/sire37.mjs";
 import {savePreview,readPreview} from "../../lib/bcrp-preview.mjs";
@@ -26,7 +26,7 @@ function handle(req, cmd, dir="data") {
         "; HttpOnly; SameSite=Strict; Path=/; Max-Age=" +
         (cookie ? 28800 : 0) +
         (hostedDemo()||req.nextUrl.protocol === "https:" ? "; Secure" : "");
-    if(hostedDemo()){body.hostedDemo=true;if(body.me)body.me.hostedDemo=true;}
+    if(hostedDemo()){body.hostedDemo=true;if(body.me){body.me.hostedDemo=true;body.me.sireReadonly39=!!demoSireRuc39()&&body.me.Rol==="Administrador";}}
     return Response.json(body, { headers, status });
   } catch {
     return Response.json(
@@ -69,6 +69,7 @@ export async function POST(req) {
       }catch{return reject("No se pudo preparar la copia temporal. Comprueba la plantilla o reintenta más tarde.",503);}
     }
     if(cmd.op==="demoReset"){
+      if(dir){try{const old=await sessionStatus(req,dir).json();if(old.sid)sire37.purge(old.sid);}catch{/* TTL also bounds memory */}}
       destroyDemo(dir);
       const response=demoGate("Copia descartada. Puedes comenzar otra.");
       response.headers.append("Set-Cookie",demoCookie("",0));
@@ -76,7 +77,7 @@ export async function POST(req) {
       return response;
     }
     if(!dir)return reject("La copia temporal venció o cambió de instancia. Recarga para crear otra.",409);
-    if(cmd.op==="sire37")return reject("SUNAT real no disponible en la demo pública. Usa archivos ficticios o el entorno local.");
+    if(cmd.op==="sire37"&&!demoSireRuc39())return reject("SUNAT real no disponible en la demo pública. Usa archivos ficticios o el entorno local.");
   }
   if(cmd.op==="sire37"){
     // Never pass SOL credentials or response files to the persistence/audit pathway.
@@ -85,8 +86,10 @@ export async function POST(req) {
     try{
       if(!origin||origin!==expected||cmd.k!=="sire")return Response.json({error:"Origen de consulta no autorizado."},{status:403,headers:privateHeaders});
       const ctx=authorize();
-      if(!ctx){sire37.purge(cmd.sid);return Response.json({error:"Sesión o permiso SIRE no disponible."},{status:403,headers:privateHeaders});}
-      const result=await sire37.run(ctx,{op:cmd.action,data:cmd.data},()=>{const p=authorize();return !!p&&p.ruc===ctx.ruc&&p.site===ctx.site;});
+      if(!ctx){return Response.json({error:"Sesión o permiso SIRE no disponible."},{status:403,headers:privateHeaders});}
+      if(ctx.isolated&&cmd.action==="connect"&&(cmd.data?.ruc!==ctx.ruc||cmd.data?.confirmed!==true))return reject("RUC no autorizado o falta confirmación de consulta privada.");
+      const result=await sire37.run(ctx,{op:cmd.action,data:cmd.data},()=>{const p=authorize();return !!p&&p.ruc===ctx.ruc&&p.site===ctx.site&&p.isolated===ctx.isolated;});
+      if(ctx.isolated&&Buffer.byteLength(JSON.stringify(result))>3_000_000)return reject("Respuesta supera el límite de la demo. Consulta este archivo en la instalación local.",413);
       return Response.json(result,{headers:privateHeaders});
     }catch(e){return Response.json({error:e instanceof Error&&typeof e.message==="string"&&/^(SUNAT|No se pudo|Respuesta|Revisa|Sesión|La sesión|Hay|Demasiadas|Conecta|Consulta|Libro|Ticket|Archivo|Estado|El |Directorio|Datos|Entrada|ZIP|Operación)/.test(e.message)?e.message:"No fue posible completar la consulta SIRE."},{status:400,headers:privateHeaders});}
   }
