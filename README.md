@@ -1,3 +1,7 @@
+# Óptica Mena · F3-14-R — Login SIRE por contribuyente
+
+**Node.js 26.x**, SQLite v39. [Configuración y prueba guiada](docs/F3-14-R.md). Login SIRE opcional multi-RUC en demo privada; servicios no conectados a SUNAT con muestras etiquetadas.
+
 # Óptica Mena · F3-14 — Normativa y SIRE
 
 **Node.js 26.x**, SQLite v39. [Guía, configuración y límites](docs/F3-14.md). Demo ficticia; SIRE oficial de consulta opcional, aislado y apagado por defecto en Vercel.
