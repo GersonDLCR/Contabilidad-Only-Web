@@ -167,6 +167,15 @@ try{
  await dialog.getByLabel("Duración (minutos)").fill("45");
  await dialog.locator("button[type=submit],button.primary").last().click();await expect(dialog).toHaveCount(0);
  await expect(page.locator(".week-grid")).toContainText("09:15 – 10:00");
+ await page.getByRole("button",{name:"Mensual",exact:true}).click();
+ await expect(page.locator(".month-grid .week-day")).toHaveCount(42);
+ await page.locator(".clinical-calendar").getByLabel("Profesional",{exact:true}).selectOption(pro.id);
+ await expect(page.locator(".month-grid")).toContainText("09:15 – 10:00");
+ await page.getByRole("button",{name:"Semanal",exact:true}).click();
+ await page.getByRole("button",{name:"Especialistas y horarios"}).click();
+ await dialog.getByRole("button",{name:"Excepciones y reglas"}).click();
+ await dialog.getByLabel("Minutos",{exact:true}).first().fill("15");
+ await dialog.getByRole("button",{name:"Guardar margen"}).click();await expect(dialog).toHaveCount(0);
  await page.evaluate(()=>scrollTo(0,0));await audit("Calendario agenda");await shot("agenda-semanal");
  await go("rx");
  await page.getByRole("button",{name:"Agregar",exact:true}).click();

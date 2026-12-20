@@ -1251,7 +1251,7 @@ export default function App() {
                   liquidación por trabajador y mes.
                 </p>
               )}
-              {k==="agenda" && <AgendaTools {...{d,me,edit,view,right,label}}/>}
+              {k==="agenda" && <AgendaTools {...{d,me,edit,view,right,label,send,busy}}/>}
               {k==="pac" && <PatientTools {...{d,view,edit,right,me,segment,setSegment}}/>}
               {k === "family" && (
                 <p className="notice">
@@ -1496,7 +1496,7 @@ function Editor({ d, x, r, mode, source, busy, send, label, right }) {
   const [lines, update] = useState(r.Detalle || []),
     [term, search] = useState(""),
     [cat, choose] = useState("");
-  const put = (f, v) => set((prev) => ({ ...prev, [f]: v, ...(x === "prod" && f === "Categoría" ? {Unidad:v === "Servicio" ? "Servicio" : "Unidad"} : {}) }));
+  const put = (f, v) => set((prev) => ({ ...prev, [f]: v, ...(x==="agenda"&&f==="Servicio"&&d.DuracionesServicio?.some(a=>a.Nombre.toLowerCase()===v.toLowerCase())?{Duración:d.DuracionesServicio.find(a=>a.Nombre.toLowerCase()===v.toLowerCase()).Duración}:{}), ...(x === "prod" && f === "Categoría" ? {Unidad:v === "Servicio" ? "Servicio" : "Unidad"} : {}) }));
   const product = (id) => d.prod.find((p) => p.id === id);
   const available=p=>{const w=values.Almacén||d.principal;const n=p.ExistenciasLocales?.find(l=>l.Almacén===w)?.Disponible??p.Disponible;return n+(r.Reserva? (d.reserve.find(z=>z.id===r.Reserva&&z.Producto===p.id&&z.Almacén===w)?.Cantidad||0):0);};
   const [tier, setTier] = useState(source?r.ListaPrecio||"Histórica sin lista":right(x,"discount")?"Automática":"Público");
@@ -1704,8 +1704,8 @@ function Editor({ d, x, r, mode, source, busy, send, label, right }) {
         });
       }}
     >
-      {x === "agenda" && mode === "save" && <p role="note">Duración de 5 a 240 minutos. Se controlan cruces del paciente en esta sede y del especialista entre sedes de la misma empresa.</p>}
-      {x==="clinical"&&mode==="save"&&<label>Plantilla de atención<select defaultValue="" onChange={e=>{const t=clinicalTemplates.find(t=>t.Nombre===e.target.value);if(t&&!values.Motivo)put("Motivo",t.Motivo);}}><option value="">Sin plantilla</option>{clinicalTemplates.map(t=><option key={t.Nombre}>{t.Nombre}</option>)}</select><small>Propone el motivo cuando está vacío. Registra solo los hallazgos reales y el plan indicado.</small></label>}
+      {x === "agenda" && mode === "save" && <p role="note">{(d.DuracionesServicio||[]).length>0&&<span>Servicios configurados: {d.DuracionesServicio.map(a=>a.Nombre+" ("+a.Duración+" min)").join(", ")}. </span>}Duración de 5 a 240 minutos. Se controlan cruces del paciente en esta sede y del especialista entre sedes de la misma empresa.</p>}
+      {x==="clinical"&&mode==="save"&&<label>Plantilla de atención<select defaultValue="" onChange={e=>{const t=[...clinicalTemplates,...(d.PlantillasClinicas||[])].find(t=>t.Nombre===e.target.value);if(t&&!values.Motivo)put("Motivo",t.Motivo);}}><option value="">Sin plantilla</option>{[...clinicalTemplates,...(d.PlantillasClinicas||[])].map((t,i)=><option key={t.Nombre+i}>{t.Nombre}</option>)}</select><small>Propone el motivo cuando está vacío. Registra solo los hallazgos reales y el plan indicado.</small></label>}
       {cart && !source && (
         <section>
           <h3>Catálogo</h3>

@@ -1092,3 +1092,5 @@ body:has(.overlay) {
 .mena-report-bar.positive { left: 50%; }
 .mena-report-bar.negative { right: 50%; }
 @media (max-width: 650px) { .mena-report-bar-group { grid-template-columns: 1fr; gap: 2px; } }
+
+.app .month-grid .week-day.outside-month{background:var(--wash);border-style:dashed}

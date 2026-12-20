@@ -313,6 +313,7 @@ function PatientAdministration({r,d,view,send,busy,right,me}){
       <p>{x.Gestión||"Pendiente de revisión"} {x.Gestor?"· "+x.Gestor+" · "+x.FechaGestión+" UTC":""}</p>
       {right("pac","reminder")&&<form className="noPrint" onSubmit={e=>{e.preventDefault();send({k:"pac",op:"reviewReminder",id:r.id,data:{Tipo:x.Tipo,Referencia:x.id,Fecha:x.Fecha,Contacto:x.Contacto,Canal:x.Canal,Resultado:new FormData(e.currentTarget).get("Resultado")}});}}><label>Resultado de gestión<select name="Resultado"><option>Revisado</option><option>Contacto manual registrado</option><option>No contactar</option></select></label><small>El registro no envía comunicaciones ni revoca el consentimiento.</small><button type="submit" disabled={busy}>Guardar revisión</button></form>}
       </div>)}</>}
+    {!!r.HistorialRecordatorios?.length&&<details><summary>Historial de gestiones de recordatorio ({r.HistorialRecordatorios.length})</summary>{r.HistorialRecordatorios.map(h=><p key={h.id}>{h.Fecha} · {h.Tipo} {h.Referencia} · {h.Canal} · {h.Resultado} · {h.Usuario} · {h.Registro} UTC</p>)}</details>}
     {mode&&<form key={mode} onSubmit={formAction} className="patient-action noPrint">
       <h3>{{merge:"Consolidar fichas",represent:"Registrar representación",revokeRepresentation:"Finalizar representación",consent:"Registrar consentimiento",verifyIdentity:"Revisión documental"}[mode]}</h3>
       {mode==="merge"&&<>

@@ -419,7 +419,7 @@ test('E07 · variantes, precios, códigos y estado comercial', t=>{
  assert.equal(admin({k:'prod',data:{...data,SKU:'E07-B',Código:'789124'}}).status,400);
  const b=admin({k:'prod',id:p.id,data:{...data,Precio:110,Activo:'No'}});assert.equal(b.status,200,b.body.error);
  const updated=b.body.db.prod.find(x=>x.id===p.id);assert.equal(updated.HistorialPrecios.length,2);assert.equal(updated.Activo,'No');
- const sql=openDB(dir);assert.equal(sql.prepare('PRAGMA user_version').get().user_version,37);verifyAll(sql);sql.close();
+ const sql=openDB(dir);assert.equal(sql.prepare('PRAGMA user_version').get().user_version,38);verifyAll(sql);sql.close();
 });
 test("E03-R · permiso de exportación independiente de lectura", (t) => {
   const { user, session } = start(t);
