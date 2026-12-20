@@ -1,3 +1,7 @@
+# Óptica Mena · F3-13 — Agenda e historia visual
+
+**Node.js 26.x**, SQLite v38. [Guía y pendientes](docs/F3-13.md). Demo Vercel con datos ficticios; SIRE oficial sólo local y en consulta.
+
 # Óptica Mena · F3-12 — Pacientes y privacidad
 
 **Node.js 26.x**, SQLite v37. [Guía y pendientes](docs/F3-12.md). Se conserva el modo demo Vercel.
