@@ -8,12 +8,13 @@ import {tmpdir} from 'node:os';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {randomBytes} from 'node:crypto';
 const dir=mkdtempSync(join(tmpdir(),'mena-hosted-test-'));
+const optIn=process.env.MENA_TEST_SIRE_OPTIN==='1',testRuc='20987654326';
 const key=randomBytes(32).toString('hex'),domain='demo.example.test',origin='https://'+domain;
 let server,closed;
 try{
  for(const item of ['package.json','public','.next','demo'])cpSync(item,join(dir,item),{recursive:true,filter:p=>!['cache','dev'].includes(p.split(/[\\/]/).pop())});
  symlinkSync(resolve('node_modules'),join(dir,'node_modules'),'junction');
- server=spawn(process.execPath,[resolve('node_modules/next/dist/bin/next'),'start','-H','127.0.0.1','-p','0'],{cwd:dir,env:{...process.env,VERCEL:'1',MENA_MODE:'demo',MENA_DEMO_ORIGIN:origin,MENA_DEMO_ACCESS_KEY:key,TMPDIR:dir,NO_COLOR:'1'},stdio:['ignore','pipe','inherit']});
+ server=spawn(process.execPath,[resolve('node_modules/next/dist/bin/next'),'start','-H','127.0.0.1','-p','0'],{cwd:dir,env:{...process.env,VERCEL:'1',MENA_MODE:'demo',MENA_DEMO_ORIGIN:origin,MENA_DEMO_ACCESS_KEY:key,MENA_SIRE_READONLY:optIn?'1':'0',MENA_SIRE_READONLY_RUC:optIn?testRuc:'',TMPDIR:dir,NO_COLOR:'1'},stdio:['ignore','pipe','inherit']});
  closed=once(server,'close');let output='';server.stdout.on('data',chunk=>output+=chunk);
  for(let i=0;i<300&&!output.includes('Ready')&&server.exitCode===null;i++)await sleep(100);
  const url=output.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];assert(url,output);
@@ -40,10 +41,21 @@ try{
  assert.equal(rename.status,200,JSON.stringify(rename.body).slice(0,300));
  const bb=await login(cb);assert.equal(bb.body.me.places[0].Nombre,oldName);
  assert.equal((await call('/api',undefined,auth)).body.me.places[0].Nombre,'Demo aislada HTTP');
- assert.equal((await call('/api',{op:'sire37',k:'sire',action:'connect',sid:aa.body.me.sid,site:aa.body.me.site},auth)).status,403);
+ const sireCmd={op:'sire37',k:'sire',sid:aa.body.me.sid,site:aa.body.me.site};
+ assert.equal(aa.body.me.sireReadonly39,optIn);
+ assert(!Object.hasOwn(aa.body.me,'sireRuc39'));
+ if(optIn){
+  const status=await call('/api',{...sireCmd,action:'status'},auth);assert.equal(status.status,200);assert.equal(status.body.connected,false);
+  assert.equal((await call('/api',{...sireCmd,action:'connect',data:{ruc:'20999999990',confirmed:true}},auth)).status,403);
+  assert.equal((await call('/api',{...sireCmd,action:'connect',data:{ruc:testRuc,confirmed:false}},auth)).status,403);
+  // Missing API credentials rejected before any outbound call.
+  const invalid=await call('/api',{...sireCmd,action:'connect',data:{ruc:testRuc,confirmed:true}},auth);assert.equal(invalid.status,400);
+  assert.equal((await call('/api',{...sireCmd,action:'status'},cb+'; '+sa)).status,403);
+  assert.equal((await call('/api',{...sireCmd,action:'disconnect'},auth)).body.connected,false);
+ }else assert.equal((await call('/api',{...sireCmd,action:'connect'},auth)).status,403);
  assert.equal((await call('/api',{op:'demoReset'},auth)).body.demoGate,true);
  assert.equal((await call('/api',undefined,auth)).body.demoGate,true);
  assert.equal((await call('/api',undefined,cb)).body.hostedDemo,true);
  assert(!existsSync(join(dir,'data','mena.sqlite')));
- console.log('Demo HTTP: dominio/origen, clave, dos copias aisladas, login, sesión, SIRE bloqueado, reset y ausencia de base local verificados.');
+ console.log('Demo HTTP: dominio/origen, clave, dos copias aisladas, login, sesión, SIRE '+(optIn?'opt-in aislado sin red':'bloqueado')+', reset y ausencia de base local verificados.');
 }finally{if(server){server.kill();await closed;}rmSync(dir,{recursive:true,force:true,maxRetries:5});}

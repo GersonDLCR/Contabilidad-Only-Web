@@ -1,4 +1,7 @@
 # Integraciones oficiales SUNAT — requisito de Mena
+
+**Actualización F3-14:** desde esta etapa existe una excepción optativa para SIRE real de sólo consulta en Vercel privado; se mantiene desactivada por defecto. Ver [F3-14](F3-14.md). El contenido anterior/posterior sobre bloqueo absoluto en Vercel es histórico.
+
 Usuario solicitó que el contribuyente pueda usar su acceso SOL y obtener su propia información de SIRE y otros portales donde el acceso esté permitido. No se limita a consultas públicas de RUC. Mantener SQLite + Next.js; sin MySQL.
 
 ## F3-14 — Normativa y SIRE

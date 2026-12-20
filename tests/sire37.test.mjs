@@ -58,3 +58,23 @@ test('SIRE 37 · cancelación, cambio de sede y autorización revocada',async t=
  await assert.rejects(server.run(ctx,{op:'proposal',data:{kind:'RCE',period}},()=>approve));assert.equal(server.status(ctx).connected,false);
  await server.run(ctx,{op:'connect',data:creds});assert.equal(server.status({...ctx,site:2}).connected,false);assert.equal(server.status(ctx).connected,false);
 });
+test('F3-14 SIRE: periodos, resumen de registro, inconsistencias y límites de lectura',async t=>{
+ const seen=[],server=createSire37(async(url,opts)=>{
+  seen.push(url);if(url.includes('oauth2'))return json({access_token:'token-ficticio',expires_in:300});
+  assert.equal(opts.method,url.includes('/resumeninconsistencias/')&&url.includes('codLibro=080000')?'POST':'GET');
+  if(url.includes('/periodos'))return json([{numEjercicio:'2026',lisPeriodos:[{perTributario:'202611',codEstado:'1',desEstado:'Estado de prueba'}]}]);
+  if(url.includes('/resumencomprobantes/'))return new Response(zip('resumen.txt','Tipo|Cantidad\n01|2'));
+  if(url.includes('/resumeninconsistencias/'))return json({numRuc:ctx.ruc,perTributario:'202611',codTipoResumen:1,cantidad:{porcentajeRelFiscal:0,porcentajeNoRelFiscal:10,porcentajeSinValidaciones:90,total:10},monto:{porcentajeRelFiscal:0,porcentajeNoRelFiscal:10,porcentajeSinValidaciones:90,total:100}});
+  throw Error('ruta inesperada');
+ });t.after(()=>server.purge(ctx.sid));
+ await server.run(ctx,{op:'connect',data:creds});
+ const p=await server.run(ctx,{op:'periods',data:{kind:'RVIE'}});assert.equal(p.periods[0].period,period);assert.match(seen.at(-1),/140000\/periodos$/);
+ const s=await server.run(ctx,{op:'summary',data:{kind:'RCE',period,type:'4'}});assert.equal(s.files[0].text,'Tipo|Cantidad\n01|2');assert.equal(s.summary.type,'4');assert.match(seen.at(-1),/202611\/4\/0\/exporta\?codLibro=080000/);
+ const i=await server.run(ctx,{op:'inconsistencies',data:{kind:'RVIE',period,type:'1'}});assert.equal(i.inconsistencies.monto.total,100);
+ assert(!JSON.stringify(server.status(ctx)).includes('Tipo|Cantidad'));
+ const ic=await server.run(ctx,{op:'inconsistencies',data:{kind:'RCE',period,type:'1'}});assert.equal(ic.inconsistencies.cantidad.total,10);
+ await assert.rejects(server.run(ctx,{op:'inconsistencies',data:{kind:'RVIE',period,type:'6'}}));
+ await assert.rejects(server.run(ctx,{op:'summary',data:{kind:'constructor',period,type:'1'}}));
+ await assert.rejects(server.run(ctx,{op:'present',data:{kind:'RVIE',period}}));
+ await server.run(ctx,{op:'disconnect'});assert.equal(server.status(ctx).connected,false);
+});

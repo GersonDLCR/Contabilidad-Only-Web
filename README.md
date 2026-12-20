@@ -1,3 +1,7 @@
+# Óptica Mena · F3-14 — Normativa y SIRE
+
+**Node.js 26.x**, SQLite v39. [Guía, configuración y límites](docs/F3-14.md). Demo ficticia; SIRE oficial de consulta opcional, aislado y apagado por defecto en Vercel.
+
 # Óptica Mena · F3-13 — Agenda e historia visual
 
 **Node.js 26.x**, SQLite v38. [Guía y pendientes](docs/F3-13.md). Demo Vercel con datos ficticios; SIRE oficial sólo local y en consulta.

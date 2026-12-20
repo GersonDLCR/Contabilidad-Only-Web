@@ -1,4 +1,7 @@
 # F3-11-R4 — Demo temporal en Vercel (sin servicios externos)
+
+**Actualización F3-14:** desde esta etapa existe una excepción optativa para SIRE real de sólo consulta en Vercel privado; se mantiene desactivada por defecto. Ver [F3-14](F3-14.md). El contenido anterior/posterior sobre bloqueo absoluto en Vercel es histórico.
+
 No es producción. Mantiene Node.js 26 y SQLite local normal. Vercel no debe recibir datos reales, copias de clientes, claves SOL ni secretos de API SUNAT.
 
 ## Publicar la demo
