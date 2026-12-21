@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync,writeFileSync,readFileSync,existsSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {randomBytes} from 'node:crypto';
+import {execute} from '../lib/security.mjs';
+import {openDB,scope} from '../lib/sites.mjs';
+import {runDailyMaintenance} from '../lib/automation.mjs';
+import {derive} from '../lib/views.mjs';
+import {inspectDatabase} from '../lib/db-maintenance.mjs';
+import {recover} from '../lib/vault.mjs';
+const temporary=t=>{const dir=mkdtempSync(join(tmpdir(),'mena-f318-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));return dir;};
+test('F3-18 · diagnóstico por sede, permisos, diferencia visible y registro intacto',t=>{
+ const dir=temporary(t),Clave='Prueba-Mena-F318!';
+ execute({op:'setup',Clave},'',dir);
+ const a=execute({op:'login',Usuario:'admin',Clave},'',dir);assert(a.cookie);
+ let session=a.body;
+ const send=(cmd,token=a.cookie)=>execute({site:session.me.site,sid:session.me.sid,version:session.db.version,...cmd},token,dir);
+ const check=()=>send({op:'diagnostic42'});
+ const first=check();assert.equal(first.status,200,first.body.error);assert(first.body.diagnostic.basic);
+ assert.deepEqual(first.body.diagnostic.rows,derive(session.db).review.map(r=>({concept:r.Concepto,difference:r.Diferencia,ok:r.Diferencia===0})));
+ assert(!send({op:'diagnostic42',site:2}).body.diagnostic);assert(!send({op:'diagnostic42'},'').body.diagnostic);
+ const created=send({k:'user',data:{Nombre:'Vendedor ficticio',Usuario:'f318ventas',Rol:'Ventas',Clave:'Temporal-F318-Mena!',sites:[1],deny:[]}});assert.equal(created.status,200,created.body.error);
+ session=created.body;
+ const v=execute({op:'login',Usuario:'f318ventas',Clave:'Temporal-F318-Mena!',nueva:'Renovada-F318-Mena!'},'',dir);assert(v.cookie);
+ const denied=execute({op:'diagnostic42',site:v.body.me.site,sid:v.body.me.sid},v.cookie,dir);assert.equal(denied.status,400);assert(!denied.body.diagnostic);
+ const before=inspectDatabase(join(dir,'mena.sqlite'));assert.equal(check().status,200);assert.deepEqual(inspectDatabase(join(dir,'mena.sqlite')),before);
+ const db=openDB(dir);try{const s=scope(db,1);s.prepare('UPDATE prod SET Stock=Stock+1 WHERE id=(SELECT id FROM prod LIMIT 1)').run();}finally{db.close();}
+ const bad=check();assert.equal(bad.status,200,bad.body.error);assert.equal(bad.body.diagnostic.basic,false);
+});
+test('F3-18 · copia diaria verificada, registro sin secretos y recuperación sin sobrescribir',async t=>{
+ const dir=temporary(t),old=process.env.MENA_KEY_FILE;process.env.MENA_KEY_FILE=join(dir,'test.key');writeFileSync(process.env.MENA_KEY_FILE,randomBytes(32));
+ t.after(()=>{if(old===undefined)delete process.env.MENA_KEY_FILE;else process.env.MENA_KEY_FILE=old;});
+ openDB(dir).close();const file=join(dir,'mena.sqlite'),dest=join(dir,'backups'),now=new Date('2026-12-18T02:00:00Z');
+ const before=inspectDatabase(file),first=await runDailyMaintenance(file,dest,{now}),second=await runDailyMaintenance(file,dest,{now});
+ assert.equal(first.result.status,'created');assert.equal(second.result.status,'exists');
+ assert.deepEqual(inspectDatabase(await recover(first.result.output,join(dir,'restored'))),before);
+ await assert.rejects(recover(first.result.output,join(dir,'restored')));
+ const copy=readFileSync(first.result.output);copy[copy.length-1]^=1;writeFileSync(first.result.output,copy);
+ await assert.rejects(runDailyMaintenance(file,dest,{now}),/no verificado/);assert.deepEqual(readFileSync(first.result.output),copy);
+ const log=readFileSync(join(dest,'maintenance.jsonl'),'utf8');assert(!log.includes(dir));assert.deepEqual(log.trim().split('\n').map(l=>JSON.parse(l).outcome),['created-verified','existing-verified','failed']);
+ assert(!existsSync(join(dir,'rejected')));
+});
+test('F3-18 · reintentos limitados a errores transitorios, no repite error de autenticidad',async t=>{
+ const dir=temporary(t);let count=0;
+ const result=await runDailyMaintenance('ignored',dir,{delay:0,task:async()=>{if(++count<3)throw Object.assign(Error('private path'),{code:'EBUSY'});return {status:'exists',output:'private path'};}});
+ assert.equal(result.attempt,3);assert.equal(count,3);
+ count=0;await assert.rejects(runDailyMaintenance('ignored',dir,{delay:0,task:async()=>{count++;throw Error('private secret');}}),/no verificado/);assert.equal(count,1);
+ const log=readFileSync(join(dir,'maintenance.jsonl'),'utf8');assert(!log.includes('private'));assert.deepEqual(log.trim().split('\n').map(l=>JSON.parse(l).outcome),['retry','retry','existing-verified','failed']);
+});

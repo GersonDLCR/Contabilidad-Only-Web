@@ -1,12 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,rmSync} from 'node:fs';
+import {mkdtempSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {execute} from '../lib/security.mjs';
 import {openDB,verifyAll} from '../lib/sites.mjs';
 import {today} from '../lib/catalog.mjs';
 import {derive} from '../lib/views.mjs';
+import {randomBytes} from 'node:crypto';
+import {runDailyMaintenance} from '../lib/automation.mjs';
+import {recover} from '../lib/vault.mjs';
+import {inspectDatabase} from '../lib/db-maintenance.mjs';
 const day=n=>new Date(Date.parse(today())+n*86400000).toISOString().slice(0,10);
 function fixture(t){
  const dir=mkdtempSync(join(tmpdir(),'mena-f212-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
@@ -47,4 +51,24 @@ test('F2-19 · compra a crédito, venta, cobro, devolución y conciliación de a
  assert.equal(x.purchase.find(z=>z.id===b.id).Saldo,6800);
  for(const key of ['Clientes · 121','Proveedores · 421','Inventario · 201','Partida doble'])assert.equal(derive(x).review.find(r=>r.id===key).Diferencia,0,key);
  verify();
+});
+
+test('F3-18 · circuito comercial con cierre histórico y recuperación cifrada',async t=>{
+ const {send,d,dir,prod,purchase,sell,verify}=fixture(t),p=prod(),w=d().principal,year=String(Number(today().slice(0,4))-2),Fecha=year+'-11-10';
+ const b=purchase(p,w,5,{Fecha}).purchase[0];
+ send({k:'purchase',op:'pay',id:b.id,data:{Transferencia:50}});
+ const s=sell(p,w,2,{Fecha,Transferencia:50,MotivoRetroactivo:"Ensayo histórico ficticio"}).sale[0];
+ send({k:'sale',op:'pay',id:s.id,data:{Transferencia:25}});
+ act(send,'return17',{Linea:0,Cantidad:1,Motivo:'Retorno de prueba integral'},s.id);
+ const review=()=>derive(d()).review;
+ for(const key of ['Clientes · 121','Proveedores · 421','Inventario · 201','Partida doble'])assert.equal(review().find(r=>r.id===key).Diferencia,0,key);
+ send({k:'period',op:'closeYear20',data:{Ejercicio:year}});
+ assert(d().Cierres20.some(x=>x.year===year));
+ send({k:'journal',data:{Fecha,Concepto:'Rechazo periodo cerrado',Debe:'104',Haber:'701',Total:1}},false);
+ verify();
+ const key=process.env.MENA_KEY_FILE;process.env.MENA_KEY_FILE=join(dir,'test.key');writeFileSync(process.env.MENA_KEY_FILE,randomBytes(32));
+ t.after(()=>{if(key===undefined)delete process.env.MENA_KEY_FILE;else process.env.MENA_KEY_FILE=key;});
+ const before=inspectDatabase(join(dir,'mena.sqlite')),r=await runDailyMaintenance(join(dir,'mena.sqlite'),join(dir,'backups'));
+ const restored=await recover(r.result.output,join(dir,'restored'));assert.deepEqual(inspectDatabase(restored),before);
+ const sql=openDB(join(dir,'restored'));try{assert.equal(sql.prepare('SELECT count(*) n FROM sessions').get().n,0);assert.equal(sql.prepare('SELECT count(*) n FROM year_close20 WHERE year=?').get(year).n,1);verifyAll(sql);}finally{sql.close();}
 });

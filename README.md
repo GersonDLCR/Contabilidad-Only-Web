@@ -1,3 +1,7 @@
+# Óptica Mena · F3-18 — Continuidad y diagnóstico
+
+**Node.js 26.x**, SQLite v41. [Guía de uso, respaldo y validación](docs/F3-18.md). Diagnóstico por sede y respaldo local cifrado con verificación, reintentos, registro y programación optativa. Demo Vercel temporal.
+
 # Óptica Mena · F3-17 — Centro de notificaciones
 
 **Node.js 26.x**, SQLite v41. [Guía y alcance](docs/F3-17.md). Alertas multicategoría por sede, prioridades, lectura, atención asignada, preferencias y borradores internos; no modifica registros de origen.

@@ -62,6 +62,15 @@ try{
  const shot=async name=>{if(evidence){mkdirSync(evidence,{recursive:true});await page.screenshot({path:join(evidence,name+".png"),animations:"disabled"});}};
  for(const k of views){await go(k);await width("Escritorio "+M[k].t);}
  console.log("Vistas accesibles de administrador en escritorio:",views.length);
+ await go("config");
+ const diagnosis=page.getByRole("button",{name:"Ejecutar diagnóstico de sede"});
+ await diagnosis.focus();await page.keyboard.press("Enter");
+ await expect(page.getByRole("region",{name:"Resultados de conciliación"})).toBeVisible();
+ await audit("Diagnóstico de sede");
+ const bell=page.getByRole("button",{name:/Centro de notificaciones/});await bell.focus();await page.keyboard.press("Enter");
+ await expect(page.getByRole("dialog",{name:"Centro de notificaciones"})).toBeVisible();
+ await page.keyboard.press("Escape");await expect(bell).toBeFocused();
+ await width("Diagnóstico y notificaciones");
  await go("prod");
  const filter=page.getByRole("textbox",{name:"Buscar registros"});
  await filter.fill("sin coincidencia 12345");

@@ -39,6 +39,8 @@ try{
  const auth=ca+'; '+sa;
  const notifyCmd={op:'notifications41',sid:aa.body.me.sid,site:aa.body.me.site,data:{filter:'all'}};
  const inbox=await call('/api',notifyCmd,auth);assert.equal(inbox.status,200,JSON.stringify(inbox.body).slice(0,300));assert(inbox.body.notifications.summary.total>0);
+ const diagCmd={op:"diagnostic42",sid:aa.body.me.sid,site:aa.body.me.site};
+ const diagnostic=await call("/api",diagCmd,auth);assert.equal(diagnostic.status,200,JSON.stringify(diagnostic.body).slice(0,350));assert(diagnostic.body.diagnostic.basic&&diagnostic.body.diagnostic.hosted&&diagnostic.body.diagnostic.rows.length>=8);
  const firstAlert=inbox.body.notifications.rows[0];assert(firstAlert&&!firstAlert.read);
  const readAlert=await call('/api',{...notifyCmd,data:{...notifyCmd.data,action:'read',id:firstAlert.id,fingerprint:firstAlert.fingerprint}},auth);assert.equal(readAlert.status,200);assert(readAlert.body.notifications.rows.find(x=>x.id===firstAlert.id).read);
  const reportDay=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Lima',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -53,6 +55,7 @@ try{
  assert.equal(rename.status,200,JSON.stringify(rename.body).slice(0,300));
  const bb=await login(cb);assert.equal(bb.body.me.places[0].Nombre,oldName);
  const secondAuth=cb+'; '+getCookie(bb,'mena');const otherInbox=await call('/api',{...notifyCmd,sid:bb.body.me.sid,site:bb.body.me.site},secondAuth);assert(otherInbox.body.notifications.rows.some(x=>x.id===firstAlert.id&&!x.read));
+ const deniedDiag=await call("/api",diagCmd,secondAuth);assert(!deniedDiag.body.diagnostic);console.log("Diagnóstico de sede HTTP autenticado y aislado.");
  const forbiddenInbox=await call('/api',notifyCmd,secondAuth);assert(!forbiddenInbox.body.notifications);
  console.log('Centro de notificaciones HTTP: lectura y aislamiento entre demos.');
  const denied=await call('/api',analytics,cb+'; '+getCookie(bb,'mena'));assert(!denied.body.report&&!denied.body.download,'No debe consultar otra sesión');
