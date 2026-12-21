@@ -37,6 +37,10 @@ try{
  const aa=await login(ca);assert.equal(aa.status,200,JSON.stringify(aa.body).slice(0,500));assert(aa.body.me?.hostedDemo);assert(aa.body.db.prod.length>0);assert(aa.body.me.places.length>=4);console.log("Demo productos sede:",aa.body.db.prod.length,"respuesta bytes:",Buffer.byteLength(JSON.stringify(aa.body)));
  const sa=getCookie(aa,'mena');assert(sa);
  const auth=ca+'; '+sa;
+ const notifyCmd={op:'notifications41',sid:aa.body.me.sid,site:aa.body.me.site,data:{filter:'all'}};
+ const inbox=await call('/api',notifyCmd,auth);assert.equal(inbox.status,200,JSON.stringify(inbox.body).slice(0,300));assert(inbox.body.notifications.summary.total>0);
+ const firstAlert=inbox.body.notifications.rows[0];assert(firstAlert&&!firstAlert.read);
+ const readAlert=await call('/api',{...notifyCmd,data:{...notifyCmd.data,action:'read',id:firstAlert.id,fingerprint:firstAlert.fingerprint}},auth);assert.equal(readAlert.status,200);assert(readAlert.body.notifications.rows.find(x=>x.id===firstAlert.id).read);
  const reportDay=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Lima',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  const analytics={op:'report22',sid:aa.body.me.sid,site:aa.body.me.site,data:{kind:'overview',from:reportDay.slice(0,7)+'-01',to:reportDay,scope:'company'}};
  const panel=await call('/api',analytics,auth);assert.equal(panel.status,200,JSON.stringify(panel.body).slice(0,250));assert(panel.body.report.kpis.length>=8);assert(panel.body.report.sections.some(s=>s.title==='Morosidad actual por sede'));
@@ -48,6 +52,9 @@ try{
  const rename=await call('/api',{op:'rename',sid:aa.body.me.sid,site:aa.body.me.site,version:aa.body.db.version,data:{company,name:'Demo aislada HTTP'}},auth);
  assert.equal(rename.status,200,JSON.stringify(rename.body).slice(0,300));
  const bb=await login(cb);assert.equal(bb.body.me.places[0].Nombre,oldName);
+ const secondAuth=cb+'; '+getCookie(bb,'mena');const otherInbox=await call('/api',{...notifyCmd,sid:bb.body.me.sid,site:bb.body.me.site},secondAuth);assert(otherInbox.body.notifications.rows.some(x=>x.id===firstAlert.id&&!x.read));
+ const forbiddenInbox=await call('/api',notifyCmd,secondAuth);assert(!forbiddenInbox.body.notifications);
+ console.log('Centro de notificaciones HTTP: lectura y aislamiento entre demos.');
  const denied=await call('/api',analytics,cb+'; '+getCookie(bb,'mena'));assert(!denied.body.report&&!denied.body.download,'No debe consultar otra sesión');
  assert.equal((await call('/api',undefined,auth)).body.me.places[0].Nombre,'Demo aislada HTTP');
  const sireCmd={op:'sire37',k:'sire',sid:aa.body.me.sid,site:aa.body.me.site,binding:randomUUID()};

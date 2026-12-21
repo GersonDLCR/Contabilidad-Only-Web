@@ -1,3 +1,7 @@
+# Óptica Mena · F3-17 — Centro de notificaciones
+
+**Node.js 26.x**, SQLite v41. [Guía y alcance](docs/F3-17.md). Alertas multicategoría por sede, prioridades, lectura, atención asignada, preferencias y borradores internos; no modifica registros de origen.
+
 # Óptica Mena · F3-16 — Panel gerencial y análisis
 
 **Node.js 26.x**, SQLite v40. [Guía y alcance](docs/F3-16.md). 14 reportes, indicadores, tendencias, comparaciones, exportaciones y tablas filtrables; sin cambios en los datos existentes.

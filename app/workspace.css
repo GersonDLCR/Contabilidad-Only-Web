@@ -1116,3 +1116,35 @@ body:has(.overlay) {
 .mena-notes summary { cursor:pointer; }
 .mena-report-section tfoot { font-weight:700; border-top:2px solid var(--line,#d6dfdf); }
 @media print {.mena-report-section,.mena-kpi{break-inside:avoid;} .mena-trend{min-width:0;}}
+
+/* F3-17: notification inbox; non-modal, keyboard dismissible and responsive. */
+.mena-notifications { position:relative; flex:none; }
+.mena-notify-bell { position:relative; display:inline-flex; align-items:center; justify-content:center; }
+.mena-notify-badge { position:absolute; top:-5px; right:-6px; font-size:.65rem; line-height:1; font-weight:700; background:#b93d3d; color:#fff; border-radius:10px; padding:4px 5px; min-width:19px; }
+.mena-notify-panel { position:fixed; top:64px; right:16px; width:min(560px,calc(100vw - 24px)); max-height:calc(100dvh - 80px); overflow:auto; padding:18px; border:1px solid var(--line,#d6dfdf); border-radius:18px; box-shadow:0 12px 40px #0003; z-index:90; background:var(--panel,#fff); color:var(--ink,#1b3337); display:flex; flex-direction:column; gap:14px; }
+.mena-notify-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.mena-notify-heading h2 { margin:0; font-size:1.3rem; }
+.mena-notify-kpis { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.mena-notify-kpis>div { display:flex; flex-direction:column; gap:4px; border:1px solid var(--line,#d6dfdf); border-radius:10px; padding:12px; background:color-mix(in srgb,#168278 6%,transparent); }
+.mena-notify-kpis strong { font-size:1.5rem; font-variant-numeric:tabular-nums; }
+.mena-notify-kpis .mena-urgent { background:color-mix(in srgb,#c43c34 9%,transparent); }
+.mena-notify-tools { display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap; justify-content:space-between; }
+.mena-notify-tools label { display:flex; flex-direction:column; font-size:.76rem; gap:4px; min-width:0; flex:1; }
+.mena-notify-tools select { max-width:100%; }
+.mena-notify-tools button,.mena-notify-actions button { display:inline-flex; align-items:center; gap:5px; font-size:.78rem; padding:6px 9px; }
+.mena-notify-list { display:grid; gap:8px; }
+.mena-notify-item { display:grid; gap:8px; padding:13px; border:1px solid var(--line,#d6dfdf); border-left:3px solid var(--line,#d6dfdf); border-radius:9px; overflow-wrap:anywhere; }
+.mena-notify-item.unread { border-left-color:#168278; background:color-mix(in srgb,#168278 4%,transparent); }
+.mena-notify-meta,.mena-notify-details,.mena-notify-actions { display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+.mena-notify-priority { font-size:.72rem; font-weight:700; border:1px solid var(--line,#d6dfdf); border-radius:20px; padding:3px 8px; }
+.mena-notify-priority.urgent { color:#a52c28; background:#ffe6e2; border-color:#f2c1b9; }
+.mena-notify-details span { display:inline-flex; align-items:center; gap:4px; font-size:.8rem; }
+.mena-notify-settings,.mena-notify-draft { padding:10px; border:1px solid var(--line,#d6dfdf); border-radius:8px; }
+.mena-notify-settings summary,.mena-notify-draft summary { font-weight:600; cursor:pointer; }
+.mena-notify-settings p,.mena-notify-foot { font-size:.78rem; }
+.mena-notify-pref { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:6px; }
+.mena-notify-pref label { display:flex; align-items:center; gap:6px; font-size:.8rem; }
+.mena-notify-pref input { width:auto; }
+@media(max-width:600px){.mena-notify-panel { top:56px; right:8px; width:calc(100vw - 16px); max-height:calc(100dvh - 64px); padding:12px; } }
+
+@media screen and (max-width:800px){.app header .mena-notifications{grid-column:6;grid-row:2;justify-self:end;}.app header .mena-notify-bell{min-width:40px;min-height:40px;}}

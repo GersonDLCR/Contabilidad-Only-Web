@@ -65,6 +65,7 @@ import {StockDetail,CountPanel,BranchPanel,MovementLots} from "./inventory";
 import {TreasuryPanel,CashPanel} from "./treasury";
 import {ReportsPanel} from "./reports";
 import {PayrollPanel} from "./payroll";
+import {NotificationCenter} from "./notifications";
 import {AdvancedPanel,ManagedAsset} from "./advanced-accounting";
 import {FiscalPanel,FiscalDetail} from "./fiscal";
 import {WorkPanel,WorkDetail,WorkPayments} from "./laboratory";
@@ -1117,6 +1118,7 @@ export default function App() {
             )}
           </div>
           <Shortcuts {...{ prefs, change, k, d, can, go }} />
+          {me.Rol!=="Contador físico"&&<NotificationCenter key={me.sid+"-"+me.site} me={me} version={db.version} go={go}/>}
           <button aria-label={dark ? "Activar tema claro" : "Activar tema oscuro"} title="Tema" onClick={() => change({ dark: !dark })}>
             {dark ? <Sun /> : <Moon />}
           </button>
