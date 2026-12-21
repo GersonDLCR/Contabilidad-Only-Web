@@ -41,6 +41,9 @@ try{
  const inbox=await call('/api',notifyCmd,auth);assert.equal(inbox.status,200,JSON.stringify(inbox.body).slice(0,300));assert(inbox.body.notifications.summary.total>0);
  const diagCmd={op:"diagnostic42",sid:aa.body.me.sid,site:aa.body.me.site};
  const diagnostic=await call("/api",diagCmd,auth);assert.equal(diagnostic.status,200,JSON.stringify(diagnostic.body).slice(0,350));assert(diagnostic.body.diagnostic.basic&&diagnostic.body.diagnostic.hosted&&diagnostic.body.diagnostic.rows.length>=8);
+ const cpeId=aa.body.db.SobresFiscales19[0].doc,cpeCmd={op:"cpe43",sid:aa.body.me.sid,site:aa.body.me.site,data:{action:"validate",id:cpeId}};
+ const cpe=await call("/api",cpeCmd,auth);assert.equal(cpe.status,200,JSON.stringify(cpe.body).slice(0,500));assert(cpe.body.validation.integrity);
+ const cpeZip=await call("/api",{...cpeCmd,data:{...cpeCmd.data,action:"package"}},auth);assert.equal(cpeZip.status,200);assert.equal(cpeZip.body.download.mime,"application/zip");assert(Buffer.from(cpeZip.body.download.content,"base64").subarray(0,4).equals(Buffer.from("504b0304","hex")));
  const firstAlert=inbox.body.notifications.rows[0];assert(firstAlert&&!firstAlert.read);
  const readAlert=await call('/api',{...notifyCmd,data:{...notifyCmd.data,action:'read',id:firstAlert.id,fingerprint:firstAlert.fingerprint}},auth);assert.equal(readAlert.status,200);assert(readAlert.body.notifications.rows.find(x=>x.id===firstAlert.id).read);
  const reportDay=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Lima',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -55,6 +58,7 @@ try{
  assert.equal(rename.status,200,JSON.stringify(rename.body).slice(0,300));
  const bb=await login(cb);assert.equal(bb.body.me.places[0].Nombre,oldName);
  const secondAuth=cb+'; '+getCookie(bb,'mena');const otherInbox=await call('/api',{...notifyCmd,sid:bb.body.me.sid,site:bb.body.me.site},secondAuth);assert(otherInbox.body.notifications.rows.some(x=>x.id===firstAlert.id&&!x.read));
+ const deniedCpe=await call("/api",cpeCmd,secondAuth);assert(!deniedCpe.body.validation);console.log("Expediente fiscal local, paquete ZIP HTTP y aislamiento.");
  const deniedDiag=await call("/api",diagCmd,secondAuth);assert(!deniedDiag.body.diagnostic);console.log("Diagnóstico de sede HTTP autenticado y aislado.");
  const forbiddenInbox=await call('/api',notifyCmd,secondAuth);assert(!forbiddenInbox.body.notifications);
  console.log('Centro de notificaciones HTTP: lectura y aislamiento entre demos.');
