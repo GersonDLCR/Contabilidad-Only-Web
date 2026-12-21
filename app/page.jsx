@@ -1,4 +1,5 @@
 "use client";
+import {MaintenancePanel} from "./maintenance.jsx";
 import {Stock27,Reservation27,Transit27} from "./inventory-f306r.jsx";
 import {Inventory26Panel,InventoryReport26,TransferRequestPanel} from "./inventory-f306.jsx";
 import {CatalogPanel} from "./catalog-f305.jsx";
@@ -1314,9 +1315,10 @@ export default function App() {
                 <section>
                   <h3>{me.hostedDemo?"Base temporal · demo":"Base local · data/mena.sqlite"}</h3>
                   <p>
-                    {me.hostedDemo?"Copia ficticia temporal sin persistencia ni respaldos garantizados.":"Ejecuta npm run backup para crear un respaldo en data/respaldos. Entorno local, moneda PEN e IGV de demostración fijo."}
+                    {me.hostedDemo?"Copia ficticia temporal sin persistencia ni respaldos garantizados.":"Respaldo cifrado local disponible. Moneda PEN e IGV de demostración fijo."}
                   </p>
                   <button onClick={() => go("branch")}>Editar empresa</button>
+                  <MaintenancePanel key={me.sid+":"+me.site} me={me} version={db.version}/>
                 </section>
               )}
               <section>
