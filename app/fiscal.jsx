@@ -1,4 +1,5 @@
 import {Sire36} from './sire36';
+import {CpeArtifacts,CpeDraftDownload,CpeQueue,CpeDaily} from './cpe';
 import {useState} from 'react';
 import {money,today} from '../lib/catalog.mjs';
 const values=e=>Object.fromEntries(new FormData(e.currentTarget));
@@ -31,7 +32,7 @@ export function FiscalPanel({d,k,right,send,busy,view,me}){
  const profiles=d.PerfilesFiscales19||[],series=d.SeriesFiscales19||[],snap=d.SnapshotsFiscales19||[],env=d.SobresFiscales19||[];
  return <section className="inventory-panel purchase-layout">
  <h3>Comprobantes · entorno de prueba</h3><p>Sin emisión real, firma digital, conexión SUNAT/OSE ni respuesta CDR oficial.</p>
- <div className="tools purchase-tabs noPrint">{['Emisión local','Perfil y series','Notas de débito'].map(t=><button type="button" key={t} aria-pressed={t===tab} className={t===tab?'primary':''} onClick={()=>setTab(t)}>{t}</button>)}</div>
+ <div className="tools purchase-tabs noPrint">{['Emisión local','Perfil y series','Notas de débito',...(right(k,'simulateTax')?['Resumen diario']:[])].map(t=><button type="button" key={t} aria-pressed={t===tab} className={t===tab?'primary':''} onClick={()=>setTab(t)}>{t}</button>)}</div>
  {tab==='Perfil y series'&&<>
   {right(k,'manageTax')&&<Form busy={busy} label="Guardar versión fiscal" onSubmit={submit('profile19')}>
    <Field name="RUC" pattern="[0-9]{11}" maxLength="11"/><Field name="RazonSocial" label="Razón social"/><Field name="Direccion" label="Domicilio fiscal"/><Field name="Establecimiento" label="Código de establecimiento" pattern="[0-9]{4}" maxLength="4" defaultValue="0000"/>
@@ -43,18 +44,16 @@ export function FiscalPanel({d,k,right,send,busy,view,me}){
   {right(k,'manageTax')&&profiles.length>0&&<Form busy={busy} label="Registrar serie de prueba" onSubmit={submit('series19')}><label>Tipo<Select name="Tipo" items={['Factura','Boleta','NC factura','NC boleta'].map(t=>[t,t])}/></label><Field name="Serie" label="Serie (Fxxx o Bxxx)" maxLength="4"/></Form>}
   <Grid cols={['RUC','Establecimiento','Tipo','Serie de prueba','Estado','Acción']} rows={series.map(s=>[s.ruc,s.establishment,s.kind,s.prefix,s.active?'Activa':'Desactivada',s.active&&right(k,'manageTax')?<button key={s.id} disabled={busy} onClick={()=>send({k,op:'disableSeries19',id:s.id,data:{}})}>Desactivar</button>:'—'])}/>
  </>}
- {tab==='Emisión local'&&<>
-  <p>El perfil y destinatario se congelan al crear cada venta. Los comprobantes históricos y tickets conservan sus registros locales.</p>
-  <Grid cols={['Documento','Fecha','Tipo','Importe en moneda original','Estado fiscal','Serie de prueba']} rows={snap.map(x=>{const e=env.find(r=>r.doc===x.doc),r=d.doc.find(r=>r.id===x.doc);return [<button key={x.doc} onClick={()=>view('doc',r)}>{r?.Serie||x.doc}</button>,x.day,x.kind,format(x.original_total,x.currency),e?.state||(x.profile?'Sin preparar':'Sin perfil al emitir'),e?.label||'—'];})}/>
- </>}
+ {tab==='Emisión local'&&<CpeQueue {...{d,view}}/>}
+ {tab==='Resumen diario'&&right(k,'simulateTax')&&<CpeDaily {...{me,d,view}} canExport={right(k,'export')}/>}
  {tab==='Notas de débito'&&<>
   <p>Borradores de revisión: no consumen correlativo, no generan deuda, asientos ni XML. No se pueden enviar.</p>
   {right(k,'simulateTax')&&<form className="inventory-form noPrint" onSubmit={e=>{e.preventDefault();const a=values(e);send({k,op:'debit19',id:a.Original,data:a});}}><label>Comprobante de referencia<Select name="Original" items={snap.filter(s=>s.currency==='PEN'&&['Factura','Boleta'].includes(s.kind)&&env.find(e=>e.doc===s.doc)?.state==='Aceptación simulada').map(s=>[s.doc,env.find(e=>e.doc===s.doc).label])}/></label><Field name="Importe" label="Importe bruto S/" type="number" min=".01" step=".01"/><Field name="Motivo" minLength="5"/><button disabled={busy} className="primary">Guardar borrador</button></form>}
-  <Grid cols={['Referencia','Fecha','Importe','Motivo','Estado','Acción']} rows={(d.BorradoresDebito19||[]).map(n=>[n.original,n.day,money(n.amount),n.reason,n.state,n.state==='Borrador sin asiento'&&right(k,'simulateTax')?<button key={n.id} disabled={busy} onClick={()=>send({k,op:'discardDebit19',id:n.id,data:{}})}>Descartar</button>:'—'])}/>
+  <Grid cols={['Referencia','Fecha','Importe','Motivo','Estado','Acción']} rows={(d.BorradoresDebito19||[]).map(n=>[n.original,n.day,money(n.amount),n.reason,n.state,<div key={n.id}>{n.state==='Borrador sin asiento'&&right(k,'simulateTax')&&<button disabled={busy} onClick={()=>send({k,op:'discardDebit19',id:n.id,data:{}})}>Descartar</button>}{right(k,'simulateTax')&&right(k,'export')&&<CpeDraftDownload me={me} id={n.id}/>}</div>])}/>
  </>}
  </section>;
 }
-export function FiscalDetail({d,r,right,send,busy}){
+export function FiscalDetail({d,r,right,send,busy,me}){
  const x=d.SnapshotsFiscales19?.find(x=>x.doc===r.id),e=d.SobresFiscales19?.find(e=>e.doc===r.id),p=d.PerfilesFiscales19?.find(p=>p.id===x?.profile);
  const submit=op=>ev=>{ev.preventDefault();send({k:'doc',id:r.id,op,data:values(ev)});};
  if(!x)return <p>Comprobante histórico: sin identidad fiscal congelada. No se permite reconstruir documentos oficiales a partir de información actual.</p>;
@@ -71,12 +70,13 @@ export function FiscalDetail({d,r,right,send,busy}){
  {!e&&can&&x.kind!=='Ticket'&&x.currency==='PEN'&&p&&<Form busy={busy} label="Preparar XML de prueba" onSubmit={submit('prepare19')}><label>Serie de prueba<Select name="Serie" items={d.SeriesFiscales19.filter(s=>s.active&&s.kind===kind&&s.ruc===p.ruc&&s.establishment===p.establishment).map(s=>[s.id,s.prefix])}/></label></Form>}
  {e&&<>
   <p>SHA-256 del borrador XML: <code style={{overflowWrap:'anywhere'}}>{e.digest}</code></p>
-  {can&&right('doc','export')&&e.xml&&<button className="noPrint" onClick={()=>download('BORRADOR-NO-ENVIAR-'+e.label+'.xml',e.xml,'application/xml')}>Descargar XML sin firma</button>}
+
   {can&&['Preparado','Contingencia local','Rechazo simulado'].includes(e.state)&&<Form busy={busy} label="Simular respuesta local" onSubmit={submit('simulate19')}><label>Escenario<select name="Resultado"><option>Aceptar</option><option>Rechazar</option></select></label></Form>}
   {can&&['Preparado','Rechazo simulado'].includes(e.state)&&<Form busy={busy} label="Registrar contingencia de prueba" onSubmit={submit('contingency19')}><Field name="Motivo" minLength="5"/></Form>}
   {can&&right('doc','manageTax')&&e.state==='Aceptación simulada'&&<Form busy={busy} label="Simular baja (no revierte asiento)" onSubmit={submit('void19')}><Field name="Motivo" minLength="5"/></Form>}
   <h4>Historial fiscal de prueba</h4>{d.EventosFiscales19.filter(a=>a.doc===x.doc).map(a=><p key={a.id}>{a.stamp} UTC · {a.next} · {a.detail} · {a.response.code||''} · {a.actor}</p>)}
  </>}
+ {can&&<CpeArtifacts key={r.id+':'+(d.EventosFiscales19.find(a=>a.doc===x.doc)?.id||'sin-preparar')} me={me} id={r.id} env={e} events={d.EventosFiscales19.filter(a=>a.doc===x.doc)} canExport={right('doc','export')}/>}
  </section>;
 }
 

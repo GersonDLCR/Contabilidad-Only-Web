@@ -619,7 +619,7 @@ export default function App() {
         {r.Detalle && tableLines(r)}
         {["order","lab","warranty"].includes(x)&&<WorkDetail {...{d,x,r,right,send,busy}}/>}
         {x==="asset"&&<ManagedAsset {...{d,r}}/>}
-        {x==="doc"&&<FiscalDetail {...{d,r,right,send,busy}}/>}
+        {x==="doc"&&<FiscalDetail {...{d,r,right,send,busy,me}}/>}
         {x==="sale"&&<SaleDetail {...{d,r,right,send,busy}}/>}
         {r.Catalogo25&&<details><summary>Auditoría comercial y unidades originales</summary><pre style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{JSON.stringify(r.Catalogo25,null,2)}</pre></details>}
         {x === "prod" && <section><h3>Catálogo comercial</h3><p>{r.Familia || "Sin familia"} · {r.Variante || "Sin variante"} · {r.Unidad} · {r.Activo === "No" ? "Inactivo" : "Activo"}</p><p>Mayorista: {money(r.Mayorista || 0)} · Convenio: {money(r.Convenio || 0)}</p>{r.DuplicadosCatálogo?.length>0&&<p role="alert">Posibles duplicados históricos: {r.DuplicadosCatálogo.join(" · ")}. Corrige los códigos tras verificar los productos.</p>}<p>{r.Material} {r.Color} · {r.Calibre} / {r.Puente} / {r.Varilla} · {r.Índice} {r.Tratamiento}</p><p>Equivalencias: caja {r.UnidadesCaja||"—"} · par {r.UnidadesPar||"—"} (unidades base). Promoción: {money(r.Promoción||0)} {r.InicioPromo} – {r.FinPromo}</p><h4>Historial de precios</h4>{(r.HistorialPrecios || []).map((h,i)=><p key={i}>{h.created} UTC · {money(h.retail)} · Mayorista {money(h.wholesale)} · Convenio {money(h.agreement)} · {h.actor}</p>)}</section>}

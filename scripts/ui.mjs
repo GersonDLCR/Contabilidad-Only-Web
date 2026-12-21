@@ -298,6 +298,8 @@ try{
  await fiscal.getByRole("button",{name:"Registrar serie de prueba"}).click();
  await expect(fiscal.getByText("FT09",{exact:true})).toBeVisible();
  await audit("Configuración fiscal de prueba");await shot("tributacion-perfil");
+ await fiscal.getByRole("button",{name:"Emisión local",exact:true}).click();await expect(fiscal.getByRole("region",{name:"Comprobantes de prueba"})).toBeVisible();
+ await fiscal.getByRole("button",{name:"Resumen diario",exact:true}).click();await fiscal.getByRole("button",{name:"Consultar",exact:true}).click();await expect(fiscal.getByRole("region",{name:"Resumen agrupado"})).toBeVisible();await audit("Resumen diario de control interno");
  await go("sire");await expect(page.getByRole("heading",{name:"Conciliación tributaria de prueba"})).toBeVisible();
  await expect(page.getByRole("heading",{name:"Calendario de obligaciones"})).toBeVisible();
  await audit("Conciliación tributaria");await shot("tributacion-registros");

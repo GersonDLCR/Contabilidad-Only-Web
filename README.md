@@ -1,3 +1,7 @@
+# Óptica Mena · F3-19 — Laboratorio de comprobantes
+
+**Node.js 26.x**, SQLite v41. [Guía F3-19](docs/F3-19.md). Expediente de prueba, PDF A4/80 mm, respuestas simuladas, ZIP con manifiesto, verificación local y resumen diario; no se emite ante SUNAT/OSE.
+
 # Óptica Mena · F3-18 — Continuidad y diagnóstico
 
 **Node.js 26.x**, SQLite v41. [Guía de uso, respaldo y validación](docs/F3-18.md). Diagnóstico por sede y respaldo local cifrado con verificación, reintentos, registro y programación optativa. Demo Vercel temporal.
