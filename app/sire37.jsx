@@ -36,9 +36,9 @@ export function SireLive37({me,ruc,month:initialMonth,kind:initialKind,onFile,on
   setError('');setBusy(true);
   try{const result=await request37(me,action,data,controller.signal,holder.binding);if(seq!==holder.generation)return;
     setConnection(result);if(result.files){setFiles(result.files);setSelected(0);setPartPage(0);setSummary(result.summary||null);}else if(action==='proposal'||action==='disconnect'||action==='summary'){setFiles([]);setSummary(null);}
-    if(result.periods){setPeriods(result.periods);if(isolated&&result.periods.length&&!result.periods.some(p=>p.period===month))setPeriod(result.periods[0].period);}if(result.inconsistencies)setInconsistencies(result.inconsistencies);
+    if(result.periods){if(isolated&&result.verifiedBook)setBook(result.verifiedBook);setPeriods(result.periods);if(isolated&&result.periods.length&&!result.periods.some(p=>p.period===month))setPeriod(result.periods[0].period);}if(result.inconsistencies)setInconsistencies(result.inconsistencies);
     if(!result.connected)onClear();
-    if(action==='connect'&&isolated&&result.connected){
+    if(action==='connect'&&isolated&&result.connected&&!result.periods){
       try{const first=await request37(me,'periods',{kind},controller.signal,holder.binding);if(seq===holder.generation){setConnection(first);setPeriods(first.periods);if(first.periods?.length&&!first.periods.some(p=>p.period===month))setPeriod(first.periods[0].period);}}
       catch(e){if(seq===holder.generation)setError('Autenticación aceptada. No se pudieron leer los periodos: '+e.message);}
     }
