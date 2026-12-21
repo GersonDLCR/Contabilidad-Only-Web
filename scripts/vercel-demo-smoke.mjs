@@ -37,12 +37,18 @@ try{
  const aa=await login(ca);assert.equal(aa.status,200,JSON.stringify(aa.body).slice(0,500));assert(aa.body.me?.hostedDemo);assert(aa.body.db.prod.length>0);assert(aa.body.me.places.length>=4);console.log("Demo productos sede:",aa.body.db.prod.length,"respuesta bytes:",Buffer.byteLength(JSON.stringify(aa.body)));
  const sa=getCookie(aa,'mena');assert(sa);
  const auth=ca+'; '+sa;
+ const reportDay=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Lima',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const analytics={op:'report22',sid:aa.body.me.sid,site:aa.body.me.site,data:{kind:'overview',from:reportDay.slice(0,7)+'-01',to:reportDay,scope:'company'}};
+ const panel=await call('/api',analytics,auth);assert.equal(panel.status,200,JSON.stringify(panel.body).slice(0,250));assert(panel.body.report.kpis.length>=8);assert(panel.body.report.sections.some(s=>s.title==='Morosidad actual por sede'));
+ const sheet=await call('/api',{...analytics,data:{...analytics.data,format:'xlsx'}},auth);assert.equal(sheet.status,200);assert(Buffer.from(sheet.body.download.content,'base64').subarray(0,2).toString()==='PK');
+ console.log('Panel gerencial HTTP y exportación XLSX autenticados.');
  assert.equal((await call('/api?status=1',undefined,auth)).body.sid,aa.body.me.sid);
  assert.deepEqual((await call('/api?status=1',undefined,cb+'; '+sa)).body,{});
  const company=aa.body.me.places[0].company,oldName=aa.body.me.places[0].Nombre;
  const rename=await call('/api',{op:'rename',sid:aa.body.me.sid,site:aa.body.me.site,version:aa.body.db.version,data:{company,name:'Demo aislada HTTP'}},auth);
  assert.equal(rename.status,200,JSON.stringify(rename.body).slice(0,300));
  const bb=await login(cb);assert.equal(bb.body.me.places[0].Nombre,oldName);
+ const denied=await call('/api',analytics,cb+'; '+getCookie(bb,'mena'));assert(!denied.body.report&&!denied.body.download,'No debe consultar otra sesión');
  assert.equal((await call('/api',undefined,auth)).body.me.places[0].Nombre,'Demo aislada HTTP');
  const sireCmd={op:'sire37',k:'sire',sid:aa.body.me.sid,site:aa.body.me.site,binding:randomUUID()};
  assert.equal(aa.body.me.sireReadonly39,optIn);assert.equal(aa.body.me.sireAny40,any);

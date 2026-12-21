@@ -1094,3 +1094,25 @@ body:has(.overlay) {
 @media (max-width: 650px) { .mena-report-bar-group { grid-template-columns: 1fr; gap: 2px; } }
 
 .app .month-grid .week-day.outside-month{background:var(--wash);border-style:dashed}
+
+/* F3-16: management report controls and responsive analytic charts */
+.mena-kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); gap:12px; margin:8px 0 16px; }
+.mena-kpi { display:flex; flex-direction:column; justify-content:space-between; gap:10px; padding:17px; min-width:0; border:1px solid var(--line,#d6dfdf); border-radius:12px; background:color-mix(in srgb,#168278 5%,transparent); }
+.mena-kpi small { font-size:.82rem; font-weight:600; }
+.mena-kpi strong { font-size:clamp(1.1rem,2vw,1.55rem); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.mena-kpi span { font-size:.75rem; opacity:.8; }
+.mena-section-head,.mena-table-tools,.mena-quick { display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:space-between; }
+.mena-quick { justify-content:flex-start; }
+.mena-table-tools label { display:flex; gap:7px; align-items:center; font-size:.8rem; flex-wrap:wrap; }
+.mena-table-tools input { max-width:240px; }
+.mena-report-legend button { display:inline-flex; gap:7px; align-items:center; font-size:.78rem; background:transparent; padding:5px 8px; }
+.mena-report-legend button[aria-pressed=false] { opacity:.5; text-decoration:line-through; }
+.mena-report-axis::after { left:var(--zero,50%); }
+.mena-report-bar { max-width:100%; }
+.mena-trend-scroll { overflow-x:auto; }
+.mena-trend { display:block; width:100%; min-width:480px; height:auto; }
+.mena-sort { border:0; border-radius:0; padding:0; text-align:left; font:inherit; color:inherit; background:none; cursor:pointer; }
+.mena-notes { border:1px solid var(--line,#d6dfdf); border-radius:8px; padding:10px; }
+.mena-notes summary { cursor:pointer; }
+.mena-report-section tfoot { font-weight:700; border-top:2px solid var(--line,#d6dfdf); }
+@media print {.mena-report-section,.mena-kpi{break-inside:avoid;} .mena-trend{min-width:0;}}
