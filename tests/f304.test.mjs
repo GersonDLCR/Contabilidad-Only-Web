@@ -90,8 +90,8 @@ test("F3-04: migrar plantilla v22 a v23 no toca original ni operaciones en las c
  const legacy=new DatabaseSync(src);legacy.exec("DROP TABLE request23;PRAGMA user_version=22");legacy.close();
  const bytes=readFileSync(src);
  assert.equal(inspectDatabase(src).version,22);
- const result=rehearseMigration(src);assert(result.aggregatesMatch);assert.equal(result.after.version,39);
- restorePlain(src,join(dir,"data"));const db=openDB(join(dir,"data"));assert.equal(db.prepare("PRAGMA user_version").get().user_version,39);
+ const result=rehearseMigration(src);assert(result.aggregatesMatch);assert.equal(result.after.version,40);
+ restorePlain(src,join(dir,"data"));const db=openDB(join(dir,"data"));assert.equal(db.prepare("PRAGMA user_version").get().user_version,40);
  for(const {id} of db.prepare("SELECT id FROM sites").all())assert(scope(db,id).prepare("SELECT count(*) n FROM sale").get().n>=72);
  verifyAll(db);db.close();assert.deepEqual(readFileSync(src),bytes);
 });
