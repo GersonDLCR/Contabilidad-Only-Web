@@ -1,3 +1,7 @@
+# Óptica Mena · F3-14-R-D2 — Compatibilidad de autenticación SIRE
+
+[Corrección AUTH-08](docs/F3-14-R-D2.md). La validación de JWT no estándar depende de consulta protegida oficial de sólo lectura.
+
 # Óptica Mena · F3-14-R-D — Diagnóstico seguro SUNAT
 
 [Diagnóstico y prueba real](docs/F3-14-R-D.md). Node 26 y SQLite v39, sin cambios de base de datos.
