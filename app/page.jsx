@@ -1223,7 +1223,7 @@ export default function App() {
               {k === "move" && <p>Valor local desde la migración v14 al costo promedio de la sede en cada registro. Las filas anteriores conservan solo el saldo reconstruido y el valor global.</p>}
               {k==="stock"&&<Stock27 key={me.site+"-"+me.id+"-27"} {...{d,me,right,send,busy}}/>}{k==="stock"&&me.Rol!=="Contador físico"&&<><p>Rotación por unidades: salidas netas / promedio diario físico; por defecto últimos 30 días. Requiere acceso a Kardex. Stock máximo = alerta, no límite de ingreso.</p><Inventory26Panel key={me.site+"-"+me.id} {...{d,me,right,send,busy}}/><InventoryReport26 key={me.site+"-"+me.id+"-report"} {...{d,me,right}}/><CountPanel {...{d,right,send,busy}}/></>}
               {k==="reserve"&&<Reservation27 {...{d,right,send,busy}}/>}{k==="transfer"&&<><Transit27 key={me.site+"-"+me.id+"-transit"} {...{d,me,right,send,busy}}/><TransferRequestPanel key={me.site+"-"+me.id} {...{d,me,right,send,busy}}/>{!me.approvalRequired&&<BranchPanel {...{d,me,right,send,busy}}/>}</>}
-              {["report","due","margin","clinical","lab"].includes(k)&&<ReportsPanel {...{k,me,right}}/>}
+              {["report","analysis","due","margin","clinical","lab","sale","purchase","stock","commission","staff","bank","budget","agenda"].includes(k)&&<ReportsPanel {...{k,me,right}}/>}
               {["staff","attendance","commission"].includes(k)&&<PayrollPanel {...{d,k,right,send,busy}}/>}
               {["journal","period"].includes(k)&&<ApprovalPanel {...{d,me,right,send,busy}}/>}
               {k==="prod"&&<CatalogPanel {...{d,right,send,busy}}/>}

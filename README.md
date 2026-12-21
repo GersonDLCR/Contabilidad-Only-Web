@@ -1,3 +1,7 @@
+# Óptica Mena · F3-16 — Panel gerencial y análisis
+
+**Node.js 26.x**, SQLite v40. [Guía y alcance](docs/F3-16.md). 14 reportes, indicadores, tendencias, comparaciones, exportaciones y tablas filtrables; sin cambios en los datos existentes.
+
 # Óptica Mena · F3-15 — Personal y planillas
 
 **Node.js 26.x**, SQLite v40. [Guía, pruebas y alcance](docs/F3-15.md). Contratos sucesivos, correcciones auditadas, control mensual, boleta interna y remisiones ficticias.
