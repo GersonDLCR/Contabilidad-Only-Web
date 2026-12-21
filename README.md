@@ -1,3 +1,7 @@
+# Óptica Mena · F3-15 — Personal y planillas
+
+**Node.js 26.x**, SQLite v40. [Guía, pruebas y alcance](docs/F3-15.md). Contratos sucesivos, correcciones auditadas, control mensual, boleta interna y remisiones ficticias.
+
 # Óptica Mena · F3-14-R-D2 — Compatibilidad de autenticación SIRE
 
 [Corrección AUTH-08](docs/F3-14-R-D2.md). La validación de JWT no estándar depende de consulta protegida oficial de sólo lectura.

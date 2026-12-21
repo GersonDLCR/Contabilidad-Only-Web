@@ -62,11 +62,11 @@ try {
   const area=send('staff',{Nombre:'Equipo atención '+tag},'area21').Areas21[0];
   send('commission',{Periodo:prior,AFP:10,ONP:10,Salud:9,CTS:8,Gratificacion:15,Sobretiempo:25,Divisor:30,Fuente:'Parámetros ficticios de ensayo'},'policy21');
   for(let i=0;i<staff.length;i++){
-   const e=staff[i];send('staff',{Empleado:e.id,Area:area.id,Cargo:e.Cargo,Inicio:prior+'-01',Fin:day(90),Sueldo:1600+i*100,Minutos:480,Pension:'ONP'},'contract21');
+   const e=staff[i];send('staff',{Empleado:e.id,Area:area.id,Cargo:e.Cargo,Inicio:prior+'-01',Fin:day(90),Sueldo:1600+i*100,Minutos:480,Pension:'ONP',Modalidad:i%2?'Plazo fijo':'Indeterminado',HorasSemanales:40,Documento:'DEMO-CT-'+tag+'-'+i},'contract21');
    for(let shift=1;shift<=4;shift++)send('attendance',{Empleado:e.id,Fecha:prior+'-0'+shift,Estado:'Trabajado',Inicio:'09:00',Fin:'17:00',Entrada:'09:00',Salida:'17:00',Descanso:0,Extra:0},'shift21');
    send('commission',{Empleado:e.id,Periodo:prior,Tipo:'Bono',Importe:80+i*5,Motivo:'Bono demostrativo'},'variable21');
    const payroll=send('commission',{Empleado:e.id,Periodo:prior},'draft21').Planillas21.find(x=>x.employee===e.id&&x.period===prior);
-   if(i%2===0)send('commission',{},'approve21',payroll.id);
+   if(i%2===0){send('commission',{},'approve21',payroll.id);send('commission',{Cuenta:'40322',Importe:25,Referencia:'DEMO-REM-'+tag+'-'+i},'remit40',payroll.id);}
    send('commission',{Empleado:e.id,Periodo:today().slice(0,7),Importe:10000},'goal21');
   }
   send('doc',{RUC:'20999999990',RazonSocial:'Óptica Mena DEMO (no real)',Direccion:'Domicilio ficticio',Establecimiento:String(site-1).padStart(4,'0'),Regimen:'RMT',Fuente:'Perfil artificial no verificado',Revisado:today()},'profile19');
