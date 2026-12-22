@@ -1,3 +1,7 @@
+# Óptica Mena · F3-20 — Validación integral y cierre
+
+**Demo:** Node.js 26.x, SQLite v41, cuatro sedes ficticias. [Informe final](docs/F3-20.md) · [Manual de uso y aceptación](docs/MANUAL_DEMO.md) · [Matriz de cierre](docs/mejoras/CIERRE_F3.csv). No es una certificación de producción; SIRE oficial de consulta es opcional y aislado.
+
 # Óptica Mena · F3-19 — Laboratorio de comprobantes
 
 **Node.js 26.x**, SQLite v41. [Guía F3-19](docs/F3-19.md). Expediente de prueba, PDF A4/80 mm, respuestas simuladas, ZIP con manifiesto, verificación local y resumen diario; no se emite ante SUNAT/OSE.

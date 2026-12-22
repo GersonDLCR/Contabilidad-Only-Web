@@ -20,8 +20,8 @@ async function worker(){
  const call=(cmd,token='')=>{const t=performance.now();try{return execute(cmd,token,dir);}finally{stats.latencies.push(performance.now()-t);}};
  const auth=call({op:'login',Usuario:user,Clave:'Mena-Temporal-2026!',nueva:'Mena-Carga-2026!'});
  assert(auth.cookie,auth.body.error);assert.equal(auth.body.me.site,site);
- const bad=call({op:'switch',site:site===1?2:1,sid:auth.body.me.sid,version:auth.body.db.version,data:{site:site===1?2:1}},auth.cookie);
- assert.equal(bad.status,400,'Debe rechazar otra sede');stats.denied++;
+ const bad=call({op:'switch',site,sid:auth.body.me.sid,version:auth.body.db.version,data:{site:site===1?2:1}},auth.cookie);
+ assert.equal(bad.status,400,'Debe rechazar otra sede');assert.match(bad.body.error,/Sede no autorizada/);stats.denied++;
  await sleep(Math.max(0,start-Date.now()));
  stats.started=new Date().toISOString();
  let n=0;
