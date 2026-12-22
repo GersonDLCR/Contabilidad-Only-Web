@@ -1,0 +1,271 @@
+/* Workspace visual rhythm. All overrides are screen-only to retain print output. */
+@media screen {
+  .app {
+    --canvas: #f1f5f7;
+    --panel: #fff;
+    --ink: #203744;
+    --muted: #526975;
+    --line: #dce5e9;
+    --wash: #f5f8f9;
+    --accent: #08796a;
+    --action: #08766a;
+    --sidebar-width: 252px;
+    --space: clamp(18px, 2.1vw, 32px);
+    --panel-pad: clamp(18px, 2vw, 28px);
+  }
+  .app.dark {
+    --canvas: #0c1820;
+    --panel: #142630;
+    --ink: #e4eff3;
+    --muted: #a5bdc8;
+    --line: #30444f;
+    --wash: #1a303a;
+    --accent: #79e1c9;
+    --action: #087466;
+  }
+  .app h1 { font-size: clamp(26px, 2.4vw, 36px); line-height: 1.16; letter-spacing: -.045em; margin: 0; }
+  .app h2 { font-size: 21px; line-height: 1.3; letter-spacing: -.025em; }
+  .app h3 { font-size: 18px; line-height: 1.35; letter-spacing: -.025em; }
+  .app h4 { font-size: 15px; line-height: 1.4; margin: 0 0 10px; }
+  .app p { line-height: 1.65; margin: 10px 0 16px; overflow-wrap: anywhere; }
+  .app label { font-weight: 550; gap: 8px; }
+  .app :is(input, select, textarea) { border-radius: 9px; min-height: 42px; padding: 10px 12px; }
+  .app input:is([type=radio],[type=checkbox]) { width: 17px; height: 17px; min-height: 0; padding: 0; accent-color: var(--action); flex: none; }
+  .app input[type=file] { max-width: 100%; }
+  .app button { border-radius: 9px; line-height: 1.35; }
+  .app button:not(:disabled):active { transform: translateY(1px); }
+  .app :is(.primary,.selected) { font-weight: 650; }
+  .app .primary { box-shadow: 0 2px 4px #003a341a; }
+  .app .tools { gap: 10px 12px; align-items: center; }
+  .app .tools:has(>label) { align-items: end; }
+  .app .tools > label { flex: 0 1 auto; min-width: min(132px,100%); }
+  .app .tools > :is(button,select,input) { max-width: 100%; }
+  .app .row { gap: 14px; }
+  .app section, .app .basket { border-radius: 15px; }
+  .app article { padding: var(--space); max-width: 1680px; }
+  .app article > :is(section,.inventory-panel) { margin: 0 0 24px; padding: var(--panel-pad); }
+  .app article > .cards { gap: 14px; margin: 0 0 24px; }
+  .app .cards section { margin: 0; padding: 20px; min-height: 116px; display: flex; flex-direction: column; justify-content: center; }
+  .app .cards strong { margin-top: 12px; font-size: clamp(18px,2vw,30px); }
+  .app .split { gap: 20px; margin-bottom: 24px; }
+  .app .split > section { padding: var(--panel-pad); margin: 0; }
+  .app article :is(.inventory-panel,.purchase-card,.records-panel) > :is(h2,h3):first-child { margin: 0 0 14px; }
+  .app article > .inventory-panel, .app article > .records-panel { box-shadow: 0 2px 8px #16374606; }
+  .app article .inventory-panel .inventory-panel { background: var(--wash); box-shadow: none; }
+  .app article .inventory-panel .inventory-panel .inventory-panel { background: var(--panel); }
+  .app .inventory-panel { padding: var(--panel-pad); margin: 20px 0; }
+  .app .inventory-panel > .inventory-panel:last-child { margin-bottom: 0; }
+  .app .inventory-panel > h3 + p { margin-top: 0; }
+  .app .inventory-heading, .app .mena-section-head { margin-bottom: 16px; }
+  .app .inventory-heading h3 { margin: 0; }
+  .app .inventory-form, .app .purchase-fields { grid-template-columns: repeat(auto-fit,minmax(min(215px,100%),1fr)); gap: 16px; margin: 16px 0; align-items: end; }
+  .app .inventory-form > label, .app .purchase-fields > label { gap: 8px; }
+  .app .inventory-form > .payer { grid-column: 1/-1; display: flex; flex-direction: row; align-items: start; gap: 10px; }
+  .app .inventory-form > button { min-height: 42px; align-self: end; }
+  .app .inventory-review { margin-top: 22px; padding-top: 20px; }
+  .app .purchase-layout, .app .purchase-form, .app .purchase-lines { gap: 18px; }
+  .app .purchase-card { padding: 20px; gap: 14px; }
+  .app .purchase-lines fieldset { padding: 16px; border-radius: 10px; }
+  .app .purchase-inline { gap: 12px; }
+  .app :is(.inventory-panel,.records-panel,.purchase-card) > details { margin: 14px 0; border: 1px solid var(--line); border-radius: 11px; padding: 12px 16px; min-width: 0; }
+  .app :is(.inventory-panel,.records-panel,.purchase-card) > details > summary { font-weight: 650; cursor: pointer; padding: 5px 0; overflow-wrap:anywhere; }
+  .app :is(.inventory-panel,.records-panel,.purchase-card) > details[open] > summary { border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 12px; }
+  .app .inventory-panel .tools + .tools { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .app .inventory-panel > :is(button, label) + :is(button, label) { margin-top: 12px; }
+  .app .inventory-panel > button + button { margin-inline-start: 8px; }
+  .app .inventory-panel > label { margin-block: 14px; max-width: 440px; }
+  .app .inventory-panel > .overflow { margin: 18px 0; }
+  .app .overflow { border: 1px solid var(--line); border-radius: 10px; margin-block: 16px; }
+  .app table { border-spacing: 0; }
+  .app th { padding: 12px 14px; font-size: 12px; font-weight: 650; cursor: default; }
+  .app td { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .app tbody tr:last-child td { border-bottom: 0; }
+  .app td button { padding: 7px 10px; border: 1px solid var(--line); margin: 2px; border-radius: 7px; white-space: nowrap; }
+  .app .records-heading { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .app .records-heading h2 { margin: 0; font-size: 18px; }
+  .app .records-heading span { color: var(--muted); font-size: 12px; }
+  .app .records-panel .filters { background: var(--wash); border: 1px solid var(--line); border-radius: 11px; padding: 14px; gap: 12px; margin-bottom: 16px; align-items: end; }
+  .app .records-panel .filters > input:first-child { flex: 1 1 220px; }
+  .app .records-panel .filters > label { min-width: 135px; }
+  .app .viewbar { gap: 12px; padding-top: 16px; margin-block: 18px; }
+  .app .pager { flex-wrap: wrap; gap: 9px; }
+  .app .empty { padding: 36px 16px; color: var(--muted); }
+  .app .fields, .app .details { gap: 18px; margin-block: 20px; }
+  .app .details div { padding: 15px; }
+  .app .dialog { border-radius: 18px; padding: 0 26px 25px; }
+  .app .dialog > .row:first-child { padding: 18px 0 16px; margin-bottom: 20px; }
+  .app .dialog .fields { gap: 18px; }
+  .app .dialog .tools { gap: 12px; margin: 22px 0; }
+  .app .dialog .tools button { min-height: 42px; }
+  .app .shop { gap: 22px; }
+  .app .products { gap: 14px; }
+  .app .products button { gap: 10px; padding: 14px; }
+  .app .basket { padding: 22px; }
+  .app .basket .line { padding: 13px 0; gap: 10px; }
+  .app .basket .fields { gap: 14px; }
+  .app .clinical-note, .app .patient-action { padding: 16px; margin: 16px 0; }
+  .app .mena-report-panel { gap: 20px; }
+  .app .mena-report-panel .mena-report-section { gap: 14px; padding: 20px 0; margin: 0; }
+  .app .mena-report-graph { padding: 17px; gap: 12px; border-radius: 10px; }
+  .app .mena-kpi-grid { gap: 14px; margin-block: 14px 22px; }
+  .app .mena-kpi { padding: 18px; border-radius: 12px; }
+  .app .mena-notify-panel { padding: 20px; gap: 16px; }
+  .app .mena-notify-item { padding: 15px; gap: 10px; }
+
+  /* Sidebar: one vertical scroll region, fixed brand/footer and compact mode. */
+  .app aside { width: var(--sidebar-width); padding: 18px 14px 14px; background: linear-gradient(170deg,#133c43 0%,#102d35 70%,#0c252d 100%); overflow: hidden; }
+  .app aside:not(.shown) { display:flex; flex-direction:column; }
+  .app .sidebar-brand { padding: 7px 12px 18px; border-bottom: 1px solid #ffffff19; flex: none; }
+  .app .sidebar-brand .logo { margin: 0; gap: 11px; font-size: 29px; }
+  .app .sidebar-brand .logo svg { width: 36px; height: 36px; }
+  .app .sidebar-brand > span { display: block; margin-left: 47px; color: #a9cbd0; font-size: 12px; }
+  .app .sidebar-nav { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 6px 1px 12px; scrollbar-width: thin; scrollbar-color: #41616a transparent; }
+  .app aside .nav-group > small { font-size: 10px; letter-spacing: 1.1px; margin: 17px 11px 8px; color: #a7c3c9; }
+  .app aside .nav-parent { min-height: 44px; padding: 11px 12px; margin: 3px 0; gap: 11px; border-radius: 9px; font-weight: 550; }
+  .app aside .nav-parent > svg:first-child { width: 19px; height: 19px; }
+  .app aside .nav-label { flex: 1; min-width: 0; }
+  .app aside .nav-chevron { width: 14px; height: 14px; margin-left: auto; opacity: .8; }
+  .app aside .nav-chevron.is-expanded { transform: rotate(180deg); }
+  .app aside .nav-parent.selected { background: #196c64; box-shadow: inset 3px 0 #83e4c9; }
+  .app aside .nav-children { border-left: 1px solid #ffffff25; margin: 4px 0 8px 21px; padding-left: 9px; }
+  .app aside .child { min-height: 36px; padding: 8px 10px; margin: 2px 0; font-size: 13px; color:#c2d6da; line-height: 1.35; overflow-wrap:anywhere; }
+  .app aside .child.current { background: #ffffff16; color:#a5f3df; font-weight: 650; box-shadow: inset 2px 0 #8ce7d3; }
+  .app .sidebar-footer { flex: none; display:flex; align-items:center; gap:8px; padding: 14px 9px 4px; border-top: 1px solid #ffffff19; color: #acd0cd; font-size: 11px; }
+  .environment-dot { width: 8px; height: 8px; flex: none; background: #82e2c9; border-radius: 50%; }
+
+  /* Header and page identity. */
+  .app main { margin-left: var(--sidebar-width); }
+  .app .workspace-header { display: flex; align-items:center; gap: 18px; padding: 12px var(--space); min-height: 72px; }
+  .app .header-context, .app .header-actions { display:flex; align-items:center; gap: 8px; min-width: 0; }
+  .app .header-context { flex: 0 1 290px; }
+  .app .header-actions { flex: none; gap: 6px; }
+  .app .header-actions > button, .app .header-context > button { width: 38px; height: 38px; flex: none; padding: 8px; }
+  .app .header-context .sitePicker { flex: 1; max-width: 260px; min-width: 0; width: 100%; padding: 9px 12px; }
+  .app .workspace-header .finder { flex: 1; min-width: 130px; width: auto; max-width: 460px; margin: 0 auto; }
+  .app .workspace-header .finder input { width:100%; padding-left: 40px; }
+  .app .workspace-header .who { max-width: 128px; min-width: 0; padding: 0 6px 0 1px; white-space: nowrap; }
+  .app .workspace-header .who :is(b,small) { overflow: hidden; text-overflow: ellipsis; }
+  .app .workspace-header .who b { font-size: 12px; }
+  .app .workspace-header .who small { font-size: 11px; }
+  .app .header-actions .avatar { border-radius: 50%; }
+  .app .demo-banner { display:flex; align-items:center; justify-content:space-between; gap: 12px; padding: 10px var(--space); background: var(--wash); border-bottom:1px solid var(--line); }
+  .app .demo-banner > div { display:flex; align-items:center; gap: 12px; flex-wrap:wrap; }
+  .app .demo-banner strong { font-size: 12px; color:var(--accent); }
+  .app .demo-banner span { color:var(--muted); font-size: 12px; }
+  .app .demo-banner button { font-size: 12px; padding:7px 11px; flex:none; }
+  .app .heading { align-items: flex-end; margin: 0 0 26px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+  .app .heading .page-breadcrumb { display:flex; align-items:center; flex-wrap:wrap; gap: 7px; font-size: 12px; color:var(--muted); margin-bottom: 9px; }
+  .app .heading .page-date { display:block; margin-top: 5px; text-transform: capitalize; }
+  .app .heading .tools { padding-bottom: 2px; }
+  .app .heading .tools > button { min-height: 42px; }
+  .login section { padding: clamp(25px,5vw,44px); border-radius: 21px; box-shadow: 0 24px 65px #061e2a45; margin-bottom: 0; }
+  .login h1 { letter-spacing: -.045em; font-size: 30px; }
+  .login .logo { margin-bottom: 26px; }
+  .login form { gap: 20px; }
+  .login form :is(input,button) { min-height: 44px; }
+
+  /* Official SIRE: an explicit action and a native modal, distinct from demo data. */
+  .app .sire-workspace { display: grid; gap: 20px; min-width: 0; }
+  .app .sire-workspace > section { margin: 0; }
+  .app .sire-access-head { display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding-bottom: 18px; border-bottom:1px solid var(--line); }
+  .app .sire-access-head > div { flex: 1 1 210px; min-width:0; }
+  .app .sire-access-head h3, .app .sire-access-head p { margin:0; }
+  .app .sire-access-head p { margin-top:4px; }
+  .app .sire-icon { width:44px; height:44px; display:grid; place-items:center; color:var(--accent); background:var(--tint); border-radius:12px; flex:none; }
+  .app .sire-status { display:inline-flex; align-items:center; gap:7px; padding:6px 10px; background:var(--wash); border:1px solid var(--line); color:var(--muted); border-radius:20px; font-size:12px; font-weight:600; }
+  .app .sire-status i { width:7px; height:7px; background:var(--muted); border-radius:50%; }
+  .app .sire-status.is-connected { color:var(--accent); background:var(--tint); }
+  .app .sire-status.is-connected i { background:var(--accent); }
+  .app .sire-access-action { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; padding-top:20px; }
+  .app .sire-access-action > div { flex:1 1 240px; }
+  .app .sire-access-action p { margin:5px 0 0; }
+  .app .sire-access-action button { min-height:44px; }
+  .app .sire-login-dialog { box-sizing:border-box; position:fixed; margin:auto; width:min(620px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); overflow:auto; padding:0; background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:19px; box-shadow:0 22px 70px #001a27a0; }
+  .app .sire-login-dialog::backdrop { background:#0a2235ac; backdrop-filter:blur(3px); }
+  body:has(.sire-login-dialog[open]) { overflow:hidden; }
+  .app .sire-dialog-head { display:flex; justify-content:space-between; align-items:flex-start; position:sticky; top:0; background:var(--panel); border-bottom:1px solid var(--line); padding:20px 24px; gap:16px; z-index:2; }
+  .app .sire-dialog-head h2 { margin:9px 0 3px; }
+  .app .sire-dialog-head p { margin:0; font-size:13px; }
+  .app .sire-dialog-head > button { width:38px; height:38px; flex:none; padding:8px; }
+  .app .sire-dialog-body { padding:20px 24px 24px; }
+  .app .sire-privacy { padding:14px; margin:0 0 18px; background:var(--wash); border:1px solid var(--line); border-radius:10px; font-size:13px; }
+  .app .sire-login-form { display:grid; gap:18px; }
+  .app .sire-login-form fieldset { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; border:1px solid var(--line); padding:14px; border-radius:11px; min-width:0; }
+  .app .sire-login-form legend { padding:0 7px; font-weight:650; font-size:13px; }
+  .app .sire-login-form label { min-width:0; }
+  .app .sire-consent { display:flex; align-items:flex-start; gap:10px; line-height:1.5; padding:13px; border:1px solid var(--line); border-radius:9px; }
+  .app .sire-consent input { margin-top:2px; }
+  .app .sire-dialog-actions { display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:10px; padding-top:14px; border-top:1px solid var(--line); }
+  .app .sire-dialog-actions button { min-height:44px; }
+  .app .sire-error { color:#a52137; background:#ffe3e5; padding:12px; border-radius:10px; margin:0; overflow-wrap:anywhere; }
+  .app.dark .sire-error { color:#ffc4ce; background:#49232d; }
+  .app .sire-connected-note { border:1px solid var(--line); background:var(--wash); padding:14px; border-radius:10px; margin:18px 0; }
+  .app .sire-reconciliation > label { margin-block:16px; }
+}
+@media screen and (min-width:1101px) {
+  .app.compact { --sidebar-width: 78px; }
+  .app.compact aside { width:var(--sidebar-width); padding-inline:10px; }
+  .app.compact main { margin-left:var(--sidebar-width); }
+  .app.compact .sidebar-brand { padding:7px 0 15px; }
+  .app.compact .sidebar-brand .logo { justify-content:center; }
+  .app.compact .sidebar-brand > span,.app.compact .nav-label,.app.compact .nav-children,.app.compact .nav-chevron,.app.compact .sidebar-footer > span:last-child { display:none; }
+  .app.compact .nav-parent { justify-content:center; padding:11px; gap:0; margin:4px 0; }
+  .app.compact .sidebar-footer { justify-content:center; }
+}
+@media screen and (max-width: 1400px) { .app .workspace-header .who { display:none; } }
+@media screen and (max-width:1100px) {
+  .app main { margin-left:0; }
+  .app aside:not(.shown) { display:none; }
+  .app aside.shown { display:flex; flex-direction:column; width:min(330px,88vw); }
+  .app .workspace-header { gap: 12px; }
+}
+@media screen and (max-width:800px) {
+  .app { --space:16px; --panel-pad:16px; }
+  .app .workspace-header { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:9px; padding:12px var(--space); }
+  .app .header-context { grid-column:1/-1; grid-row:1; }
+  .app .header-context .sitePicker { max-width:none; order:0; }
+  .app .header-actions { grid-column:1/-1; grid-row:2; justify-content:flex-end; flex-wrap:wrap; gap:6px; }
+  .app .workspace-header .finder { grid-column:1/-1; grid-row:3; max-width:none; margin:0; }
+  .app header .finder input { font-size:14px; padding-left:40px; }
+  .app header .finder > svg { left:12px; }
+  .app .header-actions > button,.app .header-context > button,.app .header-actions .mena-notify-bell { width:44px; height:44px; min-width:44px; }
+  .app .demo-banner { align-items:flex-start; gap:8px; }
+  .app .demo-banner > div { display:grid; gap:4px; }
+  .app .demo-banner button { align-self:center; }
+  .app .heading { align-items:flex-start; margin-bottom:20px; padding-bottom:16px; }
+  .app .cards { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .app .cards section { padding:15px; min-height:100px; }
+  .app .cards strong { font-size:clamp(16px,4.2vw,24px); }
+  .app article > :is(section,.inventory-panel) { margin-bottom:18px; }
+  .app .records-panel .filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:12px; }
+  .app .records-panel .filters > label { min-width:0; }
+  .app .records-panel .filters :is(input,select,button) { width:100%; min-width:0; }
+  .app .dialog { padding:0 16px 18px; }
+  .app .mena-notify-panel { padding:14px; }
+}
+@media screen and (max-width:560px) {
+  .app .cards { gap:9px; }
+  .app .inventory-form,.app .purchase-fields,.app .fields { grid-template-columns:minmax(0,1fr); }
+  .app .records-panel .filters { grid-template-columns:minmax(0,1fr); }
+  .app .records-panel .filters > input:first-child { grid-column:auto; }
+  .app .sire-login-dialog { width:calc(100vw - 20px); max-height:calc(100dvh - 20px); }
+  .app .sire-dialog-head,.app .sire-dialog-body { padding:16px; }
+  .app .sire-login-form fieldset { grid-template-columns:minmax(0,1fr); }
+  .app .sire-access-action button { width:100%; }
+  .app .sire-dialog-actions button { flex:1; }
+  .app .demo-banner { flex-wrap:wrap; }
+}
+@media print { .sire-login-dialog,.demo-banner,.sidebar-brand,.sidebar-footer { display:none!important; } }
+@media screen {
+  .app #registros-modulo { scroll-margin-top: 16px; }
+}
+@media screen {
+  .app .fiscal-workspace { display:grid; gap:24px; margin-bottom:24px; min-width:0; }
+  .app .fiscal-workspace > .inventory-panel { margin:0; }
+  .app .purchase-layout > :is(h3,h4,p),.app .purchase-form > p { margin-block:0; }
+  .app .purchase-layout > .inventory-form { margin-block:0; }
+  .app .purchase-tabs { gap:8px; padding:8px; border:1px solid var(--line); background:var(--wash); border-radius:11px; margin-bottom:20px; }
+  .app .purchase-tabs button { min-height:40px; padding:8px 13px; }
+  .app .purchase-tabs button:not(.primary) { background:transparent; border-color:transparent; }
+  .app .purchase-tabs button:not(.primary):hover { background:var(--panel); border-color:var(--line); }
+}

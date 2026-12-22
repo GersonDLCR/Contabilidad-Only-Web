@@ -16,18 +16,21 @@ export function FiscalPanel({d,k,right,send,busy,view,me}){
  const submit=(op,id)=>e=>{e.preventDefault();send({k,op,id,data:values(e)});};
  if(k==='sire'){
   const summary=(d.ConciliacionFiscal19||[]).find(x=>x.period===month),register=d.sire.filter(r=>r.Fecha.startsWith(month));
-  return <section className="inventory-panel purchase-layout">
+  return <div className="fiscal-workspace">
+  <section className="inventory-panel purchase-layout">
   <h3>Conciliación tributaria de prueba</h3><p>RVIE y RCE locales, no son declaraciones ni archivos oficiales SIRE. El IGV de compras no equivale a crédito fiscal validado.</p>
   <label>Periodo<input type="month" value={month} onChange={e=>setMonth(e.target.value)}/></label>
   <Grid cols={['Registro','Documentos','Base PEN','IGV PEN','Total PEN']} rows={['RVIE','RCE'].map(t=>{const rr=register.filter(r=>r.Tipo===t),sum=k=>rr.reduce((n,r)=>n+r[k],0);return [t,rr.length,money(sum('Base')),money(sum('IGV')),money(sum('Total'))];})}/>
   {summary&&right('journal','read')&&<Grid cols={['IGV ventas','IGV compras','Neto referencial','Mayor IGV','Diferencia','Tickets excluidos','Diferencia por revisar']} rows={[[money(summary.output),money(summary.input),money(summary.net),money(summary.accounting),money(summary.difference),money(summary.excluded),money(summary.unexplained)]]}/>}
   {right(k,'export')&&<button onClick={()=>download('SIRE-LOCAL-NO-OFICIAL-'+month+'.csv','\uFEFF'+csv([['Registro local no oficial','Referencia','Fecha','Tipo documento','Base PEN','IGV PEN','Total PEN'],...register.map(r=>[r.Tipo,r.Serie||r.Factura||r.id,r.Fecha,r.Documento||'Compra',(r.Base/100).toFixed(2),(r.IGV/100).toFixed(2),(r.Total/100).toFixed(2)])]),'text/csv;charset=utf-8')}>Exportar borrador mensual CSV</button>}
+  </section>
   {right(k,'manageTax')&&<Sire36 key={month+'-'+(d.PerfilSire36?.ruc||'')} {...{d,month,me}}/>}
-  {right(k,"manageTax")&&<NormPanel39 {...{d,busy,send,month}}/>}
+  {right(k,"manageTax")&&<section className="inventory-panel"><NormPanel39 {...{d,busy,send,month}}/></section>}
+  <section className="inventory-panel purchase-layout">
   <h3>Calendario de obligaciones</h3><p>Fechas ingresadas manualmente a partir de una fuente revisada. Marcar como revisada no significa presentar ni pagar la obligación.</p>
   {right(k,'manageTax')&&<Form busy={busy} label="Registrar obligación" onSubmit={submit('obligation19')}><Field name="Periodo" type="month" defaultValue={today().slice(0,7)}/><Field name="Obligacion" label="Obligación"/><Field name="Vence" type="date"/><Field name="Fuente" label="Fuente / referencia normativa"/></Form>}
   {(d.Obligaciones19||[]).map(o=><div key={o.id}><p>{o.period} · {o.kind} · {o.due} · {o.state}{o.state==='Pendiente'&&o.due<today()?' · vencida':''} · {o.source} {o.evidence}</p>{o.state==='Pendiente'&&right(k,'manageTax')&&<Form busy={busy} label="Marcar revisada" onSubmit={submit('reviewObligation19',o.id)}><Field name="Evidencia" label="Evidencia de revisión"/></Form>}</div>)}
-  </section>;
+  </section></div>;
  }
  const profiles=d.PerfilesFiscales19||[],series=d.SeriesFiscales19||[],snap=d.SnapshotsFiscales19||[],env=d.SobresFiscales19||[];
  return <section className="inventory-panel purchase-layout">
