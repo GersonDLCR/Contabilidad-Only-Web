@@ -1,3 +1,7 @@
+# Óptica Mena · Renovación UI/UX
+
+[Guía de cambios visuales y modal SIRE](docs/F3-20-UI.md). Conserva Node 26, SQLite v41, datos ficticios y consulta SIRE opcional.
+
 # Óptica Mena · F3-20 — Validación integral y cierre
 
 **Demo:** Node.js 26.x, SQLite v41, cuatro sedes ficticias. [Informe final](docs/F3-20.md) · [Manual de uso y aceptación](docs/MANUAL_DEMO.md) · [Matriz de cierre](docs/mejoras/CIERRE_F3.csv). No es una certificación de producción; SIRE oficial de consulta es opcional y aislado.

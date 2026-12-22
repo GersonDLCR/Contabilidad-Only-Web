@@ -302,6 +302,37 @@ try{
  await fiscal.getByRole("button",{name:"Resumen diario",exact:true}).click();await fiscal.getByRole("button",{name:"Consultar",exact:true}).click();await expect(fiscal.getByRole("region",{name:"Resumen agrupado"})).toBeVisible();await audit("Resumen diario de control interno");
  await go("sire");await expect(page.getByRole("heading",{name:"Conciliación tributaria de prueba"})).toBeVisible();
  await expect(page.getByRole("heading",{name:"Calendario de obligaciones"})).toBeVisible();
+ const sireOpen=page.getByRole("button",{name:"Iniciar sesión en SUNAT",exact:true});
+ const sireDialog=page.getByRole("dialog",{name:"Iniciar sesión en SUNAT",exact:true});
+ await expect(sireOpen).toBeVisible();
+ await expect(page.locator('input[name="clientSecret"]')).toBeHidden();
+ await sireOpen.click();await expect(sireDialog).toBeVisible();
+ await expect(sireDialog.getByLabel("Client ID",{exact:true})).toBeVisible();
+ for(const [label,value] of [["Client ID","UI-ficticio"],["Client Secret","UI-ficticio-secreto"],["Usuario SOL (sin RUC)","UI-ficticio"],["Clave SOL","UI-ficticio-clave"]])await sireDialog.getByLabel(label,{exact:true}).fill(value);
+ await page.keyboard.press("Escape");await expect(sireDialog).toBeHidden();await expect(sireOpen).toBeFocused();
+ await sireOpen.click();
+ await expect(sireDialog.getByLabel("Client Secret",{exact:true})).toHaveValue("");
+ let mockCalls=0,mockAccepted=false;
+ await page.route("**/api",async route=>{
+   const cmd=route.request().method()==="POST"?route.request().postDataJSON():null;
+   if(cmd?.op==="sire37"&&cmd.action==="connect"){mockCalls++;await route.fulfill({status:mockAccepted?200:400,contentType:"application/json",body:JSON.stringify(mockAccepted?{connected:true,expires:Date.now()+60000}:{error:"AUTH-08 · transporte ficticio"})});}
+   else if(cmd?.op==="sire37"){await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({connected:false})});}
+   else await route.continue();
+ });
+ for(const [label,value] of [["Client ID","UI-ficticio"],["Client Secret","UI-ficticio-secreto"],["Usuario SOL (sin RUC)","UI-ficticio"],["Clave SOL","UI-ficticio-clave"]])await sireDialog.getByLabel(label,{exact:true}).fill(value);
+ await sireDialog.getByRole("button",{name:"Conectar SUNAT",exact:true}).click();
+ await expect(sireDialog.getByRole("alert")).toContainText("AUTH-08");assert.equal(mockCalls,1);
+ await expect(sireDialog.getByLabel("Clave SOL",{exact:true})).toHaveValue("");
+ await shot("sire-modal");
+ await sireDialog.getByRole("button",{name:"Cancelar",exact:true}).click();await expect(sireDialog).toBeHidden();
+ mockAccepted=true;await sireOpen.click();
+ for(const [label,value] of [["Client ID","UI-ficticio"],["Client Secret","UI-ficticio-secreto"],["Usuario SOL (sin RUC)","UI-ficticio"],["Clave SOL","UI-ficticio-clave"]])await sireDialog.getByLabel(label,{exact:true}).fill(value);
+ await sireDialog.getByRole("button",{name:"Conectar SUNAT",exact:true}).click();
+ await expect(sireDialog).toBeHidden();await expect(page.getByText("Sesión activa",{exact:true})).toBeVisible();assert.equal(mockCalls,2);
+ await page.getByRole("button",{name:"Desconectar SUNAT y borrar consulta",exact:true}).click();await expect(sireOpen).toBeVisible();
+ await page.unroute("**/api");
+ await page.getByRole("button",{name:"Ver registros",exact:true}).click();
+ await expect(page.locator("#registros-modulo")).toBeFocused();
  await audit("Conciliación tributaria");await shot("tributacion-registros");
  console.log("F2-14: perfil, series de prueba y registros locales revisados en navegador.");
  await go("report");await expect(page.getByRole("heading",{name:"Estados financieros de gestión"})).toBeVisible();

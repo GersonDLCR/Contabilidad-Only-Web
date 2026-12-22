@@ -983,13 +983,14 @@ export default function App() {
       <a className="skip-link" inert={!!modal || mobile} href="#contenido">Ir al contenido</a>
       <aside id="menu-principal" role={mobile ? "dialog" : undefined} aria-modal={mobile || undefined} tabIndex={-1} inert={!!modal} aria-label="Menú principal" className={mobile ? "shown" : ""}>
         <button className="drawer-close" type="button" onClick={()=>menu(false)}><X/> Cerrar menú</button>
-        <Logo />
+        <div className="sidebar-brand"><Logo /><span>Gestión óptica</span></div>
+        <nav aria-label="Módulos de Mena" className="sidebar-nav">
         {areas.map((group, i) => {
           const children = list.filter((x) => M[x].g === i),
             I = icons[i];
           if (!children.length) return null;
           return (
-            <div key={group}>
+            <div key={group} className="nav-group">
               {[0, 1, 5, 10].includes(i) && (
                 <small>
                   {
@@ -1006,7 +1007,7 @@ export default function App() {
                 title={group} aria-label={group}
                 aria-current={children.length===1 && children[0]===k?"page":undefined}
                 aria-expanded={children.length > 1 ? expanded === i : undefined}
-                className={mod.g === i ? "selected" : ""}
+                className={"nav-parent " + (mod.g === i ? "selected" : "")}
                 onClick={() =>
                   children.length === 1
                     ? go(children[0])
@@ -1015,12 +1016,12 @@ export default function App() {
                 }
               >
                 <I />
-                {group}
-                {children.length > 1 && <ChevronDown />}
+                <span className="nav-label">{group}</span>
+                {children.length > 1 && <ChevronDown className={"nav-chevron " + (expanded === i ? "is-expanded" : "")} />}
               </button>
               {children.length > 1 &&
                 expanded === i &&
-                children.map((x) => (
+                <div className="nav-children">{children.map((x) => (
                   <button
                     aria-current={x === k ? "page" : undefined}
                     className={"child " + (x === k ? "current" : "")}
@@ -1029,16 +1030,17 @@ export default function App() {
                   >
                     {M[x].t}
                   </button>
-                ))}
+                ))}</div>}
             </div>
           );
         })}
-        <p>{me.hostedDemo?"●　Demo web temporal":"●　Datos de prueba"}</p>
+        </nav>
+        <div className="sidebar-footer"><span className="environment-dot" aria-hidden="true"/><span>{me.hostedDemo?"Demo web temporal":"Datos de prueba"}</span></div>
       </aside>
       {mobile && <div className="shade" onClick={() => menu(false)} />}
       <main inert={!!modal || mobile}>
-        {me.hostedDemo&&<div role="status" className="inventory-panel">Demo ficticia · cambios temporales (máximo 2 horas). No ingreses datos reales. <button disabled={busy} onClick={()=>{if(confirm("¿Descartar todos los cambios de esta copia?"))send({op:"demoReset"});}}>Reiniciar demo</button></div>}
-        <header>
+        <header className="workspace-header">
+          <div className="header-context">
           <button
             className="fold"
             aria-label="Plegar menú"
@@ -1075,6 +1077,7 @@ export default function App() {
               </option>
             ))}
           </select>
+          </div>
           <div className="finder">
             <Search />
             <input
@@ -1118,6 +1121,7 @@ export default function App() {
               </section>
             )}
           </div>
+          <div className="header-actions">
           <Shortcuts {...{ prefs, change, k, d, can, go }} />
           {me.Rol!=="Contador físico"&&<NotificationCenter key={me.sid+"-"+me.site} me={me} version={db.version} go={go}/>}
           <button aria-label={dark ? "Activar tema claro" : "Activar tema oscuro"} title="Tema" onClick={() => change({ dark: !dark })}>
@@ -1140,14 +1144,17 @@ export default function App() {
           <button title="Cerrar sesión" aria-label="Cerrar sesión" onClick={() => send({ op: "logout" })}>
             <LogOut />
           </button>
+          </div>
         </header>
+        {me.hostedDemo&&<div role="status" className="demo-banner noPrint"><div><strong>Entorno de demostración</strong><span>Datos ficticios · cambios temporales de hasta 2 horas. No ingreses datos reales.</span></div><button disabled={busy} onClick={()=>{if(confirm("¿Descartar todos los cambios de esta copia?"))send({op:"demoReset"});}}>Reiniciar demo</button></div>}
         <article key={site} id="contenido" tabIndex={-1} aria-busy={busy}>
           <RecoveryPanel me={me}/>
           {busy && <div className="operation-status noPrint" role="status">Procesando operación…</div>}
           <div className="row heading">
             <div>
-              <small>
-                {areas[mod.g]}　 /　{" "}
+              <div className="page-breadcrumb">{areas[mod.g]} <ChevronRight size={14} aria-hidden="true"/> {mod.t}</div>
+              <h1>{mod.t}</h1>
+              <small className="page-date">
                 {new Date(day + "T12:00Z").toLocaleDateString("es-PE", {
                   weekday: "long",
                   day: "numeric",
@@ -1155,9 +1162,9 @@ export default function App() {
                   year: "numeric",
                 })}
               </small>
-              <h1>{mod.t}</h1>
             </div>
             <div className="tools noPrint">
+              {k !== "home" && k !== "pos" && <button type="button" className="records-jump" onClick={()=>{const target=document.getElementById("registros-modulo");target?.scrollIntoView({block:"start"});target?.focus({preventScroll:true});}}><ClipboardList/> Ver registros</button>}
               {k !== "home" && k !== "pos" && right(k, "export") && (
                 <>
                   <button onClick={csv}>
@@ -1321,7 +1328,8 @@ export default function App() {
                   <MaintenancePanel key={me.sid+":"+me.site} me={me} version={db.version}/>
                 </section>
               )}
-              <section>
+              <section className="records-panel" id="registros-modulo" tabIndex={-1}>
+                <div className="records-heading"><h2>Registros de {mod.t.toLocaleLowerCase("es-PE")}</h2><span>{rows.length} resultados</span></div>
                 <div className="tools filters noPrint">
                   <input
                     value={q}
@@ -1352,20 +1360,20 @@ export default function App() {
                       "analysis",
                     ].includes(k)) && (
                     <>
-                      Desde
+                      <label>Desde
                       <input
                         type="date"
                         aria-label="Fecha desde" max={to || undefined}
                         value={from}
                         onChange={(e) => {start(e.target.value); if(to && e.target.value>to)end("");}}
-                      />
-                      Hasta
+                      /></label>
+                      <label>Hasta
                       <input
                         type="date"
                         aria-label="Fecha hasta" min={from || undefined}
                         value={to}
                         onChange={(e) => {end(e.target.value); if(from && e.target.value && e.target.value<from)start("");}}
-                      />
+                      /></label>
                     </>
                   )}
                   <button onClick={() => go(k)}>Limpiar</button>
