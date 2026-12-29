@@ -16,31 +16,36 @@ import {
 } from "lucide-react";
 import { today, money, modules as M, stages } from "../lib/catalog.mjs";
 import { sum } from "../lib/views.mjs";
+import {cleanNavigation,roleNavigationKey} from "../lib/role-workspace-f403.mjs";
 
-export function usePrefs() {
-  const [prefs, set] = useState({});
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(
-        localStorage.getItem("mena.e02") ||
-          localStorage.getItem("lumen.e01") ||
-          "{}",
-      );
-      queueMicrotask(() => set(saved));
-    } catch {}
-  }, []);
-  function change(patch) {
-    const next = { ...prefs, ...patch };
-    set(next);
-    try {
-      localStorage.setItem("mena.e02", JSON.stringify(next));
-    } catch {}
-  }
-  return [prefs, change];
+const readStored=(key,fallback={})=>{try{return JSON.parse(localStorage.getItem(key)||"null")||fallback;}catch{return fallback;}};
+function displayPrefs(value){
+ const rest={...value};delete rest.fav;delete rest.recent;return rest;
+}
+export function usePrefs(me) {
+ const scope=roleNavigationKey(me);
+ const [stored,setStored]=useState({scope:"",display:{},nav:{fav:[],recent:[]}});
+ useEffect(()=>{
+  let active=true;
+  const display=displayPrefs(readStored("mena.e02",readStored("lumen.e01")));
+  const nav=scope?readStored(scope):{};
+  queueMicrotask(()=>{if(active)setStored({scope,display,nav});});
+  return ()=>{active=false;};
+ },[scope]);
+ const prefs={...stored.display,...cleanNavigation(stored.scope===scope?stored.nav:{},me)};
+ function change(patch){
+  const {fav,recent,...displayPatch}=patch;
+  const display={...displayPrefs(readStored("mena.e02",stored.display)),...displayPatch};
+  const current=cleanNavigation(scope?readStored(scope,stored.scope===scope?stored.nav:{}):{},me);
+  const nav=cleanNavigation({...current,...(fav!==undefined?{fav}:{}),...(recent!==undefined?{recent}:{})},me);
+  setStored({scope,display,nav});
+  try{localStorage.setItem("mena.e02",JSON.stringify(display));if(scope)localStorage.setItem(scope,JSON.stringify(nav));}catch{}
+ }
+ return [prefs,change];
 }
 export function Shortcuts({ prefs, change, can, go, d, k }) {
   const [open, toggle] = useState("");
-  const fav = (prefs.fav || []).filter(can);
+  const fav = (prefs.fav || []).filter(x=>x!=="home"&&can(x));
   const alerts = [
     [
       "order",
@@ -93,7 +98,7 @@ export function Shortcuts({ prefs, change, can, go, d, k }) {
           <div className="catch" onClick={() => toggle("")} />
           <section className="popover">
             <h3>{open}</h3>
-            {open === "Favoritos" && (
+            {open === "Favoritos" && k!=="home" && (
               <button
                 className="pin"
                 onClick={() =>

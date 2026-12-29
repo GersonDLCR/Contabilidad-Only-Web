@@ -62,6 +62,32 @@ try{
  const shot=async name=>{if(evidence){mkdirSync(evidence,{recursive:true});await page.screenshot({path:join(evidence,name+".png"),animations:"disabled"});}};
  for(const k of views){await go(k);await width("Escritorio "+M[k].t);}
  console.log("Vistas accesibles de administrador en escritorio:",views.length);
+ // F4-03: home work queue, direct action and scoped favorites.
+ await go("home");
+ const home=page.locator(".professional-home");
+ await expect(home.getByRole("heading",{name:"Acciones de tu puesto"})).toBeVisible();
+ await expect(home.getByRole("heading",{name:"Pendientes de la sede"})).toBeVisible();
+ const task=home.getByRole("button",{name:/Registrar venta/}).first();
+ await task.click();
+ await expect(page.locator("article h1")).toHaveText(M.pos.t);
+ await go("home");
+ await home.getByRole("button",{name:/Entregas atrasadas/}).click();
+ await expect(page.locator("article h1")).toHaveText(M.order.t);
+ await expect(page.locator(".work-queue-filter")).toContainText("Entregas atrasadas");
+ await expect(page.locator("#registros-modulo")).toBeFocused();
+ await page.getByRole("button",{name:"Quitar filtro",exact:true}).click();
+ await expect(page.locator(".work-queue-filter")).toHaveCount(0);
+ await go("home");
+ await home.getByRole("button",{name:"Añadir a favoritos: "+M.pos.t,exact:true}).click();
+ await expect(page.locator(".sidebar-priority")).toContainText(M.pos.t);
+ await page.reload();
+ await expect(page.locator(".professional-home")).toBeVisible();
+ await expect(page.locator(".sidebar-priority")).toContainText(M.pos.t);
+ await page.locator(".professional-home").getByRole("button",{name:"Eliminar favorito: "+M.pos.t,exact:true}).click();
+ await expect(page.locator(".sidebar-priority")).toHaveCount(0);
+ await width("Inicio profesional F4-03");
+ await shot("f403-inicio-por-puesto");
+ console.log("F4-03: inicio, acción directa, pendiente filtrado y favoritos.");
  // F4-02: keyboard-first global search, section jumps, period and density.
  await go("sale");
  const moduleNav=page.getByRole("navigation",{name:"Secciones de este módulo"});
