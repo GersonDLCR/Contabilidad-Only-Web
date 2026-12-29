@@ -1,0 +1,14 @@
+.lab48{display:grid;gap:1rem;border:1px solid var(--line,#dce4e6);border-radius:12px;padding:1.15rem;margin:1rem 0;min-width:0;background:var(--panel,#fff)}
+.lab48 h3,.lab48 h4,.lab48 p{margin:0;line-height:1.5}
+.lab48-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.7rem}
+.lab48-kpis>div{min-width:0;display:grid;gap:.5rem;padding:.85rem;border:1px solid var(--line,#dce4e6);border-radius:10px;background:var(--wash,#f5f8f9)}
+.lab48-kpis small{line-height:1.4}
+.lab48-kpis strong{font-size:1.25rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lab48-filters{align-items:flex-end;gap:.75rem}
+.lab48-filters label{display:grid;gap:.35rem;min-width:130px;flex:1}
+.lab48 details{border:1px solid var(--line,#dce4e6);border-radius:9px;padding:.8rem}
+.lab48 details[open]{display:grid;gap:.75rem}
+.lab48 details>summary{cursor:pointer;font-weight:600}
+.lab48 .lab48-check{display:flex;align-items:center;gap:.5rem}
+.lab48 .lab48-check input{width:auto;height:auto}
+@media(max-width:600px){.lab48{padding:.8rem}.lab48-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -3,8 +3,8 @@ import {execute} from '../lib/security.mjs';
 import {today} from '../lib/catalog.mjs';
 import {openDB,verifyAll} from '../lib/sites.mjs';
 // These operations are only called against a freshly generated fictional demo.
-export function enrichDemo(dir){
- const auth=execute({op:'login',Usuario:'admin',Clave:'Mena-Demo-2026!'},'',dir);assert(auth.cookie,auth.body.error);
+export function enrichDemo(dir,Clave){
+ const auth=execute({op:'login',Usuario:'admin',Clave},'',dir);assert(auth.cookie,auth.body.error);
  let state=auth.body,actions=0;
  function send(cmd){const r=execute({site:state.me.site,sid:state.me.sid,version:state.db.version,...cmd},auth.cookie,dir);assert.equal(r.status,200,JSON.stringify(cmd)+': '+r.body.error);state=r.body;actions++;return state.db;}
  const month=new Date(Date.UTC(+today().slice(0,4),+today().slice(5,7)-5,1)).toISOString().slice(0,7);

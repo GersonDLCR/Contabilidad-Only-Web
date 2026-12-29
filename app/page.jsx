@@ -77,6 +77,7 @@ import {NotificationCenter} from "./notifications";
 import {AdvancedPanel,ManagedAsset} from "./advanced-accounting";
 import {FiscalPanel,FiscalDetail} from "./fiscal";
 import {WorkPanel,WorkDetail,WorkPayments} from "./laboratory";
+import {LabBoard48,OrderBoard48,WarrantyBoard48,PickupDetail48} from "./lab48.jsx";
 import {SalesPanel,SaleDetail} from "./sales";
 import {PurchasesPanel,PurchaseDetail,DebtPanel} from "./purchases";
 import {SupplierBoard47} from "./logistics47.jsx";
@@ -258,7 +259,7 @@ export default function App() {
     fail("");
     try {
       if(body?.k&&(["journal","adjust","period"].includes(body.k)&&["save","toggle"].includes(body.op||"save")||["closeYear20","openYear20","revalue20","reverseFx20","provision20","release20","settle20"].includes(body.op))&&sessionStorage.getItem(approvalDemoKey(session.me))==="1")body={...body,propose:true};
-      const identity=body?.k&&["pos","sale","purchase","expense","journal","fund","cash","pay","stock","transfer","adjust","prod","reserve","quote","treasury","rates","rules","period","chart","asset","budget","commission","lab","warranty","doc","sire"].includes(body.k)&&!["downloadClinical","report22","bcrpPreview23"].includes(body.op)?JSON.stringify([session?.me?.id,session?.me?.site,body],(_key,value)=>value&&typeof value==="object"&&!Array.isArray(value)?Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])):value):null;
+      const identity=body?.k&&(["pos","sale","purchase","expense","journal","fund","cash","pay","stock","transfer","adjust","prod","reserve","quote","treasury","rates","rules","period","chart","asset","budget","commission","lab","warranty","doc","sire"].includes(body.k)||body.k==="order"&&["pickupNotice48","confirmPickup48"].includes(body.op))&&!["downloadClinical","report22","bcrpPreview23"].includes(body.op)?JSON.stringify([session?.me?.id,session?.me?.site,body],(_key,value)=>value&&typeof value==="object"&&!Array.isArray(value)?Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])):value):null;
       let requestId,recovery;
       if(identity){
         const key=recoveryKey(session.me),hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(identity))),b=>b.toString(16).padStart(2,"0")).join("");
@@ -445,7 +446,7 @@ export default function App() {
     );
   const statuses = [...new Set([...periodRows.map((r) => r.Estado),state].filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
   const hasPeriod = !!db[k][0]?.Fecha || ["chart","trial","margin","staff","report","flow","analysis","stock"].includes(k);
-  const hasOperations = ["stock","staff","attendance","commission","journal","period","prod","rates","chart","asset","budget","doc","sire","lab","warranty","purchase","cash","quote","agenda","rx","clinical","pac","user","branch","config"].includes(k) || (k==="reserve"&&right("reserve","toggle")&&right("reserve","create")) || (k==="transfer"&&right("transfer","interbranch")) || (["sale","due"].includes(k)&&right("sale","read")&&!!d.Cartera17) || (k==="vendor"&&right("purchase","read")) || (["treasury","due","bank"].includes(k) && right("treasury","read"));
+  const hasOperations = ["order","delivery","stock","staff","attendance","commission","journal","period","prod","rates","chart","asset","budget","doc","sire","lab","warranty","purchase","cash","quote","agenda","rx","clinical","pac","user","branch","config"].includes(k) || (k==="reserve"&&right("reserve","toggle")&&right("reserve","create")) || (k==="transfer"&&right("transfer","interbranch")) || (["sale","due"].includes(k)&&right("sale","read")&&!!d.Cartera17) || (k==="vendor"&&right("purchase","read")) || (["treasury","due","bank"].includes(k) && right("treasury","read"));
   const hasAnalysis = availableReports(k,right).length>0 || ["report","journal","rates","review","audit","trial","books","rules","chart"].includes(k) || (k==="stock"&&me.Rol!=="Contador físico"&&right("move","read"));
   function csv() {
     if (!right(k, "export")) return;
@@ -626,6 +627,7 @@ export default function App() {
           />
         )}
         {r.Detalle && tableLines(r)}
+        {x==="order"&&<PickupDetail48 {...{d,r,right,send,busy}}/>}
         {["order","lab","warranty"].includes(x)&&<WorkDetail {...{d,x,r,right,send,busy,me}}/>}
         {x==="asset"&&<ManagedAsset {...{d,r}}/>}
         {x==="doc"&&<FiscalDetail {...{d,r,right,send,busy,me}}/>}
@@ -749,7 +751,7 @@ export default function App() {
               (x !== "order" ||
                 (i === stages.indexOf(r.Estado) + 1 &&
                   r.Estado !== "Cancelada")) &&
-              x !== "quote" &&
+              x !== "quote" && !(x==="order"&&s==="Entregada"&&right("delivery","read")&&right("pac","read")&&right("sale","read")) &&
               (x !== "agenda" || (s!=="Cancelada"&&({ Programada: ["Confirmada", "Cancelada"], Confirmada: ["En sala", "Cancelada"], "En sala": ["Atendida", "Cancelada"] }[r.Estado] || []).includes(s))) && (
                 <button key={s} onClick={() => change("state", { Estado: s })}>
                   {s}
@@ -1190,6 +1192,9 @@ export default function App() {
               {k==="rates"&&<><BcrpPanel {...{me,right,send,busy}}/></>}
               {["chart","asset","journal","budget","period","rates"].includes(k)&&<AdvancedPanel {...{d,k,right,send,busy,from,to}}/>}
               {["doc","sire"].includes(k)&&<FiscalPanel key={me.site+"-"+me.sid+"-"+k} {...{d,k,right,send,busy,view,me}}/>}
+              {k==="lab"&&<LabBoard48 {...{d,right,view}}/>}
+              {k==="warranty"&&<WarrantyBoard48 {...{d,right,view}}/>}
+              {["order","delivery"].includes(k)&&right("order","read")&&<OrderBoard48 key={k} {...{d,k,right,view}}/>}
               {["lab","warranty"].includes(k)&&<WorkPanel {...{d,k,right,send,busy,view}}/>}
               {["treasury","due"].includes(k)&&right("treasury","read")&&<WorkPayments {...{d,right,send,busy}}/>}
               {k==="quote"&&<QuotePipeline46 {...{d,right,view,edit}}/>}

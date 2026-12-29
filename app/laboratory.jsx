@@ -5,7 +5,7 @@ const product=(d,id)=>d.prod.find(p=>p.id===id)?.Nombre||id;
 function Select({name,items}){return <select name={name} required><option value="">Seleccionar…</option>{items.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select>;}
 function Field({name,label=name,type="text",...props}){return <label>{label}<input name={name} type={type} required {...props}/></label>;}
 function Form({onSubmit,busy,label,children}){return <form className="inventory-form" onSubmit={onSubmit}>{children}<button className="primary" disabled={busy}>{label}</button></form>;}
-export function WorkPanel({d,k,right,send,busy,view}){
+export function WorkPanel({d,k,right,send,busy}){
  const submit=(op,transform=x=>x)=>e=>{e.preventDefault();send({k,op,data:transform(values(e))});};
  const qa=(d.PoliticasQA33||[]).find(x=>x.kind===k);
  const vendors=d.vendor.map(v=>[v.id,v.Nombre]),products=d.prod.filter(p=>p.Activo!=="No").map(p=>[p.id,p.Nombre]);
@@ -18,14 +18,14 @@ export function WorkPanel({d,k,right,send,busy,view}){
  <label>Orden y línea<Select name="LineaOrden" items={d.LineasOrden18.filter(l=>d.order.some(o=>o.id===l.order&&!["Lista","Entregada","Cancelada"].includes(o.Estado))&&!d.Trabajos18.some(j=>j.work_order===l.order&&j.line===l.line)).map(l=>[l.order+"|"+l.line,l.order+" · "+product(d,l.product)+" × "+l.quantity])}/></label>
  <label>Laboratorio<Select name="Laboratorio" items={d.Directorio18.filter(x=>x.active).map(x=>[x.id,x.name])}/></label><Field name="Responsable"/><Field name="Especificaciones" label="Especificaciones de fabricación"/><Field name="Entrega" type="date" min={today()} defaultValue={today()}/><label>OD · especificación de fabricación<input name="OD" maxLength="300"/></label><label>OI · especificación de fabricación<input name="OI" maxLength="300"/></label><label>Tratamientos<input name="Tratamientos" maxLength="300"/></label>{right("rx","read")&&<label>Vincular receta exacta de la orden<select name="VincularReceta"><option>No</option><option>Sí</option></select></label>}<Field name="Estimado" label="Costo estimado S/" type="number" min=".01" step=".01"/></Form>}
  <h4>Alertas de plazo</h4>{(d.AlertasTrabajo33||[]).filter(a=>a.level!=="En plazo").map(a=><p key={a.id}>{a.id} · {a.level} · {a.due} · {a.days<0?Math.abs(a.days)+" días de atraso":a.days+" días restantes"}</p>)}
- {d.Trabajos18.map(j=><p key={j.id}><button onClick={()=>view("lab",d.lab.find(r=>r.id===j.id))}>{j.id}</button> · {j.owner} · {product(d,j.product)} · {j.due} {j.due<today()&&d.lab.find(r=>r.id===j.id)?.Estado!=="Recibido"?" · Vencido":""}</p>)}
+ 
  </section>;
  if(k==="warranty")return <section className="inventory-panel"><h3>Cobertura y reclamaciones</h3>{right(k,"manageWork")&&<details><summary>Política de calidad</summary><Form busy={busy} label="Guardar política de calidad" onSubmit={submit("qualityPolicy33")}><label>Inspector independiente<select name="Independiente" defaultValue={qa?.independent?"Sí":"No"}><option>No</option><option>Sí</option></select></label><Field name="Tolerancia" label="Desviación máxima (mm, 0 = sin regla numérica)" type="number" min="0" max="100" step=".01" defaultValue={(qa?.tolerance||0)/100}/><Field name="Motivo" minLength="10"/></Form></details>}
  {right(k,"manageWork")&&<Form busy={busy} label="Guardar nueva política" onSubmit={submit("policy18")}><label>Producto<Select name="Producto" items={products}/></label><Field name="Dias" label="Días (0 desactiva)" type="number" min="0" max="730"/><Field name="Condiciones"/></Form>}
  {d.Politicas18.map(p=><p key={p.id}>{product(d,p.product)} · {p.days} días · {p.conditions} · {p.day}</p>)}
  {right(k,"create")&&<Form busy={busy} label="Registrar reclamación" onSubmit={submit("claim18",a=>{const [Venta,Linea]=a.Cobertura.split("|");return {...a,Venta,Linea};})}><label>Venta y línea<Select name="Cobertura" items={d.Coberturas18.filter(c=>c.start).map(c=>[c.sale+"|"+c.line,c.sale+" · "+product(d,c.product)+" · hasta "+c.finish])}/></label><Field name="Cantidad" type="number" min="1"/><label>Tipo de defecto<select name="Categoria"><option>Fabricación</option><option>Material</option><option>Ajuste</option><option>Otros</option></select></label><Field name="Motivo"/><Field name="Responsable"/></Form>}
  {right(k,"create")&&right("sale","read")&&<details><summary>Reclamo sin política previa documentada</summary><Form busy={busy} label="Registrar para revisión" onSubmit={submit("claimReview33",a=>{const [Venta,Linea]=a.Cobertura.split("|");return {...a,Venta,Linea};})}><label>Venta y línea<Select name="Cobertura" items={(d.LineasSinCobertura33||[]).map(c=>[c.sale+"|"+c.line,c.sale+" · "+product(d,c.product)])}/></label><Field name="Cantidad" type="number" min="1"/><label>Tipo de defecto<select name="Categoria"><option>Fabricación</option><option>Material</option><option>Ajuste</option><option>Otros</option></select></label><Field name="Motivo"/><Field name="Responsable"/></Form></details>}
- {d.Garantias18.map(c=><p key={c.id}><button onClick={()=>view("warranty",d.warranty.find(r=>r.id===c.id))}>{c.id}</button> · {c.decision} · {c.reason}</p>)}</section>;
+ </section>;
  return null;
 }
 export function WorkDetail({d,x,r,right,send,busy,me}){
@@ -35,7 +35,7 @@ export function WorkDetail({d,x,r,right,send,busy,me}){
  const can=p=>right(x,p),inProcess=x==="lab"?r.Estado==="En fabricación":r.Estado==="Reproceso";
  const states=x==="lab"?r.Estado==="Enviado"?["En fabricación"]:r.Estado==="En fabricación"?["Observado"]:[]:r.Estado==="Recibida"?["En revisión"]:r.Estado==="En revisión"?["Resuelta"]:r.Estado==="Reproceso"?["En revisión","Resuelta"]:[];
  return <section><h3>Historial de trabajo</h3>{m&&<>
- <p>{x==="lab"?m.spec:m.decision+" · "+m.reason} · ronda {m.round}</p>
+ <p>{x==="lab"?m.spec:m.decision+(m.reason?" · "+m.reason:"")} · ronda {m.round}</p>
  {spec&&<p>{spec.od?"OD: "+spec.od+" · ":""}{spec.oi?"OI: "+spec.oi+" · ":""}{spec.treatment?"Tratamientos: "+spec.treatment:""}{spec.rx?" · Receta "+spec.rx:""}</p>}
  {x==="lab"&&<p>Responsable: {m.owner} · vence {m.due} · estimado {r.Costo!==undefined?money(r.Costo):"restringido"}</p>}
  {x==="lab"&&r.Estado!=="Recibido"&&can("manageWork")&&<details><summary>Reasignar responsable y plazo</summary><Form busy={busy} label="Guardar reasignación" onSubmit={submit("reassign33")}><Field name="Responsable" defaultValue={m.owner}/><Field name="Entrega" type="date" min={today()} defaultValue={m.due}/><Field name="Motivo" minLength="10"/></Form></details>}
