@@ -16,11 +16,11 @@ try{
  const before=snap(old),events=old.prepare('SELECT * FROM events ORDER BY id').all();old.close();
  const bytes=readFileSync(file),trial=rehearseMigration(file);assert(trial.aggregatesMatch);assert.deepEqual(readFileSync(file),bytes);
  const db=openDB(dir);try{
-  assert.equal(db.prepare('PRAGMA user_version').get().user_version,42);assert.deepEqual(snap(db),before);
-  const after=db.prepare('SELECT * FROM events ORDER BY id').all();assert.deepEqual(after.slice(0,-2),events);assert.match(after.at(-2).action,/Migración v41/);assert.match(after.at(-1).action,/Migración v42/);
+  assert.equal(db.prepare('PRAGMA user_version').get().user_version,43);assert.deepEqual(snap(db),before);
+  const after=db.prepare('SELECT * FROM events ORDER BY id').all();assert.deepEqual(after.slice(0,-3),events);assert.match(after.at(-3).action,/Migración v41/);assert.match(after.at(-2).action,/Migración v42/);assert.match(after.at(-1).action,/Migración v43/);
   verifyAll(db);assert.deepEqual(readFileSync(template),original);
   const added=db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name<>'events'").all().length-names.length;
-  assert.equal(added,7);
-  console.log('Node '+process.version+' · v40→v42: '+names.length+' tablas anteriores idénticas, '+added+' nuevas, agregados de 4 sedes iguales, plantilla original intacta.');
+  assert.equal(added,8);
+  console.log('Node '+process.version+' · v40→v43: '+names.length+' tablas anteriores idénticas, '+added+' nuevas, agregados de 4 sedes iguales, plantilla original intacta.');
  }finally{db.close();}
 }finally{rmSync(dir,{recursive:true,force:true});}

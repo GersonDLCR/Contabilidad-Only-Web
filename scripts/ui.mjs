@@ -89,6 +89,18 @@ try{
  await width("Inicio profesional F4-03");
  await shot("f403-inicio-por-puesto");
  console.log("F4-03: inicio, acción directa, pendiente filtrado y favoritos.");
+ // F4-04: executive view does not displace daily tasks or admin charts.
+ await page.getByRole("button",{name:"Panel ejecutivo",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"Panel ejecutivo"})).toBeVisible();
+ await expect(page.locator(".exec-kpis")).toBeVisible();
+ page.once("dialog",d=>d.accept());
+ await page.getByRole("button",{name:"Cargar metas de ejemplo"}).click();
+ await expect(page.getByText("Metas faltantes de ejemplo cargadas",{exact:false})).toBeVisible();
+ await expect(page.locator(".exec-goals progress")).toHaveCount(3);
+ for(const [w,h] of [[390,844],[320,740]]){await page.setViewportSize({width:w,height:h});await width("Panel ejecutivo "+w);}
+ await page.setViewportSize({width:1440,height:900});
+ await page.getByRole("button",{name:"Resumen del día",exact:true}).click();
+ await expect(home.getByRole("heading",{name:"Acciones de tu puesto"})).toBeVisible();
  // F4-02: keyboard-first global search, section jumps, period and density.
  await go("sale");
  const moduleNav=page.getByRole("navigation",{name:"Secciones de este módulo"});
