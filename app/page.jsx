@@ -1,4 +1,5 @@
 "use client";
+import {Reception45,AppointmentDetail45,CareFollowups45} from "./care45";
 import {canAdvanceRole} from "../lib/roles-f401.mjs";
 import {RoleHome} from "./role-home.jsx";
 import {initialWorkspace,canNavigate,canCreateFromHome,queueFor,queueMatches,roleNavigationKey} from "../lib/role-workspace-f403.mjs";
@@ -441,7 +442,7 @@ export default function App() {
     );
   const statuses = [...new Set([...periodRows.map((r) => r.Estado),state].filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
   const hasPeriod = !!db[k][0]?.Fecha || ["chart","trial","margin","staff","report","flow","analysis","stock"].includes(k);
-  const hasOperations = ["stock","staff","attendance","commission","journal","period","prod","rates","chart","asset","budget","doc","sire","lab","warranty","purchase","cash","agenda","pac","user","branch","config"].includes(k) || (k==="reserve"&&right("reserve","toggle")&&right("reserve","create")) || (k==="transfer"&&right("transfer","interbranch")) || (["sale","due"].includes(k)&&right("sale","read")&&!!d.Cartera17) || (k==="vendor"&&right("purchase","read")) || (["treasury","due","bank"].includes(k) && right("treasury","read"));
+  const hasOperations = ["stock","staff","attendance","commission","journal","period","prod","rates","chart","asset","budget","doc","sire","lab","warranty","purchase","cash","agenda","rx","clinical","pac","user","branch","config"].includes(k) || (k==="reserve"&&right("reserve","toggle")&&right("reserve","create")) || (k==="transfer"&&right("transfer","interbranch")) || (["sale","due"].includes(k)&&right("sale","read")&&!!d.Cartera17) || (k==="vendor"&&right("purchase","read")) || (["treasury","due","bank"].includes(k) && right("treasury","read"));
   const hasAnalysis = availableReports(k,right).length>0 || ["report","journal","rates","review","audit","trial","books","rules","chart"].includes(k) || (k==="stock"&&me.Rol!=="Contador físico"&&right("move","read"));
   function csv() {
     if (!right(k, "export")) return;
@@ -684,6 +685,7 @@ export default function App() {
         {["rx","clinical"].includes(x)&&right(x,"export")&&<ClinicalPrint {...{x,r,d,me}}/>}
         {x==="purchase"&&<PurchaseDetail key={r.id} {...{d,r,right,send,busy}}/>}
         {x==="vendor"&&right("purchase","read")&&<DebtPanel {...{d,view}} vendorId={r.id}/>}
+        {x==="agenda"&&<AppointmentDetail45 key={r.id} {...{r,d,right,me,send,busy,view,edit}}/>}
         {x === "pac" && <Profile {...{ r, d, view, edit, right, send, busy, me }} />}
         {["books", "journal"].includes(x) && <BookDetail {...{ r, d }} />}
         {x==="period" && <ClosureHistory r={r}/>}
@@ -743,7 +745,7 @@ export default function App() {
                 (i === stages.indexOf(r.Estado) + 1 &&
                   r.Estado !== "Cancelada")) &&
               (x !== "quote" || (r.Estado === "Vigente" && i === 1)) &&
-              (x !== "agenda" || ({ Programada: ["Confirmada", "Cancelada"], Confirmada: ["En sala", "Cancelada"], "En sala": ["Atendida", "Cancelada"] }[r.Estado] || []).includes(s)) && (
+              (x !== "agenda" || (s!=="Cancelada"&&({ Programada: ["Confirmada", "Cancelada"], Confirmada: ["En sala", "Cancelada"], "En sala": ["Atendida", "Cancelada"] }[r.Estado] || []).includes(s))) && (
                 <button key={s} onClick={() => change("state", { Estado: s })}>
                   {s}
                 </button>
@@ -761,7 +763,7 @@ export default function App() {
                   + {M[y].t}
                 </button>
               ))}
-          {x === "agenda" && r.Estado === "Atendida" && right("clinical", "create") && (
+          {x === "agenda" && r.Estado === "Atendida" && right("clinical", "create") && !d.clinical.some(c=>c.Cita===r.id) && (
             <button onClick={() => edit("clinical", { Paciente: r.Paciente, Cita: r.id, Profesional: r.Profesional, ProfesionalId:r.ProfesionalId, Fecha: r.Fecha })}>Registrar atención clínica</button>
           )}
           {x === "rx" && right(x, "create") && (
@@ -1190,6 +1192,8 @@ export default function App() {
               {k==="vendor"&&right("purchase","read")&&<DebtPanel {...{d,view}}/>}
               {["treasury","bank"].includes(k)&&right("treasury","read")&&<TreasuryPanel {...{d,right,send,busy,me}}/>}
               {k==="cash"&&<CashPanel {...{d,right,send,busy,me}}/>}
+              {k==="agenda"&&<Reception45 {...{d,me,edit,view,right,send,busy}}/>}
+              {["rx","clinical"].includes(k)&&<CareFollowups45 key={k} {...{k,d,right,view,send,busy,edit}}/>}
               {k==="agenda" && <AgendaTools {...{d,me,edit,view,right,label,send,busy}}/>}
               {k==="pac" && <PatientTools {...{d,view,edit,right,me,segment,setSegment}}/>}
               {k === "user" && (

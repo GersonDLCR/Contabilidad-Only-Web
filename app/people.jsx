@@ -1,3 +1,4 @@
+import {CareJourney45} from "./care45";
 import {ageOn,importHeaders,parseContacts,consentPurposes,representationKinds} from "../lib/people-helpers.mjs";
 import { useState } from "react";
 import { kin, today, money } from "../lib/catalog.mjs";
@@ -224,18 +225,7 @@ export function Profile({ r, d, view, edit, right, send, busy, me }) {
           )}
         </>
       )}
-      {[["sale", "Historial de compras como paciente"], ["quote", "Cotizaciones"], ["agenda", "Citas"], ["rx", "Recetas"], ["clinical", "Atenciones clínicas"]].map(([key, label]) => right(key, "read") && (
-        <div key={key}>
-          <h3>{label}</h3>
-          {(d[key] || []).filter(x => identities.has(x.Paciente)).map(x => <button type="button" className="familyRow" key={x.id} onClick={() => view(key, x)}><span>{x.id} · {x.Fecha || ""}</span><span>{x.Estado || "Ver"} ›</span></button>)}
-          {!(d[key] || []).some(x => identities.has(x.Paciente)) && <small>Sin registros</small>}
-        </div>
-      ))}
-      {right("rx", "read") && (() => {
-        const history = (d.rx || []).filter(x => identities.has(x.Paciente)).sort((a,b) => b.Fecha.localeCompare(a.Fecha));
-        const fields = ["OD Esfera", "OD Cilindro", "OD Eje", "OI Esfera", "OI Cilindro", "OI Eje", "DP"];
-        return history.length >= 2 && <section><h3>Comparación de las dos últimas recetas</h3><div style={{overflowX:"auto"}}><table><thead><tr><th>Medición</th><th>{history[1].Fecha}</th><th>{history[0].Fecha}</th></tr></thead><tbody>{fields.map(f => <tr key={f}><td>{f}</td><td>{history[1][f] ?? "—"}</td><td>{history[0][f] ?? "—"}</td></tr>)}</tbody></table></div></section>;
-      })()}
+      <CareJourney45 key={r.id} {...{r,d,right,view}}/>
       <PatientAdministration key={r.id} {...{r,d,view,send,busy,right,me}}/>
       {right("pac","privacy37")&&<PrivacyCases37 key={r.id} {...{r,send,busy}}/>}
       <h3>Datos de la ficha</h3>

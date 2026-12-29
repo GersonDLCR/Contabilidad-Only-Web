@@ -73,6 +73,6 @@ test("F4-03-R · migración v41 conserva cuentas, sedes y sesiones existentes",a
  const db=openDB(dir);
  const snapshot=sql=>Object.fromEntries(["user","sites","sessions","access","restrictions"].map(name=>[name,sql.prepare("SELECT * FROM "+name).all()]));
  const before=snapshot(db);db.exec("DROP TABLE active_role42; DROP TABLE additional_role42; DROP TABLE workspace_pref42; PRAGMA user_version=41");db.close();
- const migrated=openDB(dir);try{assert.equal(migrated.prepare("PRAGMA user_version").get().user_version,43);assert.deepEqual(snapshot(migrated),before);verifyAll(migrated);}finally{migrated.close();}
+ const migrated=openDB(dir);try{assert.equal(migrated.prepare("PRAGMA user_version").get().user_version,44);assert.deepEqual(snapshot(migrated),before);verifyAll(migrated);}finally{migrated.close();}
  const session=await sessionStatus({cookies:{get:()=>({value:auth.cookie})}},dir).json();assert.equal(session.sid,auth.body.me.sid);
 });

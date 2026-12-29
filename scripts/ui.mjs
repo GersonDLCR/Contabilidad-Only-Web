@@ -255,12 +255,28 @@ try{
  await dialog.getByLabel("Minutos",{exact:true}).first().fill("15");
  await dialog.getByRole("button",{name:"Guardar margen"}).click();await expect(dialog).toHaveCount(0);
  await page.evaluate(()=>scrollTo(0,0));await audit("Calendario agenda");await shot("agenda-semanal");
+ // F4-05: reception queue, state transition and traceability.
+ const reception=page.locator("section.care45").filter({has:page.getByRole("heading",{name:"Recepción y sala de espera"})});
+ await expect(reception).toBeVisible();
+ const visit=reception.locator("article").filter({hasText:"Paciente Ficticio UI"});
+ await expect(visit).toContainText("Programada");
+ await visit.getByRole("button",{name:"Confirmar",exact:true}).click();
+ await expect(visit).toContainText("Confirmada");
+ await visit.getByRole("button",{name:"Registrar llegada",exact:true}).click();
+ await expect(visit).toContainText("En sala");
+ await visit.getByRole("button",{name:"Ver cita",exact:true}).click();
+ await expect(dialog.getByRole("heading",{name:"Historial de la cita"})).toBeVisible();
+ await expect(dialog.locator(".careTimeline45")).toContainText("En sala");
+ await page.keyboard.press("Escape");await expect(dialog).toHaveCount(0);
+ for(const w of [390,320]){await page.setViewportSize({width:w,height:844});await width("Recepción "+w);}
+ await page.setViewportSize({width:1440,height:900});await shot("f405-recepcion");
  await go("rx");
  await page.getByRole("button",{name:"Agregar",exact:true}).click();
  await dialog.getByLabel(/Paciente/).selectOption(pac.id);
  await dialog.locator("select[name=ProfesionalId]").selectOption(pro.id);
  await dialog.getByLabel(/OD Esfera/).fill("0");
  await dialog.getByLabel(/OI Esfera/).fill("0");
+ await dialog.getByLabel("Control",{exact:true}).fill(today());
  await dialog.locator("button[type=submit],button.primary").last().click();await expect(dialog).toHaveCount(0);
  const rxRow=page.locator(".screenRows tbody tr").filter({hasText:"Paciente Ficticio UI"});
  await rxRow.getByRole("button",{name:/Abrir detalle/}).click();
@@ -284,6 +300,24 @@ try{
  await page.keyboard.press("Escape");await expect(dialog).toHaveCount(0);
  console.log("F2-07: especialista, disponibilidad, cita 45 minutos, receta, adjunto descargado y atestación registrados desde navegador; plantilla de impresión visible.");
 
+ const follow=page.locator("section.care45").filter({has:page.getByRole("heading",{name:"Seguimiento de controles visuales"})});
+ const followCard=follow.locator("article").filter({hasText:"Paciente Ficticio UI"});
+ await expect(followCard).toBeVisible();
+ await followCard.getByRole("button",{name:"Gestionar",exact:true}).click();
+ await followCard.getByLabel("Estado",{exact:true}).selectOption("Agendado");
+ const link=await (await ctx.request.get(url+"/api")).json();
+ const visitId=link.db.agenda.find(a=>a.Paciente===pac.id&&a.Servicio==="Control ficticio UI").id;
+ await followCard.getByLabel("Cita vinculada").selectOption(visitId);
+ await followCard.getByLabel("Motivo",{exact:true}).fill("Seguimiento visual de prueba UI");
+ await followCard.getByRole("button",{name:"Guardar seguimiento",exact:true}).click();
+ await expect(followCard).toContainText("Agendado");
+ await go("pac");await page.getByRole("textbox",{name:"Buscar registros"}).fill("Paciente Ficticio UI");
+ await patientRow.getByRole("button",{name:/Abrir detalle/}).click();
+ const journey=dialog.locator("section.care45").filter({has:dialog.getByRole("heading",{name:"Trayectoria del paciente"})});
+ await expect(journey).toContainText("Citas");await expect(journey).toContainText("Recetas");
+ await journey.getByLabel("Tipo",{exact:true}).selectOption("rx");await expect(journey.locator(".careTimeline45 button")).toHaveCount(1);
+ await page.keyboard.press("Escape");await expect(dialog).toHaveCount(0);
+ console.log("F4-05: recepción, historial de cita, seguimiento y trayectoria por paciente.");
  await go("stock");
  const inv=await (await ctx.request.get(url+"/api")).json();
  const counted=inv.db.prod.find(p=>p.Categoría!=="Servicio"&&p.Stock>0);
