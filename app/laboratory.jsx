@@ -1,3 +1,4 @@
+import {canAdvanceRole} from "../lib/roles-f401.mjs";
 import {money,today} from "../lib/catalog.mjs";
 const values=e=>Object.fromEntries(new FormData(e.currentTarget));
 const product=(d,id)=>d.prod.find(p=>p.id===id)?.Nombre||id;
@@ -27,7 +28,7 @@ export function WorkPanel({d,k,right,send,busy,view}){
  {d.Garantias18.map(c=><p key={c.id}><button onClick={()=>view("warranty",d.warranty.find(r=>r.id===c.id))}>{c.id}</button> · {c.decision} · {c.reason}</p>)}</section>;
  return null;
 }
-export function WorkDetail({d,x,r,right,send,busy}){
+export function WorkDetail({d,x,r,right,send,busy,me}){
  const m=(x==="lab"?d.Trabajos18:x==="warranty"?d.Garantias18:[]).find(j=>j.id===r.id);
  const submit=(op,extra={})=>e=>{e.preventDefault();send({k:x,id:r.id,op,data:{...values(e),...extra}});};
  const qa=(d.PoliticasQA33||[]).find(q=>q.kind===x),spec=(d.Especificaciones33||[]).find(q=>q.job===r.id),budget=(d.PresupuestoTrabajo33||[]).find(q=>q.job===r.id);
@@ -40,7 +41,7 @@ export function WorkDetail({d,x,r,right,send,busy}){
  {x==="lab"&&r.Estado!=="Recibido"&&can("manageWork")&&<details><summary>Reasignar responsable y plazo</summary><Form busy={busy} label="Guardar reasignación" onSubmit={submit("reassign33")}><Field name="Responsable" defaultValue={m.owner}/><Field name="Entrega" type="date" min={today()} defaultValue={m.due}/><Field name="Motivo" minLength="10"/></Form></details>}
  {x==="lab"&&r.Estado!=="Recibido"&&can("costWork")&&can("manageWork")&&<details><summary>Presupuesto de fabricación</summary><Form busy  ={busy} label="Autorizar límite de costo" onSubmit={submit("budget33")}><Field name="Limite" type="number" min="0" step=".01" defaultValue={budget?budget.limit_amount/100:r.Costo/100||0}/><Field name="Motivo" minLength="10"/></Form></details>}
  {budget&&<p>Límite de costo autorizado: {money(budget.limit_amount)} · {budget.actor}</p>}
- {can("state")&&states.map(s=><Form key={s} busy={busy} label={s} onSubmit={submit("state18",{Estado:s})}><Field name="Motivo" label="Motivo del cambio"/></Form>)}
+ {can("state")&&states.filter(s=>canAdvanceRole(me?.Rol,x,s)).map(s=><Form key={s} busy={busy} label={s} onSubmit={submit("state18",{Estado:s})}><Field name="Motivo" label="Motivo del cambio"/></Form>)}
  {can("state")&&(x==="lab"&&r.Estado==="Observado"||x==="warranty"&&r.Estado==="En revisión"&&m.decision==="Cubierta")&&<Form busy={busy} label="Iniciar reproceso" onSubmit={submit("rework18")}><Field name="Motivo"/></Form>}
  {x==="warranty"&&r.Estado==="En revisión"&&m.decision==="Pendiente"&&can("qualityWork")&&<Form busy={busy} label="Registrar decisión" onSubmit={submit("decision18")}><label>Decisión<select name="Decision"><option>Cubierta</option><option>No cubierta</option></select></label><label>Excepción comercial por plazo o ausencia de política<select name="Excepcion"><option>No</option><option>Sí</option></select></label><Field name="Motivo"/></Form>}
  {inProcess&&can("qualityWork")&&!d.Calidad18.some(q=>q.kind===x&&q.ref===r.id&&q.round===m.round)&&<form className="inventory-form" onSubmit={e=>{e.preventDefault();const a=values(e);send({k:x,id:r.id,op:"quality18",data:{Evidencia:a.Evidencia,Desviacion:a.Desviacion,Checks:Object.fromEntries(["Especificación","Medidas","Acabado","Limpieza"].map(v=>[v,a[v]==="Sí"]))}});}}>{["Especificación","Medidas","Acabado","Limpieza"].map(v=><label key={v}>{v}<select name={v}><option>No</option><option>Sí</option></select></label>)}{qa?.tolerance>0&&<Field name="Desviacion" label={"Desviación medida en mm (límite "+qa.tolerance/100+")"} type="number" min="0" max="100" step=".01"/>}<Field name="Evidencia" label="Referencia de evidencia"/><button disabled={busy}>Registrar control de calidad</button></form>}
