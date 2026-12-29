@@ -11,7 +11,9 @@ const dir=resolve(destination);
 if(existsSync(dir))throw Error('Destino existente; no se modifica');
 if(!['full','small'].includes(mode))throw Error('Modo: full o small');
 const small=mode==='small', count=small?1:4, n=small?5:48, products=small?5:28, sales=small?6:72;
-const Clave='Mena-Demo-2026!', temp='Mena-Temporal-2026!', day=n=>new Date(Date.parse(today()+'T12:00Z')+n*86400000).toISOString().slice(0,10);
+const Clave=process.env.MENA_GENERATOR_ADMIN_KEY, temp=process.env.MENA_GENERATOR_TEMP_KEY;
+assert(Clave?.length>=16&&temp?.length>=16&&Clave!==temp,'Define dos claves privadas distintas de al menos 16 caracteres en MENA_GENERATOR_ADMIN_KEY y MENA_GENERATOR_TEMP_KEY');
+const day=n=>new Date(Date.parse(today()+'T12:00Z')+n*86400000).toISOString().slice(0,10);
 const last=new Date(Date.UTC(+today().slice(0,4),+today().slice(5,7)-2,0)).toISOString().slice(0,10),prior=last.slice(0,7);
 mkdirSync(dir);
 try {
@@ -22,7 +24,7 @@ try {
  const send=(k,data={},op,id)=>{
   const cmd=['switch','saveDelivery47'].includes(k)?{op:k,data}: {k,data,...(op?{op}:{}),...(id!==undefined?{id}:{})};
   const r=execute({site:state.me.site,sid:state.me.sid,version:d().version,...cmd},auth.cookie,dir);
-  assert.equal(r.status,200,`Sede ${state.me.site} · ${k}/${op||'save'}: ${r.body.error} · ${JSON.stringify(data)}`);
+  assert.equal(r.status,200,`Sede ${state.me.site} · ${k}/${op||'save'}: ${r.body.error}`);
   state=r.body;actions++;return d();
  };
  for(const label of ['Trujillo Norte','Trujillo Este','Trujillo Sur'].slice(0,count-1))send('branch',{Nombre:state.me.places[0].Nombre,Sede:label,Dirección:'Dirección ficticia de ensayo'});
@@ -81,7 +83,13 @@ try {
    const s=send('pos',data).sale[0];recent.push(s);
    if(i%6===0){const o=d().order.find(x=>x.Venta===s.id);
     const j=send('lab',{Orden:o.id,Linea:0,Laboratorio:directory.id,Especificaciones:'Montaje ficticio',Responsable:'Técnico Demo',Entrega:day(3),Estimado:20},'job18').Trabajos18.find(x=>x.work_order===o.id);
-    if(i%12===0)send('lab',{Estado:'En fabricación',Motivo:'Trabajo en curso'},'state18',j.id);
+    if(i%12===0||i%18===0)send('lab',{Estado:'En fabricación',Motivo:'Trabajo en curso'},'state18',j.id);
+    if(i%18===0){
+     send('lab',{Checks:{Especificación:true,Medidas:true,Acabado:true,Limpieza:true},Evidencia:'Inspección ficticia de montaje'},'quality18',j.id);
+     for(const Estado of ['En laboratorio','En montaje','Control de calidad','Lista'])send('order',{Estado},'state',o.id);
+     send('order',{Canal:'Llamada',Resultado:i%36===0?'Contactado':'Sin respuesta',Nota:'Aviso ficticio de retiro'},'pickupNotice48',o.id);
+     if(i%36===0&&site%2===0){const saldo=d().sale.find(v=>v.id===s.id).Saldo;if(saldo)send('sale',{Transferencia:saldo/100},'pay',s.id);send('order',{Receptor:'Titular',Verificado:'Sí',Nota:'Retiro ficticio verificado'},'confirmPickup48',o.id);}
+    }
    }
    if(i%7===0)send('quote',{Paciente:client.id,Fecha,Vigencia:day(14),Detalle:[{product:p.id,q:2}],Vendedor:staff[0].id});
   }
@@ -117,7 +125,7 @@ try {
   send('journal',{Descripcion:'Provisión ficticia '+tag,Importe:200,Vence:day(20),Motivo:'Ensayo de provisión'},'provision20');
   console.log('Sede',site,'completada:',actions,'operaciones acumuladas');
  }
- actions+=enrichDemo(dir);
+ actions+=enrichDemo(dir,Clave);
  const db=openDB(dir);
  try{verifyAll(db);db.exec('DELETE FROM sessions');const report=sites.map(id=>{const s=scope(db,id);const tables=['pac','prod','vendor','staff','agenda','rx','clinical6','sale','quote','purchase','reserve','move','journal','pay','expense','doc','lab','warranty','payroll21','shifts21','asset','budget','fiscal_snapshot19','obligation19','adjust','fund','period','cash','links5'];return {site:id,...Object.fromEntries(tables.map(k=>[k,s.prepare('SELECT count(*) n FROM "'+k+'"').get().n]))};});console.log(JSON.stringify({actions,report,users:db.prepare('SELECT count(*) n FROM user').get().n},null,2));}finally{db.close();}
  // snapshot export is optional; source itself is a valid clean database.

@@ -62,6 +62,9 @@ try{
  const shot=async name=>{if(evidence){mkdirSync(evidence,{recursive:true});await page.screenshot({path:join(evidence,name+".png"),animations:"disabled"});}};
  for(const k of views){await go(k);await width("Escritorio "+M[k].t);}
  console.log("Vistas accesibles de administrador en escritorio:",views.length);
+ for(const [k,label] of [["lab","Centro de trabajo del laboratorio"],["order","Seguimiento de órdenes ópticas"],["delivery","Cola de retiro y entregas"],["warranty","Cola de garantías y reparaciones"]]){
+  await go(k);await expect(page.getByRole("heading",{name:label,exact:true})).toBeVisible();await width("F4-08 "+label);
+ }
  // F4-03: home work queue, direct action and scoped favorites.
  await go("home");
  const home=page.locator(".professional-home");
