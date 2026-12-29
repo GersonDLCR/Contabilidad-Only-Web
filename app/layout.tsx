@@ -9,6 +9,7 @@ import "./care45.css";
 import "./commercial46.css";
 import "./logistics47.css";
 import "./lab48.css";
+import "./treasury49.css";
 export const metadata = {
   title: "Mena · Gestión óptica",
   description: "Óptica, ventas y administración local",

@@ -70,6 +70,7 @@ import {
 } from "../lib/catalog.mjs";
 import {StockDetail,CountPanel,BranchPanel,MovementLots} from "./inventory";
 import {TreasuryPanel,CashPanel} from "./treasury";
+import {DueBoard49} from "./treasury49.jsx";
 import {ReportsPanel,availableReports} from "./reports";
 import {WorkspaceFinder,ModuleNavigation,ModuleSection,ModulePeriod,jumpTo} from "./module-workspace.jsx";
 import {PayrollPanel} from "./payroll";
@@ -1196,6 +1197,7 @@ export default function App() {
               {k==="warranty"&&<WarrantyBoard48 {...{d,right,view}}/>}
               {["order","delivery"].includes(k)&&right("order","read")&&<OrderBoard48 key={k} {...{d,k,right,view}}/>}
               {["lab","warranty"].includes(k)&&<WorkPanel {...{d,k,right,send,busy,view}}/>}
+              {k==="due"&&right("treasury","read")&&<DueBoard49 {...{d,right,view,edit}}/>}
               {["treasury","due"].includes(k)&&right("treasury","read")&&<WorkPayments {...{d,right,send,busy}}/>}
               {k==="quote"&&<QuotePipeline46 {...{d,right,view,edit}}/>}
               {k==="cash"&&<CashWorkspace46 {...{d,right,view,me}}/>}
