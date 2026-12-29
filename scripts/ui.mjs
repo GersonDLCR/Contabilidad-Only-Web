@@ -31,7 +31,7 @@ try{
  page.on("pageerror",e=>errors.push(e.message));
  await page.goto(url);
  console.log("Página abierta");
- const pass="Prueba-local-UI123";
+ const pass="Test.UI-"+randomBytes(16).toString("hex");
  await page.locator("input[name=Clave]").fill(pass);
  await page.locator("input[name=repetir]").fill(pass);
  await page.getByRole("button",{name:"Crear contraseña"}).click();
@@ -62,6 +62,36 @@ try{
  const shot=async name=>{if(evidence){mkdirSync(evidence,{recursive:true});await page.screenshot({path:join(evidence,name+".png"),animations:"disabled"});}};
  for(const k of views){await go(k);await width("Escritorio "+M[k].t);}
  console.log("Vistas accesibles de administrador en escritorio:",views.length);
+ // F4-02: keyboard-first global search, section jumps, period and density.
+ await go("sale");
+ const moduleNav=page.getByRole("navigation",{name:"Secciones de este módulo"});
+ await moduleNav.getByRole("button",{name:"Registros",exact:true}).click();
+ await expect(page.locator("#registros-modulo")).toBeFocused();
+ const period=page.getByRole("group",{name:"Periodo general del módulo"});
+ await period.getByRole("button",{name:"Este mes",exact:true}).click();
+ await expect(page.getByRole("textbox",{name:"Buscar registros"})).toHaveValue("");
+ await expect(page.getByLabel("Fecha desde",{exact:true})).toHaveValue(today().slice(0,7)+"-01");
+ await page.getByRole("button",{name:"Limpiar",exact:true}).click();
+ await expect(page.getByLabel("Fecha desde",{exact:true})).toHaveValue(today().slice(0,7)+"-01");
+ await period.getByRole("button",{name:"Todo",exact:true}).click();
+ await expect(page.getByLabel("Fecha desde",{exact:true})).toHaveValue("");
+ await page.getByRole("button",{name:"Vista compacta",exact:true}).click();
+ await expect(page.locator(".screenRows")).toHaveClass(/dense-rows/);
+ await page.getByRole("button",{name:"Vista cómoda",exact:true}).click();
+ await expect(page.locator(".screenRows")).not.toHaveClass(/dense-rows/);
+ const finder=page.getByRole("textbox",{name:"Buscar en todos los módulos"});
+ await finder.fill(M.journal.t);
+ await finder.press("ArrowDown");
+ await expect(page.locator(".finder-result").first()).toBeFocused();
+ await page.keyboard.press("Enter");
+ await expect(page.locator("article h1")).toHaveText(M.journal.t);
+ await finder.fill("no-existe-f402");
+ await expect(page.getByText("No encontramos coincidencias en tus módulos autorizados.")).toBeVisible();
+ await finder.press("Escape");
+ await expect(page.locator(".finder-results")).toHaveCount(0);
+ await width("Buscador y navegación F4-02");
+ await shot("f402-modulo-asientos");
+ console.log("F4-02: búsqueda, navegación, filtros y densidad.");
  await go("config");
  const diagnosis=page.getByRole("button",{name:"Ejecutar diagnóstico de sede"});
  await diagnosis.focus();await page.keyboard.press("Enter");

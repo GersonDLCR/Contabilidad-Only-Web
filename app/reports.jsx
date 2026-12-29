@@ -40,8 +40,9 @@ function Section({s}){
 function Kpis({items=[]}){
  return items.length>0&&<div className="mena-kpi-grid">{items.map(k=>{const diff=k.value!=null&&k.previous!=null?k.value-k.previous:null;const relative=diff==null||!k.previous?null:diff/Math.abs(k.previous)*100;return <article key={k.label} className="mena-kpi"><small>{k.label}</small><strong>{value(k.value,k.type)}</strong>{diff!=null&&<span>Anterior: {value(k.previous,k.type)} · {diff>0?'↑':diff<0?'↓':'='} {relative===null?value(diff,k.type):Math.abs(relative).toLocaleString('es-PE',{maximumFractionDigits:1})+'%'}</span>}</article>;})}</div>;
 }
+export const availableReports=(k,right)=>(kinds[k]||[]).filter(x=>reportRequirements[x].every(m=>right(m,'read')));
 export function ReportsPanel({k,me,right}){
- const available=(kinds[k]||[]).filter(x=>reportRequirements[x].every(m=>right(m,'read')));
+ const available=availableReports(k,right);
  if(!available.length)return null;
  return <ReportQuery key={me.sid+'-'+me.site+'-'+k} {...{available,me,right}}/>;
 }

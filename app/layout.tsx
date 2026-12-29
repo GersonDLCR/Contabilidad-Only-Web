@@ -2,6 +2,7 @@ import "@fontsource-variable/inter";
 import "./globals.css";
 import "./workspace.css";
 import "./interface.css";
+import "./professional.css";
 export const metadata = {
   title: "Mena · Gestión óptica",
   description: "Óptica, ventas y administración local",

@@ -267,17 +267,22 @@ export function Trend({ sales, select }) {
     </section>
   );
 }
-export function Records({ k, rows, cols, table, view, label, prefs, change, printable }) {
-  const [number, to] = useState(1);
-  const layout = prefs[k + "layout"] || "Lista",
-    size = prefs.size || 15;
+export function Records({ k, rows, cols, table, view, label, prefs, change, printable, sortKey }) {
+  const [pagination, setPagination] = useState({sortKey,number:1});
+  if(pagination.sortKey!==sortKey)setPagination({sortKey,number:1});
+  const number=pagination.sortKey===sortKey?pagination.number:1;
+  const to=number=>setPagination({sortKey,number});
+  const grid = ["prod", "stock"].includes(k),
+    board = ["order", "delivery"].includes(k);
+  const layouts = ["Lista",...(grid?["Galería"]:board?["Tablero"]:[])];
+  const layout = layouts.includes(prefs[k+"layout"]) ? prefs[k+"layout"] : "Lista",
+    size = [10,15,30,50].includes(prefs.size) ? prefs.size : 15;
+  const dense = prefs[k+"dense"]===true;
   const chosen = cols.filter((c) => !(prefs[k + "hide"] || []).includes(c));
   const enabled=chosen.length ? chosen : cols;
   const pages = Math.max(1, Math.ceil(rows.length / size)),
     index = Math.min(pages, number);
   const slice = rows.slice((index - 1) * size, index * size);
-  const grid = ["prod", "stock"].includes(k),
-    board = ["order", "delivery"].includes(k);
   return (
     <>
       <div className="row viewbar noPrint">
@@ -297,7 +302,7 @@ export function Records({ k, rows, cols, table, view, label, prefs, change, prin
                 {text}
               </button>
             ))}
-          <small role="status">{rows.length} registros</small>
+          {layout==="Lista"&&<button type="button" aria-pressed={dense} onClick={()=>change({[k+"dense"]:!dense})}>{dense?"Vista cómoda":"Vista compacta"}</button>}
         </div>
         {layout === "Lista" && (
           <details className="columns">
@@ -328,12 +333,11 @@ export function Records({ k, rows, cols, table, view, label, prefs, change, prin
           </details>
         )}
       </div>
-      <div className="screenRows">
+      <div className={"screenRows"+(dense?" dense-rows":"")}>
         {!rows.length ? (
           <div className="empty">
             <Package />
-            <h3>Sin resultados</h3>Revisa los filtros o registra una nueva
-            operación.
+            <h3>Sin resultados</h3><p>Prueba con otros filtros o consulta otro periodo.</p>
           </div>
         ) : layout === "Tablero" ? (
           <div className="board">
@@ -407,6 +411,7 @@ export function Records({ k, rows, cols, table, view, label, prefs, change, prin
                 </option>
               ))}
             </select>
+            <span className="page-range">{rows.length?((index-1)*size+1).toLocaleString("es-PE")+"–"+Math.min(index*size,rows.length).toLocaleString("es-PE")+" de "+rows.length.toLocaleString("es-PE"):"0 registros"}</span>
             <div className="tools">
               <button
                 disabled={index === 1}
@@ -415,7 +420,7 @@ export function Records({ k, rows, cols, table, view, label, prefs, change, prin
               >
                 <ChevronLeft />
               </button>
-              <span aria-live="polite">{index} / {pages}</span>
+              <span aria-live="polite">Página {index} de {pages}</span>
               <button
                 disabled={index === pages}
                 aria-label="Siguiente"
