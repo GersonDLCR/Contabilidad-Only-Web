@@ -1,0 +1,82 @@
+/* F4-02 — work areas, search and list ergonomics. Keep print styling unchanged. */
+@media screen {
+  .app { --module-gap: clamp(18px, 2.1vw, 30px); }
+  .app .module-navigation {
+    display:flex; align-items:center; flex-wrap:wrap; gap:8px;
+    margin:0 0 18px; padding:8px; background:var(--panel);
+    border:1px solid var(--line); border-radius:12px;
+  }
+  .app .module-navigation button { background:var(--wash); border:1px solid transparent; color:var(--ink); min-height:42px; padding:10px 14px; gap:9px; flex:0 1 auto; }
+  .app .module-navigation button:hover { border-color:var(--accent); background:var(--tint); color:var(--accent); }
+  .app .module-navigation button svg:last-child { color:var(--muted); margin-left:4px; }
+  .app .module-period { display:grid; gap:16px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin-bottom:var(--module-gap); }
+  .app .period-title { display:flex; align-items:flex-start; gap:10px; }
+  .app .period-title > svg { color:var(--accent); flex:none; margin-top:2px; }
+  .app .period-title strong { font-size:14px; display:block; }
+  .app .period-title small { display:block; margin-top:4px; line-height:1.5; }
+  .app .period-controls { display:flex; flex-wrap:wrap; align-items:end; gap:14px; }
+  .app .period-controls > label { flex:0 1 155px; min-width:0; }
+  .app .period-controls input { width:100%; }
+  .app .period-presets { display:flex; flex-wrap:wrap; gap:6px; }
+  .app .period-presets button { font-size:12px; min-height:42px; padding:9px 12px; }
+  .app .period-presets button[aria-pressed=true] { background:var(--tint); color:var(--accent); border-color:var(--accent); font-weight:650; }
+  .app .module-section { display:grid; gap:18px; margin-bottom:calc(var(--module-gap) + 4px); min-width:0; scroll-margin-top:18px; }
+  .app .module-section > :is(section,.inventory-panel,.sire-workspace) { min-width:0; margin:0; padding:var(--panel-pad); }
+  .app .module-section > .sire-workspace { padding:0; }
+  .app .module-section > p { margin:0; }
+  .app .module-section-title { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; border-top:1px solid var(--line); padding-top:15px; }
+  .app .module-section-title h2 { font-size:19px; margin:0; }
+  .app .module-section-title button { background:transparent; font-size:12px; color:var(--accent); border-color:transparent; min-height:36px; }
+  .app .module-section:focus-visible,.app .records-panel:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+  .app .records-panel { scroll-margin-top:18px; }
+  .app .records-panel .viewbar { border-top:0; padding-top:0; margin-top:14px; }
+  .app .records-panel .screenRows > .overflow { max-height:min(66vh,720px); overflow:auto; overscroll-behavior-x:contain; }
+  .app .records-panel .screenRows thead th { position:sticky; top:0; z-index:1; background:var(--wash); border-bottom:1px solid var(--line); }
+  .app .records-panel .dense-rows td { padding-block:6px; }
+  .app .records-panel .dense-rows td button { padding:4px 8px; }
+  .app .records-panel .pager { border-top:1px solid var(--line); padding-top:14px; justify-content:space-between; }
+  .app .records-panel .page-range { font-size:12px; color:var(--muted); }
+  .app .records-panel .empty { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:180px; gap:9px; }
+  .app .records-panel .empty h3,.app .records-panel .empty p { margin:0; }
+  .app .finder-key { pointer-events:none; position:absolute; right:10px; font-family:inherit; font-size:11px; padding:4px 6px; background:var(--panel); border:1px solid var(--line); border-radius:5px; color:var(--muted); }
+  .app .finder:has(.finder-key) input { padding-right:60px; }
+  .app .finder-results { z-index:12; min-width:min(360px,calc(100vw - 32px)); padding:0; max-height:min(64vh,560px); }
+  .app .finder-result-head { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:var(--wash); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:1; }
+  .app .finder-result-head button { width:36px; height:36px; flex:none; justify-content:center; padding:7px; }
+  .app .finder-group { padding:10px 8px; }
+  .app .finder-group + .finder-group { border-top:1px solid var(--line); }
+  .app .finder-group h3 { margin:4px 9px 7px; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .app .finder-result { display:flex; align-items:center; justify-content:space-between; text-align:left; width:100%; padding:11px 10px; gap:10px; min-height:42px; }
+  .app .finder-result > svg { width:15px; color:var(--muted); flex:none; }
+  .app .finder-record strong { display:block; font-size:13px; line-height:1.35; overflow-wrap:anywhere; }
+  .app .finder-record small { display:block; margin-top:4px; font-size:11px; }
+  .app .finder-results p { padding:0 14px; }
+  .app .finder-results .finder-hint { font-size:11px; color:var(--muted); margin:8px 0; }
+  .app .finder-results footer { display:flex; align-items:center; gap:6px; padding:10px 14px; background:var(--wash); border-top:1px solid var(--line); margin:0; }
+  .app .finder-results footer svg { position:static; flex:none; }
+  .app .dialog > .row:first-child { position:sticky; top:0; z-index:3; background:var(--panel); border-bottom:1px solid var(--line); }
+  .app :is(.inventory-form,.purchase-fields,.fields) > label :is(input,select,textarea) { min-width:0; max-width:100%; }
+  .app .inventory-panel .purchase-tabs { padding:6px; background:var(--wash); border:1px solid var(--line); border-radius:11px; }
+}
+@media screen and (max-width:800px){
+  .app .module-navigation { padding:6px; gap:6px; }
+  .app .module-navigation button { flex:1 1 140px; justify-content:center; font-size:12px; padding:9px; }
+  .app .module-period { padding:14px; }
+  .app .period-controls > label { flex:1 1 125px; }
+  .app .period-presets { flex:1 1 100%; }
+  .app .period-presets button { flex:1; }
+  .app .finder-key { display:none; }
+  .app .finder:has(.finder-key) input { padding-right:12px; }
+  .app .finder-results { min-width:0; }
+  .app .records-panel .screenRows > .overflow { max-height:none; }
+  .app .records-panel .screenRows thead th { position:static; }
+  .app .module-section-title button { min-height:44px; }
+}
+@media (prefers-reduced-motion:reduce){.app *{scroll-behavior:auto!important;}}
+
+@media screen{
+ .app .sidebar-footer>div{display:grid;gap:3px;min-width:0;}
+ .app .sidebar-footer strong{color:#e1f0ee;font-size:12px;line-height:1.4;overflow-wrap:anywhere;}
+ .app .sidebar-footer div>span{font-size:11px;color:#a9cbd0;}
+}
+@media screen and (min-width:1101px){.app.compact .sidebar-footer>div{display:none;}}

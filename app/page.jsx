@@ -40,7 +40,6 @@ import {
   ChartColumn,
   Settings,
   ChevronDown,
-  Search,
   Plus,
   Printer,
   Download,
@@ -66,7 +65,8 @@ import {
 } from "../lib/catalog.mjs";
 import {StockDetail,CountPanel,BranchPanel,MovementLots} from "./inventory";
 import {TreasuryPanel,CashPanel} from "./treasury";
-import {ReportsPanel} from "./reports";
+import {ReportsPanel,availableReports} from "./reports";
+import {WorkspaceFinder,ModuleNavigation,ModuleSection,ModulePeriod,jumpTo} from "./module-workspace.jsx";
 import {PayrollPanel} from "./payroll";
 import {NotificationCenter} from "./notifications";
 import {AdvancedPanel,ManagedAsset} from "./advanced-accounting";
@@ -423,12 +423,8 @@ export default function App() {
       (o) => !["Cancelada", "Entregada"].includes(o.Estado),
     ),
     day = today();
-  const rows = d[k].filter(
-    (r) =>
-      (!state || r.Estado === state) && (k!=="pac" || !segment || r.Segmento===segment) &&
-      match(r, q, k) &&
-      (!r.Fecha || ((!from || r.Fecha >= from) && (!to || r.Fecha <= to))),
-  );
+  const periodRows = d[k].filter(r=>!r.Fecha||(!from||r.Fecha>=from)&&(!to||r.Fecha<=to));
+  const rows = periodRows.filter(r=>(!state||r.Estado===state)&&(k!=="pac"||!segment||r.Segmento===segment)&&match(r,q.trim(),k));
   if (sort)
     rows.sort(
       (a, b) =>
@@ -439,7 +435,10 @@ export default function App() {
               numeric: true,
             })),
     );
-  const statuses = [...new Set(d[k].map((r) => r.Estado).filter(Boolean))];
+  const statuses = [...new Set([...periodRows.map((r) => r.Estado),state].filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
+  const hasPeriod = !!db[k][0]?.Fecha || ["chart","trial","margin","staff","report","flow","analysis","stock"].includes(k);
+  const hasOperations = ["stock","staff","attendance","commission","journal","period","prod","rates","chart","asset","budget","doc","sire","lab","warranty","purchase","cash","agenda","pac","user","branch","config"].includes(k) || (k==="reserve"&&right("reserve","toggle")&&right("reserve","create")) || (k==="transfer"&&right("transfer","interbranch")) || (["sale","due"].includes(k)&&right("sale","read")&&!!d.Cartera17) || (k==="vendor"&&right("purchase","read")) || (["treasury","due","bank"].includes(k) && right("treasury","read"));
+  const hasAnalysis = availableReports(k,right).length>0 || ["report","journal","rates","review","audit","trial","books","rules","chart"].includes(k) || (k==="stock"&&me.Rol!=="Contador físico"&&right("move","read"));
   function csv() {
     if (!right(k, "export")) return;
     const cols = ["id", ...mod.cols],
@@ -487,7 +486,7 @@ export default function App() {
           </thead>
           <tbody>
             {data.map((r, i) => (
-              <tr key={i} onClick={() => view(x, r)}>
+              <tr key={r.id ?? i} onClick={() => view(x, r)}>
                 {cols.map((f, j) => (
                   <td
                     key={f}
@@ -990,10 +989,12 @@ export default function App() {
         {areas.map((group, i) => {
           const children = list.filter((x) => M[x].g === i),
             I = icons[i];
+          const family=i===0?0:i<5?1:i<10?5:10;
+          const firstGroup=!list.some(x=>M[x].g>=family&&M[x].g<i);
           if (!children.length) return null;
           return (
             <div key={group} className="nav-group">
-              {[0, 1, 5, 10].includes(i) && (
+              {firstGroup && (
                 <small>
                   {
                     {
@@ -1001,7 +1002,7 @@ export default function App() {
                       1: "Operación",
                       5: "Gestión",
                       10: "Sistema",
-                    }[i]
+                    }[family]
                   }
                 </small>
               )}
@@ -1037,7 +1038,7 @@ export default function App() {
           );
         })}
         </nav>
-        <div className="sidebar-footer"><span className="environment-dot" aria-hidden="true"/><span>{me.hostedDemo?"Demo web temporal":"Datos de prueba"}</span></div>
+        <div className="sidebar-footer"><span className="environment-dot" aria-hidden="true"/><div><strong>{me.Rol}</strong><span>{me.hostedDemo?"Demo web temporal":"Datos de prueba"}</span></div></div>
       </aside>
       {mobile && <div className="shade" onClick={() => menu(false)} />}
       <main inert={!!modal || mobile}>
@@ -1045,7 +1046,7 @@ export default function App() {
           <div className="header-context">
           <button
             className="fold"
-            aria-label="Plegar menú"
+            aria-label={prefs.compact?"Expandir menú":"Plegar menú"} aria-pressed={!!prefs.compact}
             onClick={() => change({ compact: !prefs.compact })}
           >
             <PanelLeft />
@@ -1080,49 +1081,7 @@ export default function App() {
             ))}
           </select>
           </div>
-          <div className="finder">
-            <Search />
-            <input
-              aria-label="Buscar en todos los módulos"
-              placeholder="Buscar…    Ctrl K"
-              value={global}
-              onChange={(e) => lookup(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") lookup("");
-              }}
-            />
-            {global && (
-              <section>
-                <button onClick={() => lookup("")}>
-                  <X />
-                  Cerrar búsqueda
-                </button>
-                {list.flatMap((x) => [
-                  ...(norm(M[x].t).includes(norm(global))
-                    ? [
-                        <button key={x} onClick={() => go(x)}>
-                          {M[x].t}
-                        </button>,
-                      ]
-                    : []),
-                  ...db[x]
-                    .filter((r) => match(r, global, x))
-                    .slice(0, 3)
-                    .map((r) => (
-                      <button
-                        key={r.id}
-                        onClick={() => {
-                          lookup("");
-                          view(x, r);
-                        }}
-                      >
-                        {M[x].t} · {label(r.id)}
-                      </button>
-                    )),
-                ])}
-              </section>
-            )}
-          </div>
+          <WorkspaceFinder query={global} setQuery={lookup} allowed={list} modules={M} db={db} match={match} label={label} go={go} view={view}/>
           <div className="header-actions">
           <Shortcuts {...{ prefs, change, k, d, can, go }} />
           {!["Contador físico","Auditor"].includes(me.Rol)&&<NotificationCenter key={me.sid+"-"+me.site} me={me} version={db.version} go={go}/>}
@@ -1166,7 +1125,7 @@ export default function App() {
               </small>
             </div>
             <div className="tools noPrint">
-              {k !== "home" && k !== "pos" && <button type="button" className="records-jump" onClick={()=>{const target=document.getElementById("registros-modulo");target?.scrollIntoView({block:"start"});target?.focus({preventScroll:true});}}><ClipboardList/> Ver registros</button>}
+              {k !== "home" && k !== "pos" && <button type="button" className="records-jump" onClick={()=>jumpTo("registros-modulo")}><ClipboardList/> Ver registros</button>}
               {k !== "home" && k !== "pos" && right(k, "export") && (
                 <>
                   <button onClick={csv}>
@@ -1218,6 +1177,8 @@ export default function App() {
             />
           ) : (
             <>
+              <ModuleNavigation operations={hasOperations} analysis={hasAnalysis}/>
+              {hasPeriod&&<ModulePeriod {...{from,to,start,end}} today={day}/>}
               {totals.length > 0 && (
                 <Cards
                   items={[
@@ -1233,23 +1194,6 @@ export default function App() {
                 </p>
               )}
               {k === "move" && <p>Valor local desde la migración v14 al costo promedio de la sede en cada registro. Las filas anteriores conservan solo el saldo reconstruido y el valor global.</p>}
-              {k==="stock"&&<Stock27 key={me.site+"-"+me.id+"-27"} {...{d,me,right,send,busy}}/>}{k==="stock"&&me.Rol!=="Contador físico"&&<><p>Rotación por unidades: salidas netas / promedio diario físico; por defecto últimos 30 días. Requiere acceso a Kardex. Stock máximo = alerta, no límite de ingreso.</p><Inventory26Panel key={me.site+"-"+me.id} {...{d,me,right,send,busy}}/><InventoryReport26 key={me.site+"-"+me.id+"-report"} {...{d,me,right}}/><CountPanel {...{d,right,send,busy}}/></>}
-              {k==="reserve"&&<Reservation27 {...{d,right,send,busy}}/>}{k==="transfer"&&<><Transit27 key={me.site+"-"+me.id+"-transit"} {...{d,me,right,send,busy}}/><TransferRequestPanel key={me.site+"-"+me.id} {...{d,me,right,send,busy}}/>{!me.approvalRequired&&me.Rol==="Administrador"&&<BranchPanel {...{d,me,right,send,busy}}/>}</>}
-              {["report","analysis","due","margin","clinical","lab","sale","purchase","stock","commission","staff","bank","budget","agenda"].includes(k)&&<ReportsPanel {...{k,me,right}}/>}
-              {["staff","attendance","commission"].includes(k)&&<PayrollPanel {...{d,k,right,send,busy,me}}/>}
-              {["journal","period"].includes(k)&&<ApprovalPanel {...{d,me,right,send,busy}}/>}
-              {k==="prod"&&<CatalogPanel {...{d,right,send,busy}}/>}
-              {k==="journal"&&<LedgerPanel {...{me,right}}/>}
-              {k==="rates"&&<><BcrpPanel {...{me,right,send,busy}}/><FxAuditPanel {...{me,right}}/></>}
-              {["report","chart","asset","journal","budget","period","rates"].includes(k)&&<AdvancedPanel {...{d,k,right,send,busy,from,to}}/>}
-              {["doc","sire"].includes(k)&&<FiscalPanel key={me.site+"-"+me.sid+"-"+k} {...{d,k,right,send,busy,view,me}}/>}
-              {["lab","warranty"].includes(k)&&<WorkPanel {...{d,k,right,send,busy,view}}/>}
-              {["treasury","due"].includes(k)&&right("treasury","read")&&<WorkPayments {...{d,right,send,busy}}/>}
-              {["sale","due"].includes(k)&&right("sale","read")&&<SalesPanel {...{d,right,send,busy,view,me}}/>}
-              {k==="purchase"&&<PurchasesPanel {...{d,right,send,busy,view}}/>}
-              {k==="vendor"&&right("purchase","read")&&<DebtPanel {...{d,view}}/>}
-              {["treasury","bank"].includes(k)&&right("treasury","read")&&<TreasuryPanel {...{d,right,send,busy,me}}/>}
-              {k==="cash"&&<CashPanel {...{d,right,send,busy,me}}/>}
               {k === "flow" && (
                 <p>
                   Movimientos por medio de pago. Las tarjetas incluyen cobros
@@ -1263,17 +1207,30 @@ export default function App() {
                   liquidación por trabajador y mes.
                 </p>
               )}
-              {k==="agenda" && <AgendaTools {...{d,me,edit,view,right,label,send,busy}}/>}
-              {k==="pac" && <PatientTools {...{d,view,edit,right,me,segment,setSegment}}/>}
               {k === "family" && (
                 <p className="notice">
                   Vincula fichas existentes. El contacto puede asumir el pago
                   habitual de las compras del paciente.
                 </p>
               )}
-              <Checks {...{ k, d }} />
-              {k==="review" && <Valuation d={d}/>}
-              {k === "audit" && <Events {...{ me }} />}
+              {hasOperations&&<ModuleSection id="operaciones-modulo" title="Operaciones del módulo">
+              {k==="stock"&&<Stock27 key={me.site+"-"+me.id+"-27"} {...{d,me,right,send,busy}}/>}{k==="stock"&&me.Rol!=="Contador físico"&&<><p>Rotación por unidades: salidas netas / promedio diario físico; por defecto últimos 30 días. Requiere acceso a Kardex. Stock máximo = alerta, no límite de ingreso.</p><Inventory26Panel key={me.site+"-"+me.id} {...{d,me,right,send,busy}}/><CountPanel {...{d,right,send,busy}}/></>}
+              {k==="reserve"&&<Reservation27 {...{d,right,send,busy}}/>}{k==="transfer"&&<><Transit27 key={me.site+"-"+me.id+"-transit"} {...{d,me,right,send,busy}}/><TransferRequestPanel key={me.site+"-"+me.id} {...{d,me,right,send,busy}}/>{!me.approvalRequired&&me.Rol==="Administrador"&&<BranchPanel {...{d,me,right,send,busy}}/>}</>}
+              {["staff","attendance","commission"].includes(k)&&<PayrollPanel {...{d,k,right,send,busy,me}}/>}
+              {["journal","period"].includes(k)&&<ApprovalPanel {...{d,me,right,send,busy}}/>}
+              {k==="prod"&&<CatalogPanel {...{d,right,send,busy}}/>}
+              {k==="rates"&&<><BcrpPanel {...{me,right,send,busy}}/></>}
+              {["chart","asset","journal","budget","period","rates"].includes(k)&&<AdvancedPanel {...{d,k,right,send,busy,from,to}}/>}
+              {["doc","sire"].includes(k)&&<FiscalPanel key={me.site+"-"+me.sid+"-"+k} {...{d,k,right,send,busy,view,me}}/>}
+              {["lab","warranty"].includes(k)&&<WorkPanel {...{d,k,right,send,busy,view}}/>}
+              {["treasury","due"].includes(k)&&right("treasury","read")&&<WorkPayments {...{d,right,send,busy}}/>}
+              {["sale","due"].includes(k)&&right("sale","read")&&<SalesPanel {...{d,right,send,busy,view,me}}/>}
+              {k==="purchase"&&<PurchasesPanel {...{d,right,send,busy,view}}/>}
+              {k==="vendor"&&right("purchase","read")&&<DebtPanel {...{d,view}}/>}
+              {["treasury","bank"].includes(k)&&right("treasury","read")&&<TreasuryPanel {...{d,right,send,busy,me}}/>}
+              {k==="cash"&&<CashPanel {...{d,right,send,busy,me}}/>}
+              {k==="agenda" && <AgendaTools {...{d,me,edit,view,right,label,send,busy}}/>}
+              {k==="pac" && <PatientTools {...{d,view,edit,right,me,segment,setSegment}}/>}
               {k === "user" && (
                 <section>
                   <div className="row">
@@ -1330,14 +1287,25 @@ export default function App() {
                   <MaintenancePanel key={me.sid+":"+me.site} me={me} version={db.version}/>
                 </section>
               )}
+              </ModuleSection>}
+              {hasAnalysis&&<ModuleSection id="analisis-modulo" title="Análisis y control">
+               <Checks {...{k,d}}/>
+               {k==="stock"&&me.Rol!=="Contador físico"&&<InventoryReport26 key={me.site+"-"+me.id+"-report"} {...{d,me,right}}/>}
+               {k==="journal"&&<LedgerPanel {...{me,right}}/>}
+               {k==="rates"&&<FxAuditPanel {...{me,right}}/>}
+               {k==="report"&&<AdvancedPanel key={k} {...{d,k,right,send,busy,from,to}}/>}
+               {k==="review"&&<Valuation d={d}/>}
+               {k==="audit"&&<Events {...{me}}/>}
+               <ReportsPanel {...{k,me,right}}/>
+              </ModuleSection>}
               <section className="records-panel" id="registros-modulo" tabIndex={-1}>
-                <div className="records-heading"><h2>Registros de {mod.t.toLocaleLowerCase("es-PE")}</h2><span>{rows.length} resultados</span></div>
+                <div className="records-heading"><h2>Registros de {mod.t.toLocaleLowerCase("es-PE")}</h2><span aria-live="polite">{rows.length.toLocaleString("es-PE")} de {periodRows.length.toLocaleString("es-PE")} registros del periodo</span></div>
                 <div className="tools filters noPrint">
                   <input
                     value={q}
                     onChange={(e) => search(e.target.value)}
                     aria-label="Buscar registros"
-                    placeholder="Buscar o filtrar…"
+                    placeholder="Buscar en estos registros…"
                   />
                   {statuses.length > 0 && (
                     <select
@@ -1351,37 +1319,10 @@ export default function App() {
                       ))}
                     </select>
                   )}
-                  {(d[k][0]?.Fecha ||
-                    [
-                      "chart",
-                      "trial",
-                      "margin",
-                      "staff",
-                      "report",
-                      "flow",
-                      "analysis",
-                    ].includes(k)) && (
-                    <>
-                      <label>Desde
-                      <input
-                        type="date"
-                        aria-label="Fecha desde" max={to || undefined}
-                        value={from}
-                        onChange={(e) => {start(e.target.value); if(to && e.target.value>to)end("");}}
-                      /></label>
-                      <label>Hasta
-                      <input
-                        type="date"
-                        aria-label="Fecha hasta" min={from || undefined}
-                        value={to}
-                        onChange={(e) => {end(e.target.value); if(from && e.target.value && e.target.value<from)start("");}}
-                      /></label>
-                    </>
-                  )}
-                  <button onClick={() => go(k)}>Limpiar</button>
+                  <button type="button" onClick={()=>{search("");filter("");setSegment("");order("");flip(false);}}>Limpiar</button>
                 </div>
                 <Records
-                  key={[k, q, state, segment, from, to].join("/")}
+                  key={[k, q, state, segment, from, to].join("/")} sortKey={sort+":"+reverse}
                   {...{ k, rows, table, view, label, prefs, change }}
                   cols={mod.cols} printable={right(k,"export")}
                 />
