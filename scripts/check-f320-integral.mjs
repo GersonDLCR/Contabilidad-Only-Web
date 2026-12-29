@@ -29,7 +29,7 @@ try{
   assert.equal(state.me.site,id);
   for(const k of modules){assert(Array.isArray(state.db[k]),k);totals[k]+=state.db[k].length;}
   const diag=call({op:'diagnostic42'}).diagnostic;
-  assert.equal(diag.site,id);assert.equal(diag.schema,44);assert(diag.basic);
+  assert.equal(diag.site,id);assert.equal(diag.schema,45);assert(diag.basic);
   assert.equal(diag.rows.length,11);
   for(const row of diag.rows)assert.equal(row.difference,0,'Sede '+id+': '+row.concept);
   reconciliations+=diag.rows.length;

@@ -318,6 +318,37 @@ try{
  await journey.getByLabel("Tipo",{exact:true}).selectOption("rx");await expect(journey.locator(".careTimeline45 button")).toHaveCount(1);
  await page.keyboard.press("Escape");await expect(dialog).toHaveCount(0);
  console.log("F4-05: recepción, historial de cita, seguimiento y trayectoria por paciente.");
+ // F4-06: follow-up, collection queue and cash change calculator (without saving an extra payment).
+ await go("quote");
+ const pipeline=page.locator(".commercial46").filter({has:page.getByRole("heading",{name:"Embudo de cotizaciones"})});
+ await expect(pipeline).toBeVisible();
+ const commercialQuote=pipeline.getByRole("button",{name:"Ver y gestionar",exact:true}).first();
+ await commercialQuote.click();
+ const commercialDetail=dialog.locator(".commercial46").filter({has:dialog.getByRole("heading",{name:"Seguimiento comercial"})});
+ await commercialDetail.getByLabel("Resultado",{exact:true}).selectOption("Contactado");
+ await commercialDetail.getByLabel("Próximo contacto (opcional)").fill(today());
+ await commercialDetail.getByLabel("Nota comercial").fill("Seguimiento ficticio de interfaz");
+ await commercialDetail.getByRole("button",{name:"Guardar seguimiento",exact:true}).click();
+ await expect(dialog).toHaveCount(0);
+ await pipeline.getByLabel("Mostrar",{exact:true}).selectOption("Contactos pendientes");
+ await expect(pipeline).toContainText("Contactado");
+ await go("cash");
+ const cashSummary=page.locator(".commercial46").filter({has:page.getByRole("heading",{name:"Resumen operativo de caja"})});
+ await expect(cashSummary).toContainText("Efectivo esperado");
+ const collections=page.locator(".commercial46").filter({has:page.getByRole("heading",{name:"Cola de cobros"})});
+ await expect(collections).toBeVisible();
+ const collect=collections.getByRole("button",{name:"Registrar cobro",exact:true}).first();
+ if(await collect.count()){
+  await collect.click();
+  await dialog.getByRole("button",{name:"Completar · Efectivo",exact:true}).click();
+  await dialog.getByLabel("Billetes y monedas recibidos S/").fill("100000");
+  await expect(dialog.getByRole("status").filter({hasText:"Vuelto a entregar:"})).toBeVisible();
+  await page.keyboard.press("Escape");await expect(dialog).toHaveCount(0);
+ }
+ for(const w of [390,320]){await page.setViewportSize({width:w,height:844});await width("Caja comercial "+w);}
+ await page.setViewportSize({width:1440,height:900});
+ await shot("f406-caja");
+ console.log("F4-06: embudo, contacto, cola de cobros, resumen por turno y vuelto.");
  await go("stock");
  const inv=await (await ctx.request.get(url+"/api")).json();
  const counted=inv.db.prod.find(p=>p.Categoría!=="Servicio"&&p.Stock>0);

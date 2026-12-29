@@ -1,4 +1,6 @@
 "use client";
+import {QuoteDetail46,QuotePipeline46,Collections46,CashWorkspace46,SalePayments46,ChangeCalculator46} from "./commercial46";
+import {change46} from "../lib/commercial46.mjs";
 import {Reception45,AppointmentDetail45,CareFollowups45} from "./care45";
 import {canAdvanceRole} from "../lib/roles-f401.mjs";
 import {RoleHome} from "./role-home.jsx";
@@ -442,7 +444,7 @@ export default function App() {
     );
   const statuses = [...new Set([...periodRows.map((r) => r.Estado),state].filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
   const hasPeriod = !!db[k][0]?.Fecha || ["chart","trial","margin","staff","report","flow","analysis","stock"].includes(k);
-  const hasOperations = ["stock","staff","attendance","commission","journal","period","prod","rates","chart","asset","budget","doc","sire","lab","warranty","purchase","cash","agenda","rx","clinical","pac","user","branch","config"].includes(k) || (k==="reserve"&&right("reserve","toggle")&&right("reserve","create")) || (k==="transfer"&&right("transfer","interbranch")) || (["sale","due"].includes(k)&&right("sale","read")&&!!d.Cartera17) || (k==="vendor"&&right("purchase","read")) || (["treasury","due","bank"].includes(k) && right("treasury","read"));
+  const hasOperations = ["stock","staff","attendance","commission","journal","period","prod","rates","chart","asset","budget","doc","sire","lab","warranty","purchase","cash","quote","agenda","rx","clinical","pac","user","branch","config"].includes(k) || (k==="reserve"&&right("reserve","toggle")&&right("reserve","create")) || (k==="transfer"&&right("transfer","interbranch")) || (["sale","due"].includes(k)&&right("sale","read")&&!!d.Cartera17) || (k==="vendor"&&right("purchase","read")) || (["treasury","due","bank"].includes(k) && right("treasury","read"));
   const hasAnalysis = availableReports(k,right).length>0 || ["report","journal","rates","review","audit","trial","books","rules","chart"].includes(k) || (k==="stock"&&me.Rol!=="Contador físico"&&right("move","read"));
   function csv() {
     if (!right(k, "export")) return;
@@ -685,6 +687,8 @@ export default function App() {
         {["rx","clinical"].includes(x)&&right(x,"export")&&<ClinicalPrint {...{x,r,d,me}}/>}
         {x==="purchase"&&<PurchaseDetail key={r.id} {...{d,r,right,send,busy}}/>}
         {x==="vendor"&&right("purchase","read")&&<DebtPanel {...{d,view}} vendorId={r.id}/>}
+        {x==="sale"&&<SalePayments46 {...{d,r,right,view}}/>}
+        {x==="quote"&&<QuoteDetail46 key={r.id} {...{r,d,right,send,busy,view,edit}}/>}
         {x==="agenda"&&<AppointmentDetail45 key={r.id} {...{r,d,right,me,send,busy,view,edit}}/>}
         {x === "pac" && <Profile {...{ r, d, view, edit, right, send, busy, me }} />}
         {["books", "journal"].includes(x) && <BookDetail {...{ r, d }} />}
@@ -744,7 +748,7 @@ export default function App() {
               (x !== "order" ||
                 (i === stages.indexOf(r.Estado) + 1 &&
                   r.Estado !== "Cancelada")) &&
-              (x !== "quote" || (r.Estado === "Vigente" && i === 1)) &&
+              x !== "quote" &&
               (x !== "agenda" || (s!=="Cancelada"&&({ Programada: ["Confirmada", "Cancelada"], Confirmada: ["En sala", "Cancelada"], "En sala": ["Atendida", "Cancelada"] }[r.Estado] || []).includes(s))) && (
                 <button key={s} onClick={() => change("state", { Estado: s })}>
                   {s}
@@ -773,7 +777,7 @@ export default function App() {
               Nueva versión
             </button>
           )}
-          {x==="quote"&&r.Estado==="Vigente"&&right("quote","create")&&right("quote","state")&&<button onClick={()=>edit("quote",{...r,id:undefined,Fecha:day,Vigencia:day,RevisionCotizacion32:r.id})}>Revisar cotización</button>}
+          {x==="quote"&&r.Estado==="Vigente"&&right("quote","create")&&right("quote","state")&&<button onClick={()=>edit("quote",{...r,id:undefined,Fecha:day,Vigencia:day,RevisionCotizacion32:r.id})}>{r.Vigencia<day?"Renovar cotización":"Revisar cotización"}</button>}
           {x==="quote"&&(d.RevisionesCotizacion32||[]).filter(q=>q.old_quote===r.id||q.new_quote===r.id).map(q=><p key={q.old_quote}>Revisión {q.old_quote} → {q.new_quote} · {q.reason} · {q.actor}</p>)}
           {x === "quote" &&
             right("pos", "create") &&
@@ -1187,6 +1191,9 @@ export default function App() {
               {["doc","sire"].includes(k)&&<FiscalPanel key={me.site+"-"+me.sid+"-"+k} {...{d,k,right,send,busy,view,me}}/>}
               {["lab","warranty"].includes(k)&&<WorkPanel {...{d,k,right,send,busy,view}}/>}
               {["treasury","due"].includes(k)&&right("treasury","read")&&<WorkPayments {...{d,right,send,busy}}/>}
+              {k==="quote"&&<QuotePipeline46 {...{d,right,view,edit}}/>}
+              {k==="cash"&&<CashWorkspace46 {...{d,right,view,me}}/>}
+              {["sale","due","cash"].includes(k)&&right("sale","read")&&<Collections46 key={k} {...{d,right,view,edit}}/>}
               {["sale","due"].includes(k)&&right("sale","read")&&<SalesPanel {...{d,right,send,busy,view,me}}/>}
               {k==="purchase"&&<PurchasesPanel {...{d,right,send,busy,view}}/>}
               {k==="vendor"&&right("purchase","read")&&<DebtPanel {...{d,view}}/>}
@@ -1454,6 +1461,10 @@ function Editor({ d, x, r, mode, source, busy, send, label, right }) {
         : r.Saldo
       : cents(values.Total || values.Importe || 0);
   const due = total - methods.reduce((s, m) => s + cents(values[m] || 0), 0);
+  const [received,setReceived]=useState("");
+  const cashApplied=cents(values.Efectivo||0),showChange=!foreign&&canCollect&&cashApplied>0&&(x==="pos"||x==="sale"&&mode==="pay");
+  const changeResult=showChange?change46(received,cashApplied):null;
+  const cashTurn=d.cash.find(t=>t.Estado==="Abierto");
   const factorFor=(p,unit)=>unit==="Caja"?p.UnidadesCaja||1:unit==="Par"?p.UnidadesPar||1:1;
   const change = (id, n) =>
     !source && update((ls) =>
@@ -1820,6 +1831,7 @@ function Editor({ d, x, r, mode, source, busy, send, label, right }) {
               ))}
             </div>
             <div className="fields">{Object.entries(payments).map(field)}</div>
+            {showChange&&<ChangeCalculator46 {...{received,setReceived}} applied={cashApplied} turn={cashTurn}/>}
             <p role="status" className={due < 0 ? "error" : "balance"}>
               {due < 0 ? "Exceso de pago" : "Saldo restante"}　
               {fmt(Math.abs(due))}
@@ -1831,6 +1843,7 @@ function Editor({ d, x, r, mode, source, busy, send, label, right }) {
             busy ||
             (foreign && !rate) ||
             (fields.Efectivo && due < 0) ||
+            (showChange&&(changeResult?.valid===false||!cashTurn)) ||
             (cart && (!lines.length || total <= 0))
           }
           className="primary submit"
