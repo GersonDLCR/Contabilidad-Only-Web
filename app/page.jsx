@@ -1,6 +1,7 @@
 "use client";
 import {canAdvanceRole} from "../lib/roles-f401.mjs";
 import {RoleHome} from "./role-home.jsx";
+import {initialWorkspace,canNavigate,canCreateFromHome,queueFor,queueMatches,roleNavigationKey} from "../lib/role-workspace-f403.mjs";
 import {MaintenancePanel} from "./maintenance.jsx";
 import {Stock27,Reservation27,Transit27} from "./inventory-f306r.jsx";
 import {Inventory26Panel,InventoryReport26,TransferRequestPanel} from "./inventory-f306.jsx";
@@ -21,6 +22,7 @@ import {
   ClipboardList,
   PackageCheck,
   Receipt,
+  Star,
   ArrowDownUp,
 } from "lucide-react";
 import { Login, Account, Manage, Branch, Events } from "./access";
@@ -193,7 +195,8 @@ export default function App() {
     [to, end] = useState(""),
     [state, filter] = useState(""),
     [segment,setSegment] = useState(""),
-    [prefs, change] = usePrefs();
+    [workQueue,setWorkQueue] = useState(""),
+    [prefs, change] = usePrefs(session?.me);
   const [cartKey, resetCart] = useState(0);
   const dark = prefs.dark;
   const sid = session?.me?.sid,
@@ -274,19 +277,13 @@ export default function App() {
       set(result);
       if (body) {
         show(null);
-        if (result.login || body.op === "switch" || body.op === "login")
-          go(
-            result.me
-              ? Object.keys(M).find((x) =>
-                  result.me.rights[x]?.includes("read"),
-                )
-              : "home",
-          );
+        if (result.login || body.op === "switch" || body.op === "login" || (result.me&&!canNavigate(result.me,k)))
+          go(initialWorkspace(result.me)||"home",{},result.me);
         else {
           notify(result.proposed?"Solicitud pendiente de aprobación.":result.duplicate?"La operación ya estaba registrada; no se duplicó.":"Cambios guardados");
           setTimeout(() => notify(""), 2300);
           if (body.k === "pos") {
-            go(result.me.rights.sale.length ? "sale" : "pos");
+            go(result.me.rights.sale.length ? "sale" : "pos",{},result.me);
             resetCart((n) => n + 1);
           }
         }
@@ -304,9 +301,7 @@ export default function App() {
       .then((x) => {
         if (x.error) return fail(x.error);
         if (x.me) {
-          const first = Object.keys(M).find((k) =>
-            x.me.rights[k]?.includes("read"),
-          );
+          const first = initialWorkspace(x.me)||"home";
           page(first);
           expand(M[first].g);
         }
@@ -314,24 +309,32 @@ export default function App() {
       })
       .catch(() => fail("No se pudo iniciar el servidor"));
   }, []);
-  function go(x) {
+  function go(x,options={},target=session?.me) {
+    if(target&&!canNavigate(target,x))return;
+    if(!target&&x!=="home")return;
+    const selectedQueue=queueFor(target,options.queue,x);
     page(x);
     expand(M[x].g);
     search("");
     lookup("");
-    show(null);
+    show(options.create&&x!=="pos"&&canCreateFromHome(target,x)?{x,r:{},mode:"save"}:null);
     fail("");
     menu(false);
     order("");
-    start("");
-    end("");
+    flip(false);
+    start(options.from||"");
+    end(options.to||"");
     filter("");
     setSegment("");
-    change({
-      recent: [x, ...(prefs.recent || []).filter((t) => t !== x)].slice(0, 6),
+    setWorkQueue(selectedQueue?.mode==="records"?options.queue:"");
+    if(target&&roleNavigationKey(target)===roleNavigationKey(session?.me)&&x!=="home"&&target.Rol!=="Contador físico")change({
+      recent: [x, ...(prefs.recent || []).filter((t) => t !== x)].slice(0, 8),
     });
     window.scrollTo(0, 0);
-    requestAnimationFrame(()=>document.getElementById("contenido")?.focus({preventScroll:true}));
+    if(!(options.create&&x!=="pos"&&canCreateFromHome(target,x)))requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(options.section&&document.getElementById(options.section))jumpTo(options.section);
+      else document.getElementById("contenido")?.focus({preventScroll:true});
+    }));
   }
   if (!session || session.login)
     return (
@@ -424,7 +427,8 @@ export default function App() {
     ),
     day = today();
   const periodRows = d[k].filter(r=>!r.Fecha||(!from||r.Fecha>=from)&&(!to||r.Fecha<=to));
-  const rows = periodRows.filter(r=>(!state||r.Estado===state)&&(k!=="pac"||!segment||r.Segmento===segment)&&match(r,q.trim(),k));
+  const activeQueue=queueFor(me,workQueue,k);
+  const rows = periodRows.filter(r=>(!state||r.Estado===state)&&(k!=="pac"||!segment||r.Segmento===segment)&&match(r,q.trim(),k)&&(!activeQueue||queueMatches(me,workQueue,k,r,day)));
   if (sort)
     rows.sort(
       (a, b) =>
@@ -882,50 +886,6 @@ export default function App() {
   );
   const dashboard = (
     <>
-      <Cards
-        links={[
-          () => {
-            go("sale");
-            start(day);
-            end(day);
-          },
-          () => go("order"),
-          () => {
-            go("delivery");
-            filter("Lista");
-          },
-          () => {
-            go("pay");
-            start(day);
-            end(day);
-          },
-        ]}
-        items={[
-          [
-            "Ventas de hoy",
-            money(
-              sum(
-                sales.filter((x) => x.Fecha === day),
-                "Total",
-              ),
-            ),
-          ],
-          ["Órdenes activas", active.length],
-          [
-            "Listas para entregar",
-            active.filter((x) => x.Estado === "Lista").length,
-          ],
-          [
-            "Cobros de hoy",
-            money(
-              sum(
-                d.pay.filter((x) => x.Fecha === day && x.Importe > 0),
-                "Importe",
-              ),
-            ),
-          ],
-        ]}
-      />
       <div className="split">
         <Trend
           sales={sales}
@@ -986,6 +946,7 @@ export default function App() {
         <button className="drawer-close" type="button" onClick={()=>menu(false)}><X/> Cerrar menú</button>
         <div className="sidebar-brand"><Logo /><span>Gestión óptica</span></div>
         <nav aria-label="Módulos de Mena" className="sidebar-nav">
+        {me.Rol!=="Contador físico"&&!!prefs.fav?.length&&<div className="sidebar-priority"><small>Favoritos</small>{prefs.fav.filter(can).slice(0,4).map(x=><button type="button" key={x} title={M[x].t} onClick={()=>go(x)}><Star size={15}/><span>{M[x].t}</span></button>)}</div>}
         {areas.map((group, i) => {
           const children = list.filter((x) => M[x].g === i),
             I = icons[i];
@@ -1083,7 +1044,7 @@ export default function App() {
           </div>
           <WorkspaceFinder query={global} setQuery={lookup} allowed={list} modules={M} db={db} match={match} label={label} go={go} view={view}/>
           <div className="header-actions">
-          <Shortcuts {...{ prefs, change, k, d, can, go }} />
+          {me.Rol!=="Contador físico"&&<Shortcuts key={roleNavigationKey(me)} {...{ prefs, change, k, d, can, go }} />}
           {!["Contador físico","Auditor"].includes(me.Rol)&&<NotificationCenter key={me.sid+"-"+me.site} me={me} version={db.version} go={go}/>}
           <button aria-label={dark ? "Activar tema claro" : "Activar tema oscuro"} title="Tema" onClick={() => change({ dark: !dark })}>
             {dark ? <Sun /> : <Moon />}
@@ -1166,7 +1127,7 @@ export default function App() {
             </p>
           )}
           {k === "home" ? (
-            me.Rol==="Administrador"?dashboard:<RoleHome {...{me,d,go}}/>
+            <RoleHome key={roleNavigationKey(me)} {...{me,d,go,prefs,change}}>{me.Rol==="Administrador"?dashboard:null}</RoleHome>
           ) : k === "pos" ? (
             <Editor
               key={cartKey}
@@ -1300,6 +1261,7 @@ export default function App() {
               </ModuleSection>}
               <section className="records-panel" id="registros-modulo" tabIndex={-1}>
                 <div className="records-heading"><h2>Registros de {mod.t.toLocaleLowerCase("es-PE")}</h2><span aria-live="polite">{rows.length.toLocaleString("es-PE")} de {periodRows.length.toLocaleString("es-PE")} registros del periodo</span></div>
+                {activeQueue&&<div className="work-queue-filter noPrint" role="status"><span><strong>Vista de trabajo: {activeQueue.title}</strong><small>{activeQueue.description}</small></span><button type="button" onClick={()=>setWorkQueue("")}><X size={15}/> Quitar filtro</button></div>}
                 <div className="tools filters noPrint">
                   <input
                     value={q}
@@ -1319,10 +1281,10 @@ export default function App() {
                       ))}
                     </select>
                   )}
-                  <button type="button" onClick={()=>{search("");filter("");setSegment("");order("");flip(false);}}>Limpiar</button>
+                  <button type="button" onClick={()=>{search("");filter("");setSegment("");order("");flip(false);setWorkQueue("");}}>Limpiar</button>
                 </div>
                 <Records
-                  key={[k, q, state, segment, from, to].join("/")} sortKey={sort+":"+reverse}
+                  key={[k, q, state, segment, from, to, workQueue].join("/")} sortKey={sort+":"+reverse}
                   {...{ k, rows, table, view, label, prefs, change }}
                   cols={mod.cols} printable={right(k,"export")}
                 />
