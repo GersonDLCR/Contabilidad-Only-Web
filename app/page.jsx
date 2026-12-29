@@ -277,7 +277,7 @@ export default function App() {
       set(result);
       if (body) {
         show(null);
-        if (result.login || body.op === "switch" || body.op === "login" || (result.me&&!canNavigate(result.me,k)))
+        if (result.login || body.op === "switch" || body.op === "switchRole42" || body.op === "login" || (result.me&&!canNavigate(result.me,k)))
           go(initialWorkspace(result.me)||"home",{},result.me);
         else {
           notify(result.proposed?"Solicitud pendiente de aprobación.":result.duplicate?"La operación ya estaba registrada; no se duplicó.":"Cambios guardados");
@@ -1025,7 +1025,7 @@ export default function App() {
             className="sitePicker"
             aria-label="Empresa y sede"
             value={site}
-            disabled={busy}
+            disabled={busy||prefs.favStatus==="Guardando favoritos…"}
             onChange={(e) => {
               if (
                 confirm(
@@ -1061,7 +1061,7 @@ export default function App() {
           </button>
           <div className="who">
             <b>{me.Nombre}</b>
-            <small>{me.Rol}</small>
+            {me.roles?.length>1?<label className="active-profile"><span>Perfil activo</span><select aria-label="Perfil activo" value={me.Rol} disabled={busy||prefs.favStatus==="Guardando favoritos…"} onChange={e=>{if(confirm("¿Cambiar de perfil? Se descartarán los formularios sin guardar.")){resetCart(n=>n+1);send({op:"switchRole42",data:{role:e.target.value}});}}}>{me.roles.map(role=><option key={role}>{role}</option>)}</select></label>:<small>{me.Rol}</small>}
           </div>
           <button title="Cerrar sesión" aria-label="Cerrar sesión" onClick={() => send({ op: "logout" })}>
             <LogOut />
@@ -1069,7 +1069,7 @@ export default function App() {
           </div>
         </header>
         {me.hostedDemo&&<div role="status" className="demo-banner noPrint"><div><strong>Entorno de demostración</strong><span>Datos ficticios · cambios temporales de hasta 2 horas. No ingreses datos reales.</span></div><button disabled={busy} onClick={()=>{if(confirm("¿Descartar todos los cambios de esta copia?"))send({op:"demoReset"});}}>Reiniciar demo</button></div>}
-        <article key={site} id="contenido" tabIndex={-1} aria-busy={busy}>
+        <article key={site+"-"+me.Rol} id="contenido" tabIndex={-1} aria-busy={busy}>
           <RecoveryPanel me={me}/>
           {busy && <div className="operation-status noPrint" role="status">Procesando operación…</div>}
           <div className="row heading">

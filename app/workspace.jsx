@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import {
   Star,
@@ -23,23 +23,36 @@ function displayPrefs(value){
  const rest={...value};delete rest.fav;delete rest.recent;return rest;
 }
 export function usePrefs(me) {
- const scope=roleNavigationKey(me);
- const [stored,setStored]=useState({scope:"",display:{},nav:{fav:[],recent:[]}});
+ const scope=roleNavigationKey(me),sid=me?.sid;
+ const [stored,setStored]=useState({scope:"",sid:"",display:{},nav:{fav:[],recent:[]},status:""});
+ const queue=useRef(Promise.resolve()),sequence=useRef(0);
  useEffect(()=>{
   let active=true;
   const display=displayPrefs(readStored("mena.e02",readStored("lumen.e01")));
-  const nav=scope?readStored(scope):{};
-  queueMicrotask(()=>{if(active)setStored({scope,display,nav});});
+  const nav=cleanNavigation({...readStored(scope),fav:me?.workspace?.fav||[]},me);
+  queueMicrotask(()=>{if(active)setStored(prev=>prev.scope===scope&&prev.sid===sid?{...prev,nav:cleanNavigation(prev.nav,me)}:{scope,sid,display,nav,status:""});});
   return ()=>{active=false;};
- },[scope]);
- const prefs={...stored.display,...cleanNavigation(stored.scope===scope?stored.nav:{},me)};
+ },[scope,sid,me]);
+ const current=cleanNavigation(stored.scope===scope&&stored.sid===sid?stored.nav:{fav:me?.workspace?.fav||[]},me);
+ const prefs={...stored.display,...current,favStatus:stored.scope===scope&&stored.sid===sid?stored.status:""};
  function change(patch){
   const {fav,recent,...displayPatch}=patch;
   const display={...displayPrefs(readStored("mena.e02",stored.display)),...displayPatch};
-  const current=cleanNavigation(scope?readStored(scope,stored.scope===scope?stored.nav:{}):{},me);
   const nav=cleanNavigation({...current,...(fav!==undefined?{fav}:{}),...(recent!==undefined?{recent}:{})},me);
-  setStored({scope,display,nav});
-  try{localStorage.setItem("mena.e02",JSON.stringify(display));if(scope)localStorage.setItem(scope,JSON.stringify(nav));}catch{}
+  setStored({scope,sid,display,nav,status:fav!==undefined?"Guardando favoritos…":prefs.favStatus});
+  try{localStorage.setItem("mena.e02",JSON.stringify(display));if(scope)localStorage.setItem(scope,JSON.stringify({recent:nav.recent}));}catch{}
+  if(fav!==undefined&&scope&&sid){
+   const attempt=++sequence.current;
+   const update=status=>setStored(prev=>prev.scope===scope&&prev.sid===sid&&sequence.current===attempt?{...prev,status}:prev);
+   queue.current=queue.current.catch(()=>{}).then(async()=>{
+    try{
+     const res=await fetch("/api",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({op:"workspacePrefs42",sid,site:me.site,data:{fav:nav.fav}})});
+     const result=await res.json();
+     if(!res.ok||!result.workspace)throw Error("No guardado");
+     update("Favoritos guardados");
+    }catch{update("No se guardaron los favoritos.");}
+   });
+  }
  }
  return [prefs,change];
 }
@@ -97,7 +110,7 @@ export function Shortcuts({ prefs, change, can, go, d, k }) {
         <>
           <div className="catch" onClick={() => toggle("")} />
           <section className="popover">
-            <h3>{open}</h3>
+            <h3>{open}</h3>{open==="Favoritos"&&prefs.favStatus&&<small role="status">{prefs.favStatus}{prefs.favStatus.startsWith("No se")&&<button type="button" onClick={()=>change({fav})}>Reintentar guardado</button>}</small>}
             {open === "Favoritos" && k!=="home" && (
               <button
                 className="pin"

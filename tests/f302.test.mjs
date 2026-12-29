@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {randomBytes} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync,readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {join} from 'node:path';
@@ -31,7 +32,7 @@ test('F3-02: diagnóstico sin creación ni migración; ensayo conserva fuente',t
  assert.throws(()=>inspectDatabase(join(dir,'missing.sqlite')),/inexistente/);
  assert(!existsSync(join(dir,'missing.sqlite')));
  const result=rehearseMigration(path);
- assert.equal(result.before.version,21);assert.equal(result.after.version,41);
+ assert.equal(result.before.version,21);assert.equal(result.after.version,42);
  assert.equal(result.after.indexes-result.before.indexes,30);
  assert(result.aggregatesMatch);assert.deepEqual(readFileSync(path),bytes);
  const before=readFileSync(path);
@@ -50,7 +51,7 @@ test('F3-02: migración v22 conserva operaciones y crea índices por sede',t=>{
  ];
  for(const [q,args,index] of plans)assert(db.prepare('EXPLAIN QUERY PLAN '+q).all(...args).some(r=>r.detail.includes(index)),index);
  db.close();
- const key='F302-Pruebas-Local';execute({op:'setup',Clave:key},'',dir);
+ const key=('Test.F302-'+randomBytes(16).toString('hex'));execute({op:'setup',Clave:key},'',dir);
  const auth=execute({op:'login',Usuario:'admin',Clave:key},'',dir);
  const result=execute({k:'branch',data:{Nombre:auth.body.me.places[0].Nombre,Sede:'Prueba F302'},site:1,sid:auth.body.me.sid,version:auth.body.db.version},auth.cookie,dir);
  assert.equal(result.status,200,result.body.error);
@@ -90,7 +91,7 @@ test('F3-02: respaldo diario corrupto no se acepta ni se sobreescribe',async t=>
  await assert.rejects(dailyBackup(path,dest,now));assert.deepEqual(readFileSync(r.output),bad);
 });
 test('F3-02: cuatro procesos compiten por inventario y no venden stock inexistente',async t=>{
- const {dir}=fixture(t),Clave='F302-Pruebas-Local';
+ const {dir}=fixture(t),Clave=('Test.F302-'+randomBytes(16).toString('hex'));
  execute({op:'setup',Clave},'',dir);let a=execute({op:'login',Usuario:'admin',Clave},'',dir);
  function send(k,data){const r=execute({k,data,site:1,sid:a.body.me.sid,version:a.body.db.version},a.cookie,dir);assert.equal(r.status,200,r.body.error);a.body=r.body;return r.body.db;}
  const p=send('prod',{Nombre:'Producto carga',SKU:'CARGA302',Categoría:'Contacto',Precio:100,Costo:20,Stock:0,Mínimo:1,Máximo:40,Imagen:'Sin foto',Unidad:'Unidad',Activo:'Sí'}).prod[0];
