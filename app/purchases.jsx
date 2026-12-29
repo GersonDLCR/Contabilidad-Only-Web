@@ -1,5 +1,6 @@
 "use client";
 import {useState} from "react";
+import {Delivery47,PurchaseBoard47} from "./logistics47.jsx";
 import {statement29} from "../lib/supplier-statement29.mjs";
 import {today} from "../lib/catalog.mjs";
 const cash=n=>new Intl.NumberFormat("es-PE",{style:"currency",currency:"PEN"}).format((n||0)/100);
@@ -44,8 +45,8 @@ function OfferForm({d,r,send,busy}){
  <div className="purchase-fields">{r.detail.map((l,i)=><label key={l.product}>{label(d,"prod",l.product)} · {l.quantity} u. · precio bruto S/<input name={"Precio"+i} required min=".01" type="number" step=".01"/></label>)}</div>
  <label>Motivo de revisión (obligatorio si proveedor ya cotizó)<input name="MotivoRevision" maxLength="200"/></label><button disabled={busy} className="primary">Guardar cotización</button></form>;
 }
-function Requests({d,right,send,busy,openReceipt}){
- const [active,setActive]=useState(""),[newRequest,setNew]=useState(false),[revision,setRevision]=useState(false);
+function Requests({d,right,send,busy,openReceipt,initialRequest}){
+ const [active,setActive]=useState(initialRequest||""),[newRequest,setNew]=useState(false),[revision,setRevision]=useState(false);
  const requests=d.SolicitudesCompra||[],orders=d.OrdenesCompra||[],r=requests.find(x=>String(x.id)===active);
  const order=orders.find(o=>o.request===r?.id);
  const total=o=>r.detail.reduce((n,l)=>n+(o.detail.find(x=>x.product===l.product)?.price||0)*l.quantity,0);
@@ -65,7 +66,7 @@ function Requests({d,right,send,busy,openReceipt}){
  {r.offers.length>0&&<Grid columns={["Proveedor","Producto","Precio unitario bruto"]} rows={r.offers.flatMap(o=>o.detail.map(l=>[label(d,"vendor",o.vendor),label(d,"prod",l.product),cash(l.price)]))}/>}
  {r.offers.some(o=>o.revisions28?.length)&&<><h4>Historial de cotizaciones anteriores</h4><Grid columns={["Proveedor","Versión anterior","Motivo","Fecha","Actor","Total anterior"]} rows={r.offers.flatMap(o=>(o.revisions28||[]).map(v=>[label(d,"vendor",o.vendor),JSON.parse(v.snapshot).reference,v.reason,v.day,v.actor,cash(total(JSON.parse(v.snapshot)))]))}/></>}{!order&&good(right,"requestPurchase")&&<><h4>Registrar o revisar oferta de proveedor</h4><OfferForm {...{d,r,send,busy}}/></>}
  </>}
- {order&&<><h4>Orden OC-{order.id} · {order.status}</h4><p>{label(d,"vendor",order.vendor)} · {order.days} días de plazo · {order.note}</p>
+ {order&&<><h4>Orden OC-{order.id} · {order.status}</h4><p>{label(d,"vendor",order.vendor)} · {order.days} días de plazo de pago · {order.note}</p><Delivery47 {...{d,order,right,send,busy}}/>
  <Grid columns={["Producto","Pedido","Recibido","Pendiente","Precio unitario"]} rows={order.detail.map(l=>[label(d,"prod",l.product),l.quantity,l.received,l.pending,cash(l.price)])}/>
  {order.cancelled&&<p>Cancelación: {order.cancelled}</p>}{order.closure&&<p>Cierre de pendiente: {order.closure.reason} · {order.closure.actor} · {order.closure.day}</p>}
  {["Emitida","Parcial"].includes(order.status)&&good(right,"create")&&<button className="primary" onClick={()=>openReceipt(String(order.id))}>Recibir orden OC-{order.id}</button>}
@@ -130,11 +131,12 @@ export function DebtPanel({d,view,vendorId=""}){
  <Grid columns={["Proveedor","Compra","Vencimiento","Días de atraso","Original (PEN)","Saldo (PEN)","Detalle"]} rows={rows.sort((a,b)=>a.Vence.localeCompare(b.Vence)).map(p=>[label(d,"vendor",p.Proveedor),p.Factura+" · cuota "+p.seq,p.Vence,Math.max(0,days(p)),cash(p.Total),cash(p.Saldo),<button key={p.id+"-"+p.seq} onClick={()=>view("purchase",d.purchase.find(a=>a.id===p.id))}>Ver compra</button>])}/></section>;
 }
 export function PurchasesPanel({d,right,send,busy,view}){
- const [tab,setTab]=useState("requests"),[selected,setSelected]=useState("");
+ const [tab,setTab]=useState(()=>Array.isArray(d.OrdenesCompra)?"board":"requests"),[selected,setSelected]=useState(""),[request,setRequest]=useState("");
  const orders=d.OrdenesCompra||[],order=orders.find(o=>String(o.id)===selected);
- const tabs=[["requests","Solicitudes y órdenes"],...(good(right,"create")?[["receive","Recepción multilínea"]]:[]),["credits","Anticipos y créditos"],["debt","Deuda por vencer"],["statement","Estado de cuenta"]];
+ const tabs=[...(Array.isArray(d.OrdenesCompra)?[["board","Centro de trabajo"]]:[]),["requests","Solicitudes y órdenes"],...(good(right,"create")?[["receive","Recepción multilínea"]]:[]),["credits","Anticipos y créditos"],["debt","Deuda por vencer"],["statement","Estado de cuenta"]];
  return <section className="inventory-panel purchase-panel"><nav className="tools purchase-tabs" aria-label="Gestión de compras">{tabs.map(([id,t])=><button className={tab===id?"primary":""} type="button" key={id} aria-pressed={tab===id} onClick={()=>setTab(id)}>{t}</button>)}</nav>
- {tab==="requests"&&<Requests {...{d,right,send,busy}} openReceipt={id=>{setSelected(id);setTab("receive");}}/>}
+ {tab==="board"&&<PurchaseBoard47 {...{d,right}} openRequest={id=>{setRequest(String(id));setTab("requests");}} openReceipt={id=>{setSelected(String(id));setTab("receive");}}/>}
+ {tab==="requests"&&<Requests key={request} initialRequest={request} {...{d,right,send,busy}} openReceipt={id=>{setSelected(id);setTab("receive");}}/>}
  {tab==="receive"&&<div className="purchase-layout"><h3>Recepción con comprobante</h3><label>Orden de compra (opcional)<select value={selected} onChange={e=>setSelected(e.target.value)}><option value="">Compra directa sin orden</option>{orders.filter(o=>["Emitida","Parcial"].includes(o.status)).map(o=><option value={o.id} key={o.id}>OC-{o.id} · {label(d,"vendor",o.vendor)} · {o.status}</option>)}</select></label>
  {order&&!["Emitida","Parcial"].includes(order.status)?<p>Esta orden ya fue atendida o cancelada. Selecciona otra orden.</p>:<ReceiveForm key={selected+(order?.detail.map(l=>l.pending).join("-")||"")} {...{d,order,send,busy,right}}/>}</div>}
  {tab==="credits"&&<Credits {...{d,right,send,busy}}/>}

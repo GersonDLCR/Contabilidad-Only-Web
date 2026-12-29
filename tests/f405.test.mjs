@@ -53,5 +53,5 @@ test("F4-05: citas auditadas y seguimiento con evidencia, concurrencia y permiso
  assert(!auth.body.db.Seguimientos45);assert.equal(auth.body.db.rx.length,0);
  const denied=call({op:"careFollowup45",site:auth.body.me.site,sid:auth.body.me.sid,data:{kind:"rx",source:rx.id,state:"Pendiente",revision:rev,reason:"Intento ficticio"}},auth.cookie);
  assert.equal(denied.status,400);
- const db=openDB(dir);try{verifyAll(db);assert.equal(db.prepare("PRAGMA user_version").get().user_version,45);assert.throws(()=>db.exec("DELETE FROM care_followup45"),/protegido/);assert.throws(()=>db.exec("UPDATE appointment_event45 SET reason=''"),/protegido/);}finally{db.close();}
+ const db=openDB(dir);try{verifyAll(db);assert.equal(db.prepare("PRAGMA user_version").get().user_version,46);assert.throws(()=>db.exec("DELETE FROM care_followup45"),/protegido/);assert.throws(()=>db.exec("UPDATE appointment_event45 SET reason=''"),/protegido/);}finally{db.close();}
 });

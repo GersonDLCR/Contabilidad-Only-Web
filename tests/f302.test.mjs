@@ -32,7 +32,7 @@ test('F3-02: diagnóstico sin creación ni migración; ensayo conserva fuente',t
  assert.throws(()=>inspectDatabase(join(dir,'missing.sqlite')),/inexistente/);
  assert(!existsSync(join(dir,'missing.sqlite')));
  const result=rehearseMigration(path);
- assert.equal(result.before.version,21);assert.equal(result.after.version,45);
+ assert.equal(result.before.version,21);assert.equal(result.after.version,46);
  assert.equal(result.after.indexes-result.before.indexes,30);
  assert(result.aggregatesMatch);assert.deepEqual(readFileSync(path),bytes);
  const before=readFileSync(path);

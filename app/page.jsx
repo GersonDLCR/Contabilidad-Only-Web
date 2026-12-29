@@ -79,6 +79,7 @@ import {FiscalPanel,FiscalDetail} from "./fiscal";
 import {WorkPanel,WorkDetail,WorkPayments} from "./laboratory";
 import {SalesPanel,SaleDetail} from "./sales";
 import {PurchasesPanel,PurchaseDetail,DebtPanel} from "./purchases";
+import {SupplierBoard47} from "./logistics47.jsx";
 import { sum, derive } from "../lib/views.mjs";
 const icons = [
   House,
@@ -1196,7 +1197,7 @@ export default function App() {
               {["sale","due","cash"].includes(k)&&right("sale","read")&&<Collections46 key={k} {...{d,right,view,edit}}/>}
               {["sale","due"].includes(k)&&right("sale","read")&&<SalesPanel {...{d,right,send,busy,view,me}}/>}
               {k==="purchase"&&<PurchasesPanel {...{d,right,send,busy,view}}/>}
-              {k==="vendor"&&right("purchase","read")&&<DebtPanel {...{d,view}}/>}
+              {k==="vendor"&&right("purchase","read")&&<><SupplierBoard47 d={d}/><DebtPanel {...{d,view}}/></>}
               {["treasury","bank"].includes(k)&&right("treasury","read")&&<TreasuryPanel {...{d,right,send,busy,me}}/>}
               {k==="cash"&&<CashPanel {...{d,right,send,busy,me}}/>}
               {k==="agenda"&&<Reception45 {...{d,me,edit,view,right,send,busy}}/>}

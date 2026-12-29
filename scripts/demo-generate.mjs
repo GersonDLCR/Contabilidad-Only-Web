@@ -20,7 +20,7 @@ try {
  let state=auth.body,actions=0;
  const d=()=>state.db;
  const send=(k,data={},op,id)=>{
-  const cmd=k==='switch'?{op:'switch',data}: {k,data,...(op?{op}:{}),...(id!==undefined?{id}:{})};
+  const cmd=['switch','saveDelivery47'].includes(k)?{op:k,data}: {k,data,...(op?{op}:{}),...(id!==undefined?{id}:{})};
   const r=execute({site:state.me.site,sid:state.me.sid,version:d().version,...cmd},auth.cookie,dir);
   assert.equal(r.status,200,`Sede ${state.me.site} · ${k}/${op||'save'}: ${r.body.error} · ${JSON.stringify(data)}`);
   state=r.body;actions++;return d();
@@ -96,7 +96,9 @@ try {
   send('purchase',{Motivo:'Demanda ficticia'},'approveRequest15',request.id);
   send('purchase',{Proveedor:vendors[0].id,Vence:day(7),Plazo:15,Referencia:'COT-'+tag,Lineas:[lp]},'offer15',request.id);
   const offer=d().SolicitudesCompra.find(x=>x.id===request.id).offers[0];
-  send('purchase',{Motivo:'Oferta demo'},'order15',offer.id);
+  const order=send('purchase',{Motivo:'Oferta demo'},'order15',offer.id).OrdenesCompra[0];
+  send('saveDelivery47',{order:order.id,revision:null,promise:day(3),reason:'Compromiso ficticio del proveedor demo'});
+  if(site%2===0)send('purchase',{Orden:order.id,TipoDocumento:'Referencia interna',Factura:'OC-DEMO-'+tag,Fecha:today(),Lineas:[{...lp,Cantidad:1}]},'receive15');
   const warrantySale=send('pos',{Fecha:today(),Paciente:people[0].id,Vendedor:staff[0].id,Documento:'Ticket',Detalle:[{product:items[0].id,q:1}],Almacén:w,Transferencia:118}).sale[0];
   send('warranty',{Venta:warrantySale.id,Linea:0,Cantidad:1,Motivo:'Defecto ficticio reportado',Responsable:'Técnico Demo'},'claim18');
   const company=send('pac',{Nombre:'Empresa ficticia fiscal '+tag,Tipo:'Empresa',Identificación:'RUC',Documento:'20987654326',Consentimiento:'Pendiente'}).pac[0];

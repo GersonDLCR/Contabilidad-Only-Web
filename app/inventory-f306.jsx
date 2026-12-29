@@ -1,5 +1,6 @@
 "use client";
 import {useId,useState} from "react";
+import {StockAlerts47} from "./logistics47.jsx";
 import {money,today} from "../lib/catalog.mjs";
 const vals=e=>Object.fromEntries(new FormData(e.currentTarget));
 const Field=({name,label=name,type="text",...props})=><label>{label}<input name={name} type={type} required {...props}/></label>;
@@ -43,7 +44,7 @@ export function InventoryReport26({d,me,right}){
  const cell=x=>'"'+String(x??"").replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"';
  const exportReport=()=>{const headers=["Producto","Familia","Físico","Disponible","Rotación unidades","Punto pedido","Sugerencia","Valor PEN","ABC","Advertencia"];const data=rows.map(r=>[r.name,r.family,r.physical,r.available,r.metrics.Rotación,r.reorder,r.proposal,r.value===null?"":r.value/100,r.abc,r.warning?"Revisar historial":r.reservationShortfall?"Reservas sin cobertura: "+r.reservationShortfall:""]);const url=URL.createObjectURL(new Blob(["\uFEFF"+[headers,...data].map(r=>r.map(cell).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="Mena-inventario-"+report.date+".csv";a.click();URL.revokeObjectURL(url);};
  return <section className="inventory-panel"><h3>Informe histórico y reposición</h3><form className="inventory-form" onSubmit={query}><label>Fecha de corte<input type="date" max={today()} value={date} onChange={e=>setDate(e.target.value)} required/></label><Choice name="Almacén" items={warehouses(d)} value={w} onChange={e=>setW(e.target.value)}/><button>Consultar inventario</button></form>{error&&<p role="alert">{error}</p>}
- {report&&<><p>Rotación física: 30 días. ABC por valor de existencias, no por ingresos. Disponibilidad y sugerencias solo al día actual.</p><label>Familia<select value={family} onChange={e=>setFamily(e.target.value)}><option value="">Todas</option>{[...new Set(report.rows.map(r=>r.family).filter(Boolean))].map(f=><option key={f}>{f}</option>)}</select></label>{right("stock","export")&&<button onClick={exportReport}>Exportar informe CSV</button>}
+ {report&&<><StockAlerts47 {...{d,report,rows}}/><p>Rotación física: 30 días. ABC por valor de existencias, no por ingresos. Disponibilidad y sugerencias solo al día actual.</p><label>Familia<select value={family} onChange={e=>setFamily(e.target.value)}><option value="">Todas</option>{[...new Set(report.rows.map(r=>r.family).filter(Boolean))].map(f=><option key={f}>{f}</option>)}</select></label>{right("stock","export")&&<button onClick={exportReport}>Exportar informe CSV</button>}
  <Table headers={["Producto","Físico","Disponible","Rotación","Punto pedido","Sugerencia","Vence 30d",...(right("journal","read")?["Valor","ABC"]:[]),"Control"]} rows={rows.map(r=>[r.name,r.physical,r.available??"—",r.metrics.Rotación||"—",r.reorder??"—",r.reorder!==null?r.proposal:"—",r.expiring??"—",...(right("journal","read")?[r.value===null?"—":money(r.value),r.abc||"—"]:[]),r.warning?"Revisar historial":r.reservationShortfall?("Reservas sin cobertura: "+r.reservationShortfall):"OK"])}/></>}
  </section>;
 }

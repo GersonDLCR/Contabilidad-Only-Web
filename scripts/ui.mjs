@@ -372,6 +372,10 @@ try{
  console.log("F2-09: conteo físico y aprobación desde navegador; vistas kardex y traslados revisadas.");
 
  await go("purchase");
+ await expect(page.getByRole("heading",{name:"Centro de trabajo de compras"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Evaluación de proveedores"})).toBeVisible();
+ await page.getByRole("button",{name:"Solicitudes y órdenes",exact:true}).click();
+ await page.getByRole("button",{name:"Centro de trabajo",exact:true}).click();
  const buy=await (await ctx.request.get(url+"/api")).json();
  const buyProducts=buy.db.prod.filter(p=>p.Categoría!=="Servicio"&&p.Activo!=="No").slice(0,2);
  await page.getByRole("button",{name:"Recepción multilínea",exact:true}).click();
