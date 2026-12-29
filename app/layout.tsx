@@ -5,6 +5,7 @@ import "./interface.css";
 import "./professional.css";
 import "./role-workspace.css";
 import "./executive44.css";
+import "./care45.css";
 export const metadata = {
   title: "Mena · Gestión óptica",
   description: "Óptica, ventas y administración local",
