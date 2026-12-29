@@ -8,6 +8,7 @@ import {
   Building2,
 } from "lucide-react";
 import { roles, permissions, labels } from "../lib/policy.mjs";
+import {additionalRolesFor} from "../lib/role-combinations-f403r.mjs";
 import {roleDescriptions,legacyRoles} from "../lib/roles-f401.mjs";
 import { modules as M } from "../lib/catalog.mjs";
 const date = (ms) =>
@@ -257,6 +258,8 @@ export function Account({ me, send, busy }) {
 export function Manage({ r, me, send, busy }) {
   const [role, choose] = useState(r.Rol || "Vendedor"),
     [deny, block] = useState(r.deny || []),
+    [additionalRole,setAdditionalRole]=useState(r.additional?.role||""),
+    [additionalDeny,setAdditionalDeny]=useState(r.additional?.deny||[]),
     [err, fail] = useState("");
   const rights = permissions(role);
   return (
@@ -269,6 +272,7 @@ export function Manage({ r, me, send, busy }) {
             data = Object.fromEntries(f);
           data.sites = f.getAll("sites").map(Number);
           data.deny = deny;
+          data.additionalRole=additionalRole;data.additionalDeny=additionalDeny;
           if (role !== "Administrador" && !data.sites.length)
             return fail("Selecciona al menos una sede.");
           fail("");
@@ -299,7 +303,7 @@ export function Manage({ r, me, send, busy }) {
             value={role}
             onChange={(e) => {
               choose(e.target.value);
-              block([]);
+              block([]);setAdditionalRole("");setAdditionalDeny([]);
             }}
           >
             <optgroup label="Perfiles especializados">{roles.filter(a=>!legacyRoles.includes(a)).map(a=><option key={a}>{a}</option>)}</optgroup>
@@ -375,6 +379,7 @@ export function Manage({ r, me, send, busy }) {
               ))}
           </>
         )}
+        {additionalRolesFor(role).length>0&&<section className="account secondary-profile"><h3>Perfil adicional</h3><p>Un perfil activo a la vez, con las mismas sedes. No se combinan permisos.</p><label>Perfil compatible<select value={additionalRole} onChange={e=>{setAdditionalRole(e.target.value);setAdditionalDeny([]);}}><option value="">Ninguno</option>{additionalRolesFor(role).map(a=><option key={a}>{a}</option>)}</select></label>{additionalRole&&<><p>{roleDescriptions[additionalRole]}</p>{Object.entries(permissions(additionalRole)).filter(([,arr])=>arr.length).map(([k,arr])=><div className="rights" key={k}><b>{M[k].t}</b><div className="checks">{arr.map(a=>{const code=k+"."+a;return <label key={a}><input type="checkbox" checked={!additionalDeny.includes(code)&&(a==="read"||!additionalDeny.includes(k+".read"))} disabled={a!=="read"&&additionalDeny.includes(k+".read")} onChange={()=>setAdditionalDeny(prev=>prev.includes(code)?prev.filter(x=>x!==code):[...prev,code])}/>{labels[a]}</label>;})}</div></div>)}</>}</section>}
         {err && <p className="error">{err}</p>}
         <button className="primary submit" disabled={busy}>
           {r.id ? "Guardar y revocar sus sesiones" : "Crear usuario"}

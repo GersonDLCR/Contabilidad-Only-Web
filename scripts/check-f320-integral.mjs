@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {copyFileSync,mkdtempSync,rmSync,readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
-import {createHash} from 'node:crypto';
+import {createHash,randomBytes,scryptSync} from 'node:crypto';
 import {execute} from '../lib/security.mjs';
 import {openDB,verifyAll} from '../lib/sites.mjs';
 
@@ -11,7 +11,10 @@ const dir=mkdtempSync(join(tmpdir(),'mena-final-'));
 const modules=['pac','rx','clinical','order','lab','quote','sale','prod','move','vendor','purchase','pay','expense','chart','journal','doc','staff','Planillas21','SobresFiscales19'];
 try{
  copyFileSync(template,join(dir,'mena.sqlite'));
- const a=execute({op:'login',Usuario:'admin',Clave:'Mena-Demo-2026!'},'',dir);
+ // El verificador sólo modifica una copia aislada y usa una contraseña aleatoria.
+ const password='Test.Integral-'+randomBytes(16).toString('hex'),salt=randomBytes(16).toString('hex');
+ const fixture=openDB(dir);try{fixture.prepare("UPDATE user SET hash=?,salt=? WHERE Usuario='admin'").run(scryptSync(password,salt,32).toString('hex'),salt);fixture.exec("DELETE FROM sessions");}finally{fixture.close();}
+ const a=execute({op:'login',Usuario:'admin',Clave:password},'',dir);
  assert.equal(a.status,200);assert(a.cookie);let state=a.body;
  const places=state.me.places;assert.equal(places.length,4);
  const totals=Object.fromEntries(modules.map(k=>[k,0]));let reconciliations=0;
@@ -26,7 +29,7 @@ try{
   assert.equal(state.me.site,id);
   for(const k of modules){assert(Array.isArray(state.db[k]),k);totals[k]+=state.db[k].length;}
   const diag=call({op:'diagnostic42'}).diagnostic;
-  assert.equal(diag.site,id);assert.equal(diag.schema,41);assert(diag.basic);
+  assert.equal(diag.site,id);assert.equal(diag.schema,42);assert(diag.basic);
   assert.equal(diag.rows.length,11);
   for(const row of diag.rows)assert.equal(row.difference,0,'Sede '+id+': '+row.concept);
   reconciliations+=diag.rows.length;

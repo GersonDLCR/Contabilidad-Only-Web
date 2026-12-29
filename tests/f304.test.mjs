@@ -1,4 +1,5 @@
 import test from "node:test";
+import {randomBytes} from "node:crypto";
 import assert from "node:assert/strict";
 import {mkdtempSync,rmSync,readFileSync,copyFileSync} from "node:fs";
 import {DatabaseSync} from "node:sqlite";
@@ -10,7 +11,7 @@ import {restorePlain,inspectDatabase,rehearseMigration} from "../lib/db-maintena
 import {today} from "../lib/catalog.mjs";
 import {savePreview,readPreview} from "../lib/bcrp-preview.mjs";
 import {parseOfficial,queryOfficial} from "../lib/bcrp.mjs";
-const day=today(),old=new Date(Date.parse(day)-86400000).toISOString().slice(0,10),pw="Prueba-F304-2026!";
+const day=today(),old=new Date(Date.parse(day)-86400000).toISOString().slice(0,10),pw="Test.F304-"+randomBytes(16).toString("hex");
 const fixture=t=>{
  const dir=mkdtempSync(join(tmpdir(),"mena-f304-"));t.after(()=>rmSync(dir,{recursive:true,force:true}));
  execute({op:"setup",Clave:pw},"",dir);
@@ -90,8 +91,8 @@ test("F3-04: migrar plantilla v22 a v23 no toca original ni operaciones en las c
  const legacy=new DatabaseSync(src);legacy.exec("DROP TABLE request23;PRAGMA user_version=22");legacy.close();
  const bytes=readFileSync(src);
  assert.equal(inspectDatabase(src).version,22);
- const result=rehearseMigration(src);assert(result.aggregatesMatch);assert.equal(result.after.version,41);
- restorePlain(src,join(dir,"data"));const db=openDB(join(dir,"data"));assert.equal(db.prepare("PRAGMA user_version").get().user_version,41);
+ const result=rehearseMigration(src);assert(result.aggregatesMatch);assert.equal(result.after.version,42);
+ restorePlain(src,join(dir,"data"));const db=openDB(join(dir,"data"));assert.equal(db.prepare("PRAGMA user_version").get().user_version,42);
  for(const {id} of db.prepare("SELECT id FROM sites").all())assert(scope(db,id).prepare("SELECT count(*) n FROM sale").get().n>=72);
  verifyAll(db);db.close();assert.deepEqual(readFileSync(src),bytes);
 });

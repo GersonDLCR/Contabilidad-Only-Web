@@ -1,4 +1,6 @@
 import test from "node:test";
+import {randomBytes} from "node:crypto";
+import {demoPasswords} from "../lib/security-config.mjs";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -7,9 +9,8 @@ import {today} from "../lib/catalog.mjs";
 import { execute } from "../lib/security.mjs";
 import { openDB, verifyAll } from "../lib/sites.mjs";
 import { connect, load } from "../lib/store.mjs";
-const key = "E03-local-pruebas",
-  temp = "Temporal.Mena123",
-  newKey = "Local.prueba.123";
+const randomTest=()=>"Test.E03-"+randomBytes(16).toString("hex");
+const key=randomTest(),temp=randomTest(),newKey=randomTest();
 function base(t) {
   const dir = mkdtempSync(join(tmpdir(), "mena-e03-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -83,7 +84,7 @@ test("E03 · actualización E02, invalidación de sesiones y rotación de contra
   } finally {
     db.close();
   }
-  const cmd = { op: "login", Usuario: "admin", Clave: "Mena2026!" };
+  const cmd = { op: "login", Usuario: "admin", Clave: demoPasswords[0] };
   assert.equal(execute(cmd, "", dir).body.rotate, true);
   assert.ok(execute({ ...cmd, nueva: key }, "", dir).cookie);
   assert.equal(execute(cmd, "", dir).status, 401);
@@ -419,7 +420,7 @@ test('E07 · variantes, precios, códigos y estado comercial', t=>{
  assert.equal(admin({k:'prod',data:{...data,SKU:'E07-B',Código:'789124'}}).status,400);
  const b=admin({k:'prod',id:p.id,data:{...data,Precio:110,Activo:'No'}});assert.equal(b.status,200,b.body.error);
  const updated=b.body.db.prod.find(x=>x.id===p.id);assert.equal(updated.HistorialPrecios.length,2);assert.equal(updated.Activo,'No');
- const sql=openDB(dir);assert.equal(sql.prepare('PRAGMA user_version').get().user_version,41);verifyAll(sql);sql.close();
+ const sql=openDB(dir);assert.equal(sql.prepare('PRAGMA user_version').get().user_version,42);verifyAll(sql);sql.close();
 });
 test("E03-R · permiso de exportación independiente de lectura", (t) => {
   const { user, session } = start(t);

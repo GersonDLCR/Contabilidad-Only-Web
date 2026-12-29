@@ -80,6 +80,7 @@ try{
  await go("home");
  await home.getByRole("button",{name:"Añadir a favoritos: "+M.pos.t,exact:true}).click();
  await expect(page.locator(".sidebar-priority")).toContainText(M.pos.t);
+ await expect(home.getByRole("status",{name:""}).filter({hasText:"Favoritos guardados"})).toBeVisible();
  await page.reload();
  await expect(page.locator(".professional-home")).toBeVisible();
  await expect(page.locator(".sidebar-priority")).toContainText(M.pos.t);
@@ -434,6 +435,24 @@ try{
    await page.evaluate(()=>scrollTo(0,0));
    await audit("Venta "+w);await shot("venta-"+w);
  }
+ // F4-03-R: authenticated UI switching, isolated favorites and narrow header.
+ const adminState=await (await ctx.request.get(url+"/api")).json();
+ const tempPass="Test.UI-"+randomBytes(16).toString("hex"),newPass="Test.UI-"+randomBytes(16).toString("hex");
+ const created=await ctx.request.post(url+"/api",{data:{k:"user",sid:adminState.me.sid,site:adminState.me.site,version:adminState.db.version,data:{Nombre:"Usuario de prueba multiperfil",Usuario:"ui-f403r",Clave:tempPass,Rol:"Vendedor",additionalRole:"Recepcionista",additionalDeny:[],sites:[adminState.me.site],deny:[]}}});
+ assert.equal(created.status(),200,JSON.stringify(await created.json()));
+ const roleCtx=await browser.newContext({viewport:{width:1440,height:900}});
+ try{
+  const login=await roleCtx.request.post(url+"/api",{data:{op:"login",Usuario:"ui-f403r",Clave:tempPass,nueva:newPass}});
+  assert.equal(login.status(),200);assert.equal((await login.json()).me.Rol,"Vendedor");
+  const rolePage=await roleCtx.newPage();rolePage.on("pageerror",e=>errors.push(e.message));rolePage.on("dialog",d=>d.accept());
+  await rolePage.goto(url);const selector=rolePage.getByRole("combobox",{name:"Perfil activo"});
+  await expect(selector).toHaveValue("Vendedor");
+  await selector.selectOption("Recepcionista");await expect(selector).toHaveValue("Recepcionista");
+  await expect(rolePage.locator(".sidebar-footer")).toContainText("Recepcionista");
+  await rolePage.reload();await expect(selector).toHaveValue("Recepcionista");
+  for(const w of [1440,768,390,320]){await rolePage.setViewportSize({width:w,height:844});await expect(selector).toBeVisible();assert(await rolePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Perfil activo "+w);}
+  await selector.selectOption("Vendedor");await expect(selector).toHaveValue("Vendedor");
+ }finally{await roleCtx.close();}
  assert.deepEqual(errors,[],"Errores JavaScript en navegador");
  console.log("UI: navegación, filtro, ordenamiento, diálogos, teclado, exportación, impresión, tema persistente y adaptación a cuatro anchos correctos.");
 }finally{
