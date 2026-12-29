@@ -1,3 +1,5 @@
+import {useState} from "react";
+import {Executive44} from "./executive44.jsx";
 import { ArrowRight, BarChart3, CalendarDays, ClipboardCheck, Layers3, Package, Receipt, ShieldCheck, Users, Wallet, Wrench, Star, Clock3, Plus, ChevronRight } from "lucide-react";
 import { modules as M, areas, today } from "../lib/catalog.mjs";
 import { roleDescriptions } from "../lib/roles-f401.mjs";
@@ -7,6 +9,9 @@ const icons=[ShieldCheck,CalendarDays,Receipt,Package,Layers3,Wallet,ClipboardCh
 const iconsByModule={lab:Wrench,warranty:Wrench,order:Wrench,delivery:Package,pac:Users};
 export function RoleHome({me,d,go,prefs,change,children}){
  const day=today();
+ const executive=["Administrador","Gerente general","Administrador de sucursal"].includes(me.Rol)&&me.rights.report?.includes("read")&&me.rights.journal?.includes("read");
+ const [mode,setMode]=useState(me.Rol==="Gerente general"?"executive":"daily");
+ const isExecutive=executive&&mode==="executive";
  const model=buildWorkspace(me,d,day,prefs);
  const place=me.places.find(x=>x.id===me.site);
  const pin=k=>change({fav:model.fav.includes(k)?model.fav.filter(x=>x!==k):[k,...model.fav].slice(0,8)});
@@ -17,6 +22,8 @@ export function RoleHome({me,d,go,prefs,change,children}){
    <div><p className="role-eyebrow">{me.Rol} · {place?.Sede}</p><h2>Hola, {me.Nombre}</h2><p>{roleDescriptions[me.Rol]}</p></div>
    <div className="role-home-context"><ShieldCheck aria-hidden="true" size={28}/><span><strong>{place?.Nombre}</strong><small>Datos de la sede activa</small></span></div>
   </section>
+  {executive&&<nav className="exec-view-switch" aria-label="Vistas de inicio"><button type="button" aria-pressed={!isExecutive} onClick={()=>setMode("daily")}>Resumen del día</button><button type="button" aria-pressed={!!isExecutive} onClick={()=>setMode("executive")}>Panel ejecutivo</button></nav>}
+  {isExecutive?<Executive44 key={me.sid+"-"+me.site} {...{me,go}}/>:<>
   {!!model.metrics.length&&<div className="role-indicators" aria-label="Indicadores de la sede">{model.metrics.map(m=><button type="button" key={m.title} onClick={()=>openMetric(m)}><span>{m.title}</span><strong>{m.value}</strong><span className="role-card-link">Consultar <ArrowRight size={14}/></span></button>)}</div>}
   <div className="role-home-grid">
    <section className="role-task-section"><div className="role-block-heading"><div><h3>Acciones de tu puesto</h3><p>Accesos según tus permisos vigentes.</p></div></div>
@@ -34,5 +41,6 @@ export function RoleHome({me,d,go,prefs,change,children}){
   </div>
   {children&&<div className="role-admin-dashboard"><h2>Resumen operativo de la sede</h2>{children}</div>}
   <section className="role-directory"><div className="role-block-heading"><div><h3>Módulos autorizados</h3><p>Organizados por área de trabajo.</p></div></div><div className="role-directory-grid">{model.groups.map(g=><div className="role-directory-group" key={g.title}><h4>{g.title}</h4>{g.links.map(k=><div key={k}><button type="button" onClick={()=>go(k)}>{M[k].t}<ChevronRight size={14}/></button><button type="button" aria-label={(model.fav.includes(k)?"Desmarcar favorito: ":"Marcar favorito: ")+M[k].t} aria-pressed={model.fav.includes(k)} onClick={()=>pin(k)}><Star size={15} fill={model.fav.includes(k)?"currentColor":"none"}/></button></div>)}</div>)}</div></section>
+  </>}
  </div>;
 }
