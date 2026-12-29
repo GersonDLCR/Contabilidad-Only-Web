@@ -62,5 +62,5 @@ test("F4-06: seguimiento de cotización auditado, segregación, cobro parcial y 
  admin(null);admin({k:"branch",data:{Nombre:admin.state().me.places[0].Nombre,Sede:"Ficticia F406"}});
  const branch=admin.state().me.places.find(p=>p.Sede==="Ficticia F406");const second=admin({op:"switch",data:{site:branch.id}});assert.deepEqual(second.SeguimientoCotizaciones46,[]);
  admin({op:"quoteFollowup46",data:{quote:lost.id,kind:"Contactado",reason:"Intento en otra sede",revision:null}},false);
- const db=openDB(dir);try{verifyAll(db);assert.equal(db.prepare("PRAGMA user_version").get().user_version,45);assert.equal(db.prepare("SELECT count(*) n FROM quote_followup46").get().n,3);assert.throws(()=>db.exec("DELETE FROM quote_followup46"),/protegido/);}finally{db.close();}
+ const db=openDB(dir);try{verifyAll(db);assert.equal(db.prepare("PRAGMA user_version").get().user_version,46);assert.equal(db.prepare("SELECT count(*) n FROM quote_followup46").get().n,3);assert.throws(()=>db.exec("DELETE FROM quote_followup46"),/protegido/);}finally{db.close();}
 });

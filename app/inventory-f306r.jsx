@@ -1,5 +1,6 @@
 "use client";
 import {useState} from "react";
+import {TransitBoard47} from "./logistics47.jsx";
 import {money} from "../lib/catalog.mjs";
 const vals=e=>Object.fromEntries(new FormData(e.currentTarget));
 const products=d=>d.prod.filter(p=>p.Categoría!=="Servicio").map(p=>[p.id,p.SKU+" · "+p.Nombre]);
@@ -49,7 +50,7 @@ export function Reservation27({d,right,send,busy}){
 export function Transit27({d,me,right,send,busy}){
  const [dest,setDest]=useState("");if(!right("transfer","interbranch"))return null;
  const action=(op,id)=>e=>{e.preventDefault();send({k:"transfer",op,id,data:vals(e)});};
- return <section className="inventory-panel"><h3>Despacho, tránsito y recepción parcial</h3><form className="inventory-form" onSubmit={action("requestTransit27")}><Select name="Producto" items={products(d)}/><Select name="Origen" items={warehouses(d)}/><Select name="SedeDestino" items={(d.SedesInventario||[]).map(s=>[s.id,s.Sede])} value={dest} onChange={e=>setDest(e.target.value)}/><Select name="Destino" items={(d.SedesInventario||[]).find(s=>String(s.id)===dest)?.Almacenes.map(w=>[w.id,w.Nombre])||[]}/><Field name="Cantidad" type="number" min="1"/><Field name="Motivo"/><Submit busy={busy}>Solicitar despacho separado</Submit></form>
+ return <section className="inventory-panel"><h3>Despacho, tránsito y recepción parcial</h3><TransitBoard47 {...{d,me}}/><form className="inventory-form" onSubmit={action("requestTransit27")}><Select name="Producto" items={products(d)}/><Select name="Origen" items={warehouses(d)}/><Select name="SedeDestino" items={(d.SedesInventario||[]).map(s=>[s.id,s.Sede])} value={dest} onChange={e=>setDest(e.target.value)}/><Select name="Destino" items={(d.SedesInventario||[]).find(s=>String(s.id)===dest)?.Almacenes.map(w=>[w.id,w.Nombre])||[]}/><Field name="Cantidad" type="number" min="1"/><Field name="Motivo"/><Submit busy={busy}>Solicitar despacho separado</Submit></form>
  {(d.Transitos27||[]).map(r=><div key={r.id}><p><b>{r.sku}</b> · {r.origin} → {r.destination} · {r.status} · {r.pending}/{r.quantity} pendientes · {r.document}</p>
  {r.status==="Solicitado"&&r.destination===me.site&&r.proposer!==me.id&&<form className="inventory-form" onSubmit={action("authorizeTransit27",r.id)}><Select name="Decisión" items={pairs(["Autorizar","Rechazar"])}/><Field name="Motivo"/><Submit busy={busy}>Revisar solicitud</Submit></form>}
  {r.status==="Autorizado"&&r.origin===me.site&&<form className="inventory-form" onSubmit={action("dispatchTransit27",r.id)}><Field name="Documento"/><Field name="Series27" required={false}/><Field name="Motivo"/><Submit busy={busy}>Registrar despacho</Submit></form>}
