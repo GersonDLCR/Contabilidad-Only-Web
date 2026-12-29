@@ -269,3 +269,25 @@
   .app .purchase-tabs button:not(.primary) { background:transparent; border-color:transparent; }
   .app .purchase-tabs button:not(.primary):hover { background:var(--panel); border-color:var(--line); }
 }
+
+@media screen {
+  .role-home { display:grid; gap: var(--space); }
+  .role-home > section { margin:0; }
+  .role-welcome { display:flex; align-items:center; justify-content:space-between; gap:24px; background:var(--panel); border-left:4px solid var(--accent); }
+  .role-welcome h2 { font-size:clamp(24px,3vw,34px); margin:6px 0; }
+  .role-welcome p { margin:0; color:var(--muted); }
+  .role-welcome .role-eyebrow { color:var(--accent); font-weight:650; font-size:13px; }
+  .role-welcome > svg { color:var(--accent); flex:none; }
+  .role-indicators,.role-actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:14px; }
+  .role-indicators > button { background:var(--panel); color:var(--ink); border:1px solid var(--line); padding:18px; min-height:132px; text-align:left; display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:8px; }
+  .role-indicators > button > span:first-child { color:var(--muted); }
+  .role-indicators strong { font-size:clamp(23px,2vw,29px); letter-spacing:-.04em; }
+  .role-card-link { display:flex; align-items:center; gap:8px; color:var(--accent); font-size:12px; }
+  .role-actions > button { display:flex; align-items:center; justify-content:flex-start; gap:12px; color:var(--ink); background:var(--wash); border:1px solid var(--line); text-align:left; min-height:80px; padding:14px; }
+  .role-actions button span { display:grid; gap:4px; flex:1; min-width:0; }
+  .role-actions button small { color:var(--muted); font-weight:400; }
+  .role-actions button svg { color:var(--accent); flex:none; }
+  .role-module-links { display:flex; flex-wrap:wrap; gap:10px; }
+  .role-module-links > button { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:10px 13px; }
+  .role-home :is(button):focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+}

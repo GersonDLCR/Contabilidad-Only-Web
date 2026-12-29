@@ -8,6 +8,7 @@ import {
   Building2,
 } from "lucide-react";
 import { roles, permissions, labels } from "../lib/policy.mjs";
+import {roleDescriptions,legacyRoles} from "../lib/roles-f401.mjs";
 import { modules as M } from "../lib/catalog.mjs";
 const date = (ms) =>
   new Date(ms).toLocaleString("es-PE", {
@@ -73,7 +74,7 @@ export function Login({ session, busy, send, error }) {
         {!session && !error && (
           <p role="status">Preparando el entorno local…</p>
         )}
-        {session?.hostedDemo && <p>Cuenta ficticia inicial: admin / Mena-Demo-2026! · No ingreses datos reales.</p>}
+        {session?.hostedDemo && <p>Usa las credenciales de demostración proporcionadas por el administrador. No ingreses datos reales.</p>}
         {session && (
           <form
             onSubmit={(e) => {
@@ -254,7 +255,7 @@ export function Account({ me, send, busy }) {
   );
 }
 export function Manage({ r, me, send, busy }) {
-  const [role, choose] = useState(r.Rol || "Ventas"),
+  const [role, choose] = useState(r.Rol || "Vendedor"),
     [deny, block] = useState(r.deny || []),
     [err, fail] = useState("");
   const rights = permissions(role);
@@ -301,11 +302,11 @@ export function Manage({ r, me, send, busy }) {
               block([]);
             }}
           >
-            {roles.map((a) => (
-              <option key={a}>{a}</option>
-            ))}
+            <optgroup label="Perfiles especializados">{roles.filter(a=>!legacyRoles.includes(a)).map(a=><option key={a}>{a}</option>)}</optgroup>
+            <optgroup label="Perfiles originales (compatibilidad)">{legacyRoles.map(a=><option key={a}>{a}</option>)}</optgroup>
           </select>
         </label>
+        <p className="notice">{roleDescriptions[role]}</p>
         {role === "Administrador" ? (
           <p className="notice">
             Acceso total a todas las empresas y sedes, incluida la gestión de
@@ -458,7 +459,7 @@ export function Events({ me }) {
   const [filter, set] = useState("");
   return (
     <section>
-      <h3>Seguridad · Todas las sedes</h3>
+      <h3>Seguridad · {me.Rol==="Administrador"?"Todas las sedes":"Sede activa"}</h3>
       <p>Últimos 200 eventos. Horario de Lima.</p>
       <input
         placeholder="Filtrar por usuario, evento o referencia"

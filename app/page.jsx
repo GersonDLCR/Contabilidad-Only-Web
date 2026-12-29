@@ -1,4 +1,6 @@
 "use client";
+import {canAdvanceRole} from "../lib/roles-f401.mjs";
+import {RoleHome} from "./role-home.jsx";
 import {MaintenancePanel} from "./maintenance.jsx";
 import {Stock27,Reservation27,Transit27} from "./inventory-f306r.jsx";
 import {Inventory26Panel,InventoryReport26,TransferRequestPanel} from "./inventory-f306.jsx";
@@ -617,7 +619,7 @@ export default function App() {
           />
         )}
         {r.Detalle && tableLines(r)}
-        {["order","lab","warranty"].includes(x)&&<WorkDetail {...{d,x,r,right,send,busy}}/>}
+        {["order","lab","warranty"].includes(x)&&<WorkDetail {...{d,x,r,right,send,busy,me}}/>}
         {x==="asset"&&<ManagedAsset {...{d,r}}/>}
         {x==="doc"&&<FiscalDetail {...{d,r,right,send,busy,me}}/>}
         {x==="sale"&&<SaleDetail {...{d,r,right,send,busy}}/>}
@@ -732,7 +734,7 @@ export default function App() {
           )}
           {def.states.map(
             (s, i) =>
-              !r.Gestion18 && right(x, "state") &&
+              !r.Gestion18 && right(x, "state") && canAdvanceRole(me.Rol,x,s) &&
               s !== r.Estado &&
               (x !== "order" ||
                 (i === stages.indexOf(r.Estado) + 1 &&
@@ -1123,7 +1125,7 @@ export default function App() {
           </div>
           <div className="header-actions">
           <Shortcuts {...{ prefs, change, k, d, can, go }} />
-          {me.Rol!=="Contador físico"&&<NotificationCenter key={me.sid+"-"+me.site} me={me} version={db.version} go={go}/>}
+          {!["Contador físico","Auditor"].includes(me.Rol)&&<NotificationCenter key={me.sid+"-"+me.site} me={me} version={db.version} go={go}/>}
           <button aria-label={dark ? "Activar tema claro" : "Activar tema oscuro"} title="Tema" onClick={() => change({ dark: !dark })}>
             {dark ? <Sun /> : <Moon />}
           </button>
@@ -1205,7 +1207,7 @@ export default function App() {
             </p>
           )}
           {k === "home" ? (
-            dashboard
+            me.Rol==="Administrador"?dashboard:<RoleHome {...{me,d,go}}/>
           ) : k === "pos" ? (
             <Editor
               key={cartKey}
@@ -1232,9 +1234,9 @@ export default function App() {
               )}
               {k === "move" && <p>Valor local desde la migración v14 al costo promedio de la sede en cada registro. Las filas anteriores conservan solo el saldo reconstruido y el valor global.</p>}
               {k==="stock"&&<Stock27 key={me.site+"-"+me.id+"-27"} {...{d,me,right,send,busy}}/>}{k==="stock"&&me.Rol!=="Contador físico"&&<><p>Rotación por unidades: salidas netas / promedio diario físico; por defecto últimos 30 días. Requiere acceso a Kardex. Stock máximo = alerta, no límite de ingreso.</p><Inventory26Panel key={me.site+"-"+me.id} {...{d,me,right,send,busy}}/><InventoryReport26 key={me.site+"-"+me.id+"-report"} {...{d,me,right}}/><CountPanel {...{d,right,send,busy}}/></>}
-              {k==="reserve"&&<Reservation27 {...{d,right,send,busy}}/>}{k==="transfer"&&<><Transit27 key={me.site+"-"+me.id+"-transit"} {...{d,me,right,send,busy}}/><TransferRequestPanel key={me.site+"-"+me.id} {...{d,me,right,send,busy}}/>{!me.approvalRequired&&<BranchPanel {...{d,me,right,send,busy}}/>}</>}
+              {k==="reserve"&&<Reservation27 {...{d,right,send,busy}}/>}{k==="transfer"&&<><Transit27 key={me.site+"-"+me.id+"-transit"} {...{d,me,right,send,busy}}/><TransferRequestPanel key={me.site+"-"+me.id} {...{d,me,right,send,busy}}/>{!me.approvalRequired&&me.Rol==="Administrador"&&<BranchPanel {...{d,me,right,send,busy}}/>}</>}
               {["report","analysis","due","margin","clinical","lab","sale","purchase","stock","commission","staff","bank","budget","agenda"].includes(k)&&<ReportsPanel {...{k,me,right}}/>}
-              {["staff","attendance","commission"].includes(k)&&<PayrollPanel {...{d,k,right,send,busy}}/>}
+              {["staff","attendance","commission"].includes(k)&&<PayrollPanel {...{d,k,right,send,busy,me}}/>}
               {["journal","period"].includes(k)&&<ApprovalPanel {...{d,me,right,send,busy}}/>}
               {k==="prod"&&<CatalogPanel {...{d,right,send,busy}}/>}
               {k==="journal"&&<LedgerPanel {...{me,right}}/>}
@@ -1478,6 +1480,7 @@ function Editor({ d, x, r, mode, source, busy, send, label, right }) {
             ? {...peopleFields,ListaPreferida:"Público/Mayorista/Convenio?"}
             : ["agenda","rx","clinical"].includes(x) ? {...M[x].fields,ProfesionalId:"text?",...(x==="agenda"?{Duración:"qty"}:{})} : x === "prod" ? {...M[x].fields,...productFields,...extraProductFields,Máximo:"qty?"} : ["adjust", "purchase"].includes(x) ? {...M[x].fields, Almacén:"@warehouse?",LotePartida:"text?",VencePartida:"date?",Series27:"text?",...(x==="purchase"?{UnidadCompra:"Base/Caja/Par"}:{})} : mode==="save"&&["reserve","pos"].includes(x)?{...M[x].fields,Almacén:"@warehouse?",...(x==="reserve"?{UnidadOperacion:"Base/Caja/Par",LoteReserva:"text?"}:{Series27:"text?"})}:mode==="save"&&x==="transfer"?{...M[x].fields,UnidadOperacion:"Base/Caja/Par",Series27:"text?"}:M[x].fields;
   const cart = !!fields.Detalle;
+  const canCollect=mode==="pay"||!["pos","purchase"].includes(x)||right(x==="pos"?"sale":"purchase","pay");
   const [values, set] = useState(() =>
     Object.fromEntries(
       Object.entries(fields).map(([f, type]) => {
@@ -1887,7 +1890,8 @@ function Editor({ d, x, r, mode, source, busy, send, label, right }) {
           {foreign&&due>0&&<p>USD: se conserva el flujo de cambio y deuda anterior; no se genera cronograma PEN.</p>}
         </section>}
         {cart && <h2>Total　{fmt(total)}</h2>}
-        {fields.Efectivo && (
+        {fields.Efectivo && !canCollect && <p className="notice">Esta operación quedará pendiente de cobro o pago. El responsable autorizado registrará el movimiento de dinero.</p>}
+        {fields.Efectivo && canCollect && (
           <>
             <h3>
               {mode === "pay"
