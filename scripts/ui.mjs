@@ -490,7 +490,11 @@ try{
  const reports=page.locator("section.inventory-panel").filter({has:page.getByRole("heading",{name:"Estados financieros de gestión"})});
  await reports.getByRole("button",{name:"Flujos",exact:true}).click();await expect(reports.getByRole("columnheader",{name:"Efectivo final"})).toBeVisible();
  await reports.getByRole("button",{name:"Orden y analítica",exact:true}).click();await expect(reports.getByText(/Saldo neto fuera de estados financieros/)).toBeVisible();await audit("Estados financieros");
- await go("asset");await expect(page.getByRole("heading",{name:"Planes de depreciación lineal"})).toBeVisible();
+ const bi=page.locator(".mena-report-panel");await bi.getByLabel("Reporte",{exact:true}).selectOption("commerce53");
+ await bi.getByRole("button",{name:"Generar inteligencia comercial por sede"}).click();
+ await expect(bi.getByRole("heading",{name:"Inteligencia comercial por sede",exact:true})).toBeVisible();
+ await expect(bi.getByRole("heading",{name:"Frecuencia e historial observado",exact:true})).toBeVisible();
+ await width("F4-13 reportes");await go("asset");await expect(page.getByRole("heading",{name:"Planes de depreciación lineal"})).toBeVisible();
  await go("journal");await expect(page.getByRole("heading",{name:"Trazabilidad de asientos"})).toBeVisible();await expect(page.getByRole("heading",{name:"Provisiones controladas"})).toBeVisible();
  await go("review");await expect(page.getByRole("heading",{name:"Conciliación de auxiliares de la sede"})).toBeVisible();
  await go("trial");await expect(page.getByRole("heading",{name:"Control de saldos y movimientos"})).toBeVisible();

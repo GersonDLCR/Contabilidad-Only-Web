@@ -18,7 +18,7 @@ try{
   const rights=permissions('Administrador'),to=today(),from=new Date(Date.parse(to)-89*86400000).toISOString().slice(0,10);
   const names=new Set(scope(db,1).prepare('SELECT Nombre FROM pac').all().map(x=>x.Nombre).filter(x=>x.length>8));
   let max=0;for(const kind of Object.keys(reportRequirements)){
-   const start=performance.now(),data={kind,from,to,scope:['overview','financial'].includes(kind)?'company':'local'};
+   const start=performance.now(),data={kind,from,to,scope:['overview','financial','commerce53'].includes(kind)?'company':'local'};
    const r=buildReport22(id=>scope(db,id),places,1,rights,data),ms=Math.round(performance.now()-start);max=Math.max(max,ms);const str=JSON.stringify(r);
    for(const name of names)assert(!str.includes(name),'Identificador de paciente en reporte');
    assert(r.sections.length&&r.canExport);const x=export22(r,'xlsx'),p=export22(r,'pdf');assert(Buffer.from(x.content,'base64').subarray(0,2).toString()==='PK');assert(Buffer.from(p.content,'base64').subarray(0,4).toString()==='%PDF');
