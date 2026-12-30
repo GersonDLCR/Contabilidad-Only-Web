@@ -65,6 +65,9 @@ try{
  for(const [k,label] of [["lab","Centro de trabajo del laboratorio"],["order","Seguimiento de órdenes ópticas"],["delivery","Cola de retiro y entregas"],["warranty","Cola de garantías y reparaciones"]]){
   await go(k);await expect(page.getByRole("heading",{name:label,exact:true})).toBeVisible();await width("F4-08 "+label);
  }
+ for(const [k,label] of [["staff","Seguimiento de contratos"],["attendance","Control mensual de asistencia"],["commission","Centro de control de planillas"]]){
+  await go(k);await expect(page.getByRole("heading",{name:label,exact:true})).toBeVisible();await width("F4-12 "+label);
+ }
  // F4-03: home work queue, direct action and scoped favorites.
  await go("home");
  const home=page.locator(".professional-home");
