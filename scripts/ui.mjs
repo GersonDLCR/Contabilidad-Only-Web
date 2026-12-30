@@ -448,6 +448,8 @@ try{
  await fiscal.getByRole("button",{name:"Resumen diario",exact:true}).click();await fiscal.getByRole("button",{name:"Consultar",exact:true}).click();await expect(fiscal.getByRole("region",{name:"Resumen agrupado"})).toBeVisible();await audit("Resumen diario de control interno");
  await go("sire");await expect(page.getByRole("heading",{name:"Conciliación tributaria de prueba"})).toBeVisible();
  await expect(page.getByRole("heading",{name:"Calendario de obligaciones"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Control tributario del periodo"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Seguimiento de obligaciones"})).toBeVisible();
  const sireOpen=page.getByRole("button",{name:"Iniciar sesión en SUNAT",exact:true});
  const sireDialog=page.getByRole("dialog",{name:"Iniciar sesión en SUNAT",exact:true});
  await expect(sireOpen).toBeVisible();

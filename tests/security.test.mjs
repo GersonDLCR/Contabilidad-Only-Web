@@ -327,7 +327,7 @@ test("E05 · vínculos y conservación del responsable de venta", (t) => {
   const data = {
     Paciente: a,
     Responsable: b,
-    Fecha: new Date().toISOString().slice(0, 10),
+    Fecha: today(),
     Detalle: [
       { product: d.prod.find((p) => p.Nombre === "Nilo negro").id, q: 1 },
     ],
@@ -468,7 +468,7 @@ test('E07-R · precio especial calculado en servidor y permiso de descuento', t 
  const a=admin({k:'prod',data:{Nombre:'Servicio especial',SKU:'E07-R-A',Código:'E07-R-A',Categoría:'Servicio',Precio:100,Costo:0,Stock:0,Imagen:'Sin foto',Unidad:'Servicio',Mayorista:80,Convenio:90}});
  assert.equal(a.status,200,a.body.error);
  const d=a.body.db,p=d.prod.find(p=>p.SKU==='E07-R-A');
- const Fecha=new Date().toISOString().slice(0,10);
+ const Fecha=today();
  const data={Paciente:d.pac[0].id,Fecha,Vigencia:Fecha,Detalle:[{product:p.id,q:2,Precio:1}],ListaPrecio:'Mayorista'};
  const b=admin({k:'quote',data});assert.equal(b.status,200,b.body.error);assert.equal(b.body.db.quote[0].Total,16000);
  const c=admin({k:'quote',data:{...data,ListaPrecio:'Convenio'}});assert.equal(c.status,200,c.body.error);assert.equal(c.body.db.quote[0].Total,18000);
