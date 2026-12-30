@@ -1,5 +1,6 @@
 "use client";
 import {QuoteDetail46,QuotePipeline46,Collections46,CashWorkspace46,SalePayments46,ChangeCalculator46} from "./commercial46";
+import {visibleWorkspaceFields} from "../lib/workspace-f402.mjs";
 import {change46} from "../lib/commercial46.mjs";
 import {Reception45,AppointmentDetail45,CareFollowups45} from "./care45";
 import {canAdvanceRole} from "../lib/roles-f401.mjs";
@@ -452,7 +453,7 @@ export default function App() {
   const hasAnalysis = availableReports(k,right).length>0 || ["report","journal","rates","review","audit","trial","books","rules","chart","ledger","period"].includes(k) || (k==="stock"&&me.Rol!=="Contador físico"&&right("move","read"));
   function csv() {
     if (!right(k, "export")) return;
-    const cols = ["id", ...mod.cols],
+    const cols = ["id", ...visibleWorkspaceFields(k,mod.cols,can("journal"))],
       cell = (s) =>
         '"' + (/^[\s\u0000-\u001f]*[=+@-]|^[\t\r\n]/.test(s) ? "'" : "") + s.replaceAll('"', '""') + '"';
     const url = URL.createObjectURL(
@@ -473,6 +474,7 @@ export default function App() {
     URL.revokeObjectURL(url);
   }
   function table(x, data, cols = M[x].cols) {
+    cols=visibleWorkspaceFields(x,cols,can("journal"));
     return (
       <div className="overflow" tabIndex={0} role="region" aria-label={"Tabla de " + M[x].t}>
         <table>
@@ -704,6 +706,7 @@ export default function App() {
           {Object.entries(r)
             .filter(
               ([f, v]) =>
+                visibleWorkspaceFields(x,[f],can("journal")).length>0 &&
                 !(
                   x === "rx" &&
                   /^(OD|OI) (Esfera|Cilindro|Eje|Adición|DNP|Altura)$/.test(f)
@@ -874,7 +877,7 @@ export default function App() {
       </>
     );
   }
-  const totals = mod.cols.filter(
+  const totals = visibleWorkspaceFields(k,mod.cols,can("journal")).filter(
     (f) =>
       [
         "Total",
@@ -1165,7 +1168,7 @@ export default function App() {
                   el almacén seleccionado, descontando reservas y lotes vencidos. Las reservas vencidas se liberan automáticamente al acceder a la sede.
                 </p>
               )}
-              {k === "move" && <p>Valor local desde la migración v14 al costo promedio de la sede en cada registro. Las filas anteriores conservan solo el saldo reconstruido y el valor global.</p>}
+              {k === "move" && <p>{can("journal")?"Valor local al costo promedio de la sede en cada registro; las filas anteriores conservan el saldo reconstruido y el valor global.":"Consulta las cantidades y movimientos físicos. Los importes valorizados están reservados a los perfiles con acceso contable."}</p>}
               {k === "flow" && (
                 <p>
                   Movimientos por medio de pago. Las tarjetas incluyen cobros
@@ -1309,7 +1312,7 @@ export default function App() {
                 <Records
                   key={[k, q, state, segment, from, to, workQueue].join("/")} sortKey={sort+":"+reverse}
                   {...{ k, rows, table, view, label, prefs, change }}
-                  cols={mod.cols} printable={right(k,"export")}
+                  cols={visibleWorkspaceFields(k,mod.cols,can("journal"))} printable={right(k,"export")}
                 />
               </section>
             </>

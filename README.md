@@ -1,3 +1,7 @@
+# Óptica Mena · F4-15 — Validación integral por perfiles
+
+[Manual actualizado de los módulos y 18 perfiles](docs/MANUAL_F4.md) · [Cierre F4](docs/F4-15.md) · [Matriz de cobertura](docs/mejoras/CIERRE_F4.csv). Demo ficticia con Node 26 y SQLite, sin MySQL.
+
 # Óptica Mena · Renovación UI/UX
 
 [Guía de cambios visuales y modal SIRE](docs/F3-20-UI.md). Conserva Node 26, SQLite v41, datos ficticios y consulta SIRE opcional.
