@@ -70,6 +70,7 @@ import {
 } from "../lib/catalog.mjs";
 import {StockDetail,CountPanel,BranchPanel,MovementLots} from "./inventory";
 import {TreasuryPanel,CashPanel} from "./treasury";
+import {Trace50,Trial50,Reconcile50,Financial50,Close50} from "./accounting50.jsx";
 import {DueBoard49} from "./treasury49.jsx";
 import {ReportsPanel,availableReports} from "./reports";
 import {WorkspaceFinder,ModuleNavigation,ModuleSection,ModulePeriod,jumpTo} from "./module-workspace.jsx";
@@ -432,7 +433,7 @@ export default function App() {
       (o) => !["Cancelada", "Entregada"].includes(o.Estado),
     ),
     day = today();
-  const periodRows = d[k].filter(r=>!r.Fecha||(!from||r.Fecha>=from)&&(!to||r.Fecha<=to));
+  const periodRows = (k==="review"&&d.ControlContable50 ? d.ControlContable50 : d[k]).filter(r=>!r.Fecha||(!from||r.Fecha>=from)&&(!to||r.Fecha<=to));
   const activeQueue=queueFor(me,workQueue,k);
   const rows = periodRows.filter(r=>(!state||r.Estado===state)&&(k!=="pac"||!segment||r.Segmento===segment)&&match(r,q.trim(),k)&&(!activeQueue||queueMatches(me,workQueue,k,r,day)));
   if (sort)
@@ -448,7 +449,7 @@ export default function App() {
   const statuses = [...new Set([...periodRows.map((r) => r.Estado),state].filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
   const hasPeriod = !!db[k][0]?.Fecha || ["chart","trial","margin","staff","report","flow","analysis","stock"].includes(k);
   const hasOperations = ["order","delivery","stock","staff","attendance","commission","journal","period","prod","rates","chart","asset","budget","doc","sire","lab","warranty","purchase","cash","quote","agenda","rx","clinical","pac","user","branch","config"].includes(k) || (k==="reserve"&&right("reserve","toggle")&&right("reserve","create")) || (k==="transfer"&&right("transfer","interbranch")) || (["sale","due"].includes(k)&&right("sale","read")&&!!d.Cartera17) || (k==="vendor"&&right("purchase","read")) || (["treasury","due","bank"].includes(k) && right("treasury","read"));
-  const hasAnalysis = availableReports(k,right).length>0 || ["report","journal","rates","review","audit","trial","books","rules","chart"].includes(k) || (k==="stock"&&me.Rol!=="Contador físico"&&right("move","read"));
+  const hasAnalysis = availableReports(k,right).length>0 || ["report","journal","rates","review","audit","trial","books","rules","chart","ledger","period"].includes(k) || (k==="stock"&&me.Rol!=="Contador físico"&&right("move","read"));
   function csv() {
     if (!right(k, "export")) return;
     const cols = ["id", ...mod.cols],
@@ -1269,7 +1270,12 @@ export default function App() {
               )}
               </ModuleSection>}
               {hasAnalysis&&<ModuleSection id="analisis-modulo" title="Análisis y control">
-               <Checks {...{k,d}}/>
+               {k!=="review"&&<Checks {...{k,d}}/>}
+               {["journal","books","ledger"].includes(k)&&right("journal","read")&&<Trace50 key={k+me.site} {...{d,from,to,view,right}}/>}
+               {["trial","ledger"].includes(k)&&right("journal","read")&&<Trial50 {...{d,from,to}}/>}
+               {k==="review"&&d.ControlContable50&&<Reconcile50 {...{d,right,go}}/>}
+               {k==="report"&&right("journal","read")&&<Financial50 {...{d,from,to}}/>}
+               {k==="period"&&right("journal","read")&&<Close50 key={me.site} {...{d,right,go}}/>}
                {k==="stock"&&me.Rol!=="Contador físico"&&<InventoryReport26 key={me.site+"-"+me.id+"-report"} {...{d,me,right}}/>}
                {k==="journal"&&<LedgerPanel {...{me,right}}/>}
                {k==="rates"&&<FxAuditPanel {...{me,right}}/>}
