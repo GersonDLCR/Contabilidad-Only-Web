@@ -213,7 +213,7 @@ export default function App() {
     let disposed = false;
     const check = () =>
       fetch("/api?status=1")
-        .then((r) => r.json())
+        .then((r) => {if(!r.ok)throw Error("Comprobación temporal no disponible");return r.json();})
         .then((info) => {
           if (!disposed && (info.sid !== sid || info.site !== site))
             window.location.reload();
@@ -1279,7 +1279,7 @@ export default function App() {
                {k==="rates"&&<FxAuditPanel {...{me,right}}/>}
                {k==="report"&&<AdvancedPanel key={k} {...{d,k,right,send,busy,from,to}}/>}
                {k==="review"&&<Valuation d={d}/>}
-               {k==="audit"&&<Events {...{me}}/>}
+               {k==="audit"&&<Events key={me.sid+"-"+me.site} {...{me}}/>}
                <ReportsPanel {...{k,me,right}}/>
               </ModuleSection>}
               <section className="records-panel" id="registros-modulo" tabIndex={-1}>

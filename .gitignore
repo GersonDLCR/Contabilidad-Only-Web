@@ -39,8 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-/data/*.sqlite*
-/data/respaldos/
+/data/
 
 /evidencia-ui/
 
@@ -49,3 +48,7 @@ next-env.d.ts
 /demo/*.sqlite-shm
 /demo-generada/
 /data-demo/
+
+# Locally generated cryptographic material and encrypted backups.
+*.key
+*.mena
