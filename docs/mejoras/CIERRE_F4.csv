@@ -1,0 +1,19 @@
+﻿Etapa original;Área;Referencia de entrega;Evidencia;Alcance y límites
+E01;Navegación y UX;F4-02, F4-03, F4-03-R;"tests/f402.test.mjs; tests/f403.test.mjs";"Pruebas de lógica; Chromium y dispositivos pendientes"
+E02;Base SQLite y migraciones;F4-03-R, F4-14;"scripts/check-f320-integral.mjs; tests/f403r.test.mjs";"Integridad de copia; Vercel temporal"
+E03;Seguridad, roles y auditoría;F4-01, F4-14, F4-15;"tests/f401.test.mjs; tests/f414.test.mjs; tests/f415.test.mjs";"Permisos y sesión; no auditoría externa"
+E04;Partida doble y moneda;F4-10, F4-15;"tests/f410.test.mjs; tests/f415.test.mjs; tests/f304r.test.mjs";"Conciliaciones y aprobación; datos ficticios"
+E05;Pacientes y privacidad;F4-05;tests/f405.test.mjs;"Consentimiento y trayectoria; no datos reales"
+E06;Historia visual y agenda;F4-05;tests/f405.test.mjs;"Seguimiento; sin diagnóstico automatizado"
+E07;Catálogo y precios;F3-05, F4-07, F4-14;"tests/f415.test.mjs; scripts/check-f320-integral.mjs";Catálogo y costo reservado
+E08;Inventario y almacenes;F4-07, F4-15;"tests/f407.test.mjs; tests/f415.test.mjs";"Kardex y conteo; datos ficticios"
+E09;Compras y proveedores;F4-07, F4-15;"tests/f407.test.mjs; tests/f415.test.mjs";Flujo interdepartamental
+E10;Caja y bancos;F4-06, F4-09, F4-15;"tests/f406.test.mjs; tests/f409.test.mjs; tests/f415.test.mjs";Sin conexión bancaria real
+E11;Ventas y cobranzas;F4-06, F4-15;"tests/f406.test.mjs; tests/f415.test.mjs";Devolución y cobro parcial
+E12;Laboratorio y garantías;F4-08;tests/f408.test.mjs;Calidad, entrega y posventa ficticias
+E13;Tributación y comprobantes;F4-11, F3-19;"tests/f411.test.mjs; scripts/check-f319-demo.mjs";"SIRE oficial opcional; no emisión ni declaración"
+E14;Contabilidad avanzada;F4-04, F4-10;"tests/f404.test.mjs; tests/f410.test.mjs; scripts/check-f320-integral.mjs";"Presupuestos, conciliaciones y cierre; no certificación"
+E15;Personal y planillas;F4-12;tests/f412.test.mjs;"Cálculos de prueba; sin validación laboral oficial"
+E16;Reportes;F4-04, F4-13;"tests/f413.test.mjs; scripts/check-f316-demo.mjs";"Cobertura de tablas y fórmulas; revisión gráfica pendiente"
+E17;Alertas y continuidad;F3-17, F3-18, F4-14;"scripts/check-f317-demo.mjs; scripts/check-f318-recovery.mjs";"Restauración local; Vercel no persistente"
+E18;Validación integral y documentación;F4-15;"npm run verify; scripts/check-f320-integral.mjs; tests/f415.test.mjs";"Aceptación visual pendiente; no certificación de producción"

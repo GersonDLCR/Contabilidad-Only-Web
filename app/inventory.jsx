@@ -48,7 +48,7 @@ export function BranchPanel({d,me,right,send,busy}){
  <label>Almacén de destino<select key={target} name="Destino" required><option value="">Seleccionar…</option>{destinations.find(s=>String(s.id)===target)?.Almacenes.map(w=><option key={w.id} value={w.id}>{w.Nombre}</option>)}</select></label>
  <label>Unidades base<input name="Cantidad" type="number" required min="1" max="1000000" step="1"/></label><label>Motivo<input name="Motivo" required minLength="5" maxLength="200"/></label>
  <p>El destino debe tener un producto activo con el mismo SKU, categoría y unidad base. Se contabilizan salida y entrada en una sola operación.</p><button disabled={busy} className="primary">Confirmar traslado</button></form>}
- {d.TrasladosSedes?.length>0&&<Grid columns={["Fecha","Dirección","SKU","Unidades","Valor transferido","Referencia"]} rows={d.TrasladosSedes.map(t=>[t.day,t.origin===me.site?"Salida → "+(me.places.find(p=>p.id===t.destination)?.Sede||t.destination):"Entrada ← "+(me.places.find(p=>p.id===t.origin)?.Sede||t.origin),t.sku,t.quantity,cash(t.value),t.id])}/>}
+ {d.TrasladosSedes?.length>0&&<Grid columns={["Fecha","Dirección","SKU","Unidades",...(right("journal","read")?["Valor transferido"]:[]),"Referencia"]} rows={d.TrasladosSedes.map(t=>[t.day,t.origin===me.site?"Salida → "+(me.places.find(p=>p.id===t.destination)?.Sede||t.destination):"Entrada ← "+(me.places.find(p=>p.id===t.origin)?.Sede||t.origin),t.sku,t.quantity,...(right("journal","read")?[cash(t.value)]:[]),t.id])}/>}
  </section>;
 }
 export function MovementLots({r}){
