@@ -1,0 +1,18 @@
+.labor52{display:grid;gap:1rem;min-width:0;padding:1.1rem;border:1px solid var(--line,#dce4e6);border-radius:12px;background:var(--panel,#fff);margin-bottom:1rem}
+.labor52 h3,.labor52 h4,.labor52 p{margin:0;line-height:1.55}
+.labor52-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:.8rem}
+.labor52-metrics>div{display:grid;gap:.4rem;padding:.8rem;border:1px solid var(--line,#dce4e6);border-radius:10px;background:var(--wash,#f5f8f9);min-width:0}
+.labor52-metrics strong{font-size:1.2rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.labor52-metrics small{line-height:1.45}
+.labor52-filters{display:flex;flex-wrap:wrap;gap:.75rem;align-items:end}
+.labor52-filters label{display:grid;gap:.35rem;flex:1;min-width:145px}
+.labor52-filters .labor52-check{display:flex;align-items:center;gap:.5rem}
+.labor52-check input{width:auto;height:auto}
+.labor52-scroll{overflow-x:auto;max-width:100%}
+.labor52-scroll table{min-width:650px;width:100%}
+.labor52-scroll td{white-space:normal;overflow-wrap:anywhere}
+.labor52-scroll small{display:block;margin-top:.35rem;white-space:normal;overflow-wrap:anywhere}
+.labor52-scroll p{padding:1rem}
+.labor52-warn{color:#a34b24}
+.labor52-detail{scroll-margin-top:85px;padding:1rem;border:1px solid var(--line,#dce4e6);border-radius:10px;margin-bottom:1rem}
+@media(max-width:620px){.labor52{padding:.8rem}.labor52-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.labor52-metrics strong{font-size:1rem}}

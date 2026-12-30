@@ -1174,9 +1174,7 @@ export default function App() {
               )}
               {k === "commission" && (
                 <p>
-                  La comisión se calcula sobre ventas brutas registradas en el
-                  periodo, excluyendo devoluciones. Solo se permite una
-                  liquidación por trabajador y mes.
+                  La planilla gestionada utiliza tasas de comisión congeladas y ajustes por devolución en PEN. La liquidación histórica es independiente y no puede duplicar la planilla del mismo trabajador y mes.
                 </p>
               )}
               {k === "family" && (
@@ -1188,7 +1186,7 @@ export default function App() {
               {hasOperations&&<ModuleSection id="operaciones-modulo" title="Operaciones del módulo">
               {k==="stock"&&<Stock27 key={me.site+"-"+me.id+"-27"} {...{d,me,right,send,busy}}/>}{k==="stock"&&me.Rol!=="Contador físico"&&<><p>Rotación por unidades: salidas netas / promedio diario físico; por defecto últimos 30 días. Requiere acceso a Kardex. Stock máximo = alerta, no límite de ingreso.</p><Inventory26Panel key={me.site+"-"+me.id} {...{d,me,right,send,busy}}/><CountPanel {...{d,right,send,busy}}/></>}
               {k==="reserve"&&<Reservation27 {...{d,right,send,busy}}/>}{k==="transfer"&&<><Transit27 key={me.site+"-"+me.id+"-transit"} {...{d,me,right,send,busy}}/><TransferRequestPanel key={me.site+"-"+me.id} {...{d,me,right,send,busy}}/>{!me.approvalRequired&&me.Rol==="Administrador"&&<BranchPanel {...{d,me,right,send,busy}}/>}</>}
-              {["staff","attendance","commission"].includes(k)&&<PayrollPanel {...{d,k,right,send,busy,me}}/>}
+              {["staff","attendance","commission"].includes(k)&&<PayrollPanel key={k+me.site+me.id} {...{d,k,right,send,busy,me}}/>}
               {["journal","period"].includes(k)&&<ApprovalPanel {...{d,me,right,send,busy}}/>}
               {k==="prod"&&<CatalogPanel {...{d,right,send,busy}}/>}
               {k==="rates"&&<><BcrpPanel {...{me,right,send,busy}}/></>}
