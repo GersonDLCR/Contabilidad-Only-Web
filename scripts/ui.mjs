@@ -481,13 +481,15 @@ try{
  await expect(page.locator("#registros-modulo")).toBeFocused();
  await audit("Conciliación tributaria");await shot("tributacion-registros");
  console.log("F2-14: perfil, series de prueba y registros locales revisados en navegador.");
- await go("report");await expect(page.getByRole("heading",{name:"Estados financieros de gestión"})).toBeVisible();
+ await go("report");await expect(page.getByRole("heading",{name:"Lectura financiera para decisiones"})).toBeVisible();await expect(page.getByRole("heading",{name:"Estados financieros de gestión"})).toBeVisible();
  const reports=page.locator("section.inventory-panel").filter({has:page.getByRole("heading",{name:"Estados financieros de gestión"})});
  await reports.getByRole("button",{name:"Flujos",exact:true}).click();await expect(reports.getByRole("columnheader",{name:"Efectivo final"})).toBeVisible();
  await reports.getByRole("button",{name:"Orden y analítica",exact:true}).click();await expect(reports.getByText(/Saldo neto fuera de estados financieros/)).toBeVisible();await audit("Estados financieros");
  await go("asset");await expect(page.getByRole("heading",{name:"Planes de depreciación lineal"})).toBeVisible();
- await go("journal");await expect(page.getByRole("heading",{name:"Provisiones controladas"})).toBeVisible();
- await go("period");await expect(page.getByRole("heading",{name:"Cierre y apertura de ejercicios"})).toBeVisible();
+ await go("journal");await expect(page.getByRole("heading",{name:"Trazabilidad de asientos"})).toBeVisible();await expect(page.getByRole("heading",{name:"Provisiones controladas"})).toBeVisible();
+ await go("review");await expect(page.getByRole("heading",{name:"Conciliación de auxiliares de la sede"})).toBeVisible();
+ await go("trial");await expect(page.getByRole("heading",{name:"Control de saldos y movimientos"})).toBeVisible();
+ await go("period");await expect(page.getByRole("heading",{name:"Preparación del cierre mensual"})).toBeVisible();await expect(page.getByRole("heading",{name:"Cierre y apertura de ejercicios"})).toBeVisible();
  await go("rates");await expect(page.getByRole("heading",{name:"Revaluación de documentos USD pendientes"})).toBeVisible();
  await go("budget");await expect(page.getByRole("heading",{name:"Centros de costos y presupuestos mensuales"})).toBeVisible();
  console.log("F2-15: estados financieros y paneles de contabilidad avanzada revisados en navegador.");

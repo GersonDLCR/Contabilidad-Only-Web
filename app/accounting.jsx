@@ -253,12 +253,12 @@ export function Checks({ k, d }) {
   return text ? <p className="notice">{text}</p> : null;
 }
 export function BookDetail({ r, d }) {
-  const rows = d.journal.filter((j) => j.Comprobante === r.Comprobante);
+  const rows = d.journal.filter((j) => r.Comprobante ? j.Comprobante === r.Comprobante : j.id === r.id);
   const name = (c) =>
     c + " " + (d.chart.find((a) => a.Código === c)?.Nombre || "");
   return (
     <>
-      <h3>{r.Comprobante} · Partida doble</h3>
+      <h3>{r.Comprobante || r.id + " · Histórico sin comprobante"} · Partida doble</h3>
       <div style={{ overflowX: "auto" }}>
         <table>
           <thead>
