@@ -74,7 +74,7 @@ test('F2-17 · reportes clínicos y laboratorio agregados; denegación y formato
  const {send,d,login,verify}=fixture(t);
  send({k:'clinical',data:{Paciente:d().pac[0].id,Fecha:today(),Profesional:'Profesional ficticio',Motivo:'INFORMACIÓN PRIVADA',Hallazgos:'INFORMACIÓN PRIVADA',Plan:'Control de prueba'}});
  const c=rep(send,'clinical');assert.equal(c.sections[0].rows.at(-1)[1],1);assert(!JSON.stringify(c).includes('INFORMACIÓN PRIVADA'));
- const lab=rep(send,'laboratory');assert(lab.sections.length===2);
+ const lab=rep(send,'laboratory');assert.deepEqual(lab.sections.slice(0,2).map(s=>s.title),['Estado de trabajos','Seguimiento']);assert(lab.sections.some(s=>s.title==='Carga y vencimientos por laboratorio'));
  const x=rep(send,'financial',{format:'xlsx'}),pdf=rep(send,'financial',{format:'pdf'});
  const xb=Buffer.from(x.content,'base64'),pb=Buffer.from(pdf.content,'base64');assert.equal(xb.subarray(0,2).toString(),'PK');assert(pb.toString('latin1').startsWith('%PDF-1.4'));assert(pb.toString('latin1').includes('xref'));
  assert.equal(x.mime,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');assert.equal(pdf.mime,'application/pdf');
