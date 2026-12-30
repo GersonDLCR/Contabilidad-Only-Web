@@ -47,6 +47,7 @@ next-env.d.ts
 /demo/*.sqlite-wal
 /demo/*.sqlite-shm
 /demo-generada/
+/demo-profesional-generada/
 /data-demo/
 
 # Locally generated cryptographic material and encrypted backups.

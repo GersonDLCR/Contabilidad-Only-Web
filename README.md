@@ -1,3 +1,7 @@
+# Óptica Mena · Demo profesional ampliada
+
+[Usuarios y credenciales ficticias por sede](docs/USUARIOS_DEMO.md) · [Manual F4](docs/MANUAL_F4.md) · [Cobertura y validación de la plantilla](docs/DEMO_PROFESIONAL.md). Para una copia nueva local, `npm run demo:install -- data-nueva`; usa `--historical` sólo para la plantilla histórica de regresión. En Vercel, Reiniciar demo descarta la copia anterior y crea una nueva con el conjunto ampliado. No se cambia la clave privada de acceso de Vercel ni SIRE.
+
 # Óptica Mena · F4-15 — Validación integral por perfiles
 
 [Manual actualizado de los módulos y 18 perfiles](docs/MANUAL_F4.md) · [Cierre F4](docs/F4-15.md) · [Matriz de cobertura](docs/mejoras/CIERRE_F4.csv). Demo ficticia con Node 26 y SQLite, sin MySQL.
