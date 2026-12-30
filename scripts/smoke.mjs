@@ -11,8 +11,8 @@ import { setTimeout as sleep } from "node:timers/promises";
 assert(existsSync(".next/BUILD_ID"), "Ejecuta npm run build primero");
 for(const trace of [".next/server/app/api/route.js.nft.json",".next/server/app/api/status/route.js.nft.json",".next/next-server.js.nft.json"]){
  const files=JSON.parse(readFileSync(trace,"utf8")).files;
- assert(!files.some(f=>/(^|\/)(data|data-demo|demo-generada|evidencia-ui)\//.test(f)&&!f.includes("node_modules/")||/\.(key|mena|pem)$/.test(f)&&!f.includes("node_modules/")), "Archivos privados en traza: "+trace);
- if(trace.endsWith("/api/route.js.nft.json"))assert(files.some(f=>f.endsWith("/demo/mena.sqlite")),"Plantilla ficticia ausente");
+ assert(!files.some(f=>/(^|\/)(data|data-demo|demo-generada|demo-profesional-generada|evidencia-ui)\//.test(f)&&!f.includes("node_modules/")||/\.(key|mena|pem)$/.test(f)&&!f.includes("node_modules/")), "Archivos privados en traza: "+trace);
+ if(trace.endsWith("/api/route.js.nft.json")){assert(files.some(f=>f.endsWith("/demo/professional/manifest.json")),"Manifiesto ficticio ausente");assert(files.some(f=>f.endsWith("/demo/professional/part-00.bin")),"Plantilla ficticia ausente");}
 }
 const dir = mkdtempSync(join(tmpdir(), "mena-"));
 let server, closed;

@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
-const privateFiles=["./data/**","./data-demo/**","./demo-generada/**","./evidencia-ui/**","./**/*.mena","./**/*.key","./**/*.pem","./.env*","./demo/*.sqlite-wal","./demo/*.sqlite-shm"];
+const privateFiles=["./data/**","./data-demo/**","./demo-generada/**","./demo-profesional-generada/**","./evidencia-ui/**","./**/*.mena","./**/*.key","./**/*.pem","./.env*","./demo/*.sqlite-wal","./demo/*.sqlite-shm","./demo/mena.sqlite"];
 const config: NextConfig = {
  devIndicators: false,
  poweredByHeader: false,
- outputFileTracingIncludes: {"/api":["./demo/mena.sqlite"]},
+ outputFileTracingIncludes: {"/api":["./demo/professional/manifest.json","./demo/professional/part-*.bin"]},
  // Runtime databases, backups, evidence and keys are not deployment assets.
  outputFileTracingExcludes: {"/*":privateFiles,"next-server":privateFiles},
  async headers(){return [{source:"/:path*",headers:[

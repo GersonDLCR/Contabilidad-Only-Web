@@ -3,6 +3,8 @@
 **Actualización F4:** consulta el [manual por perfil y módulo](MANUAL_F4.md) para la navegación y los circuitos profesionales nuevos. Esta guía conserva la aceptación histórica.
 
 ## Acceso y entorno
+
+[Directorio de cuentas de prueba por sede y perfil](USUARIOS_DEMO.md).
 1. Abre [la demo](https://contabilidad-gliwy.vercel.app/). Usa la clave privada de acceso configurada en Vercel; no la publiques. Después entra con una cuenta de la plantilla ficticia (administrador inicial: admin, contraseña ficticia indicada en F3-11-R4-VERCEL.md).
 2. Selecciona la sede. La vista, almacenes, numeración y operaciones corresponden a la sede activa; los reportes consolidados sólo incluyen las sedes autorizadas.
 3. No ingreses información real de clientes, recetas, trabajadores o contabilidad. La copia de SQLite de Vercel es temporal; puede desaparecer incluso antes de la expiración. Reiniciar demo descarta los cambios de esa copia. No equivale a restaurar registros reales.

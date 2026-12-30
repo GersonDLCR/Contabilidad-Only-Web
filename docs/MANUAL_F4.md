@@ -4,6 +4,8 @@ Este manual acompaña la demo ficticia de cuatro sedes. No usar datos personales
 
 ## 1. Comenzar a trabajar
 
+Consulta el [directorio de usuarios y credenciales ficticias](USUARIOS_DEMO.md) para ingresar directamente como cualquiera de los perfiles en las cuatro sedes.
+
 1. Abre [Mena](https://contabilidad-gliwy.vercel.app/) y usa la clave privada de acceso a la demo que proporciona su propietario. Entra con tu cuenta ficticia; cambia la clave temporal cuando se solicite.
 2. Comprueba la identidad, el perfil activo y la sede en la cabecera. Cambiar de sede no transfiere registros; cambiar el perfil (si está permitido) cambia el espacio de trabajo y los permisos. No compartas cuentas.
 3. En Resumen del día revisa las tareas y los pendientes. Pulsa un pendiente para abrir el módulo con el filtro correspondiente, o su herramienta de gestión si se trata de una operación compleja.
