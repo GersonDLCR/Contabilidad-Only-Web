@@ -3,12 +3,17 @@ import {request} from "node:http";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { cpSync, existsSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, rmSync, symlinkSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
 assert(existsSync(".next/BUILD_ID"), "Ejecuta npm run build primero");
+for(const trace of [".next/server/app/api/route.js.nft.json",".next/server/app/api/status/route.js.nft.json",".next/next-server.js.nft.json"]){
+ const files=JSON.parse(readFileSync(trace,"utf8")).files;
+ assert(!files.some(f=>/(^|\/)(data|data-demo|demo-generada|evidencia-ui)\//.test(f)&&!f.includes("node_modules/")||/\.(key|mena|pem)$/.test(f)&&!f.includes("node_modules/")), "Archivos privados en traza: "+trace);
+ if(trace.endsWith("/api/route.js.nft.json"))assert(files.some(f=>f.endsWith("/demo/mena.sqlite")),"Plantilla ficticia ausente");
+}
 const dir = mkdtempSync(join(tmpdir(), "mena-"));
 let server, closed;
 try {
@@ -31,7 +36,7 @@ try {
   const url = output.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
   assert(url && output.includes("Ready"), output || "El servidor no inició");
   const get = (path, options) => fetch(url+path, { signal: AbortSignal.timeout(10000), ...options });
-  assert.equal((await get("/")).status, 200);
+  const page=await get("/");assert.equal(page.status,200);assert.equal(page.headers.get("x-frame-options"),"DENY");assert.match(page.headers.get("content-security-policy"),/frame-ancestors/);
   const api = await get("/api");
   assert.equal(api.status, 200);
   assert.match(api.headers.get("cache-control"), /no-store/);
@@ -42,6 +47,9 @@ try {
     "content-type":"application/json", origin:"https://example.invalid"
   }, body:"{}"});
   assert.equal(rejected.status,403);
+  assert.equal((await get("/api",{headers:{"sec-fetch-site":"cross-site"}})).status,403);
+  assert.equal((await get("/api/status",{headers:{"sec-fetch-site":"cross-site"}})).status,403);
+  assert.equal((await get("/api",{method:"POST",headers:{"content-type":"application/jsonx",origin:url},body:"{}"})).status,403);
   const same=await get("/api",{method:"POST",headers:{"content-type":"application/json",origin:url},body:"{}"});
   assert.equal(same.status,200);
   const foreignHost=await new Promise((ok,fail)=>{const r=request(url+"/api",{headers:{host:"untrusted.invalid"}},res=>{res.resume();ok(res.statusCode);});r.on("error",fail);r.end();});
@@ -63,6 +71,9 @@ try {
   assert(!sales.data.me.rights.prod.includes("export"));
   assert.deepEqual(sales.data.me.events,[]);
   assert.deepEqual(sales.data.db.user,[]);
+  const date=new Intl.DateTimeFormat("sv-SE",{timeZone:"America/Lima"}).format(new Date());
+  const audit=await post({op:"audit54",sid:me.sid,site:me.site,data:{from:date,to:date,scope:"site"}},admin.cookie);assert(audit.data.audit.rows.length>0);
+  const denied=await get("/api",{method:"POST",headers:{"content-type":"application/json",cookie:sales.cookie},body:JSON.stringify({op:"audit54",sid:sales.data.me.sid,site:sales.data.me.site,data:{from:date,to:date}})});assert.equal(denied.status,400);
   const status=await get("/api/status",{headers:{cookie:sales.cookie}});
   assert.equal((await status.json()).sid,sales.data.me.sid);
   console.log("HTTP: Ventas con lectura de productos, sin permiso de exportación ni historial administrativo.");

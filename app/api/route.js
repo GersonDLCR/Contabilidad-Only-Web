@@ -4,8 +4,9 @@ import {sire37} from "../../lib/sire37.mjs";
 import {savePreview,readPreview} from "../../lib/bcrp-preview.mjs";
 import {queryOfficial} from "../../lib/bcrp.mjs";
 import {localOrigin} from "../../lib/local-http.mjs";
-import { readCommand } from "../../lib/http-limit.mjs";
+import { readCommand,allowRead,jsonMedia } from "../../lib/http-limit.mjs";
 import { execute } from "../../lib/security.mjs";
+import {openDB} from "../../lib/sites.mjs";
 export const runtime = "nodejs";
 const privateHeaders={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer"};
 const reject=(error,status=403)=>Response.json({error},{status,headers:privateHeaders});
@@ -13,11 +14,11 @@ const demoGate=(notice)=>Response.json({login:true,hostedDemo:true,demoGate:true
 const directory=req=>hostedDemo()?demoDirectory(req.cookies.get("mena_demo")?.value):"data";
 function handle(req, cmd, dir="data") {
   try {
-    const { body, cookie, status } = execute(
+    const { body, cookie, status, purgeSire=[] } = execute(
       cmd,
       req.cookies.get("mena")?.value,dir,
     );
-    if(cmd?.sid&&status===200&&["logout","switch","password","factor","renewRescue"].includes(cmd.op))sire37.purge(cmd.sid);
+    for(const sid of purgeSire)sire37.purge(sid);
     const headers = {...privateHeaders};
     if (cookie !== undefined)
       headers["Set-Cookie"] =
@@ -36,9 +37,10 @@ function handle(req, cmd, dir="data") {
   }
 }
 export function GET(req) {
-  if(!localOrigin(req))return reject(hostedDemo()?"Demo no configurada o dominio no autorizado.":"Acceso local únicamente.");
+  if(req.headers.get("sec-fetch-site")==="cross-site"||!localOrigin(req))return reject(hostedDemo()?"Demo no configurada o dominio no autorizado.":"Acceso local únicamente.");
+  if(!allowRead(req.cookies.get("mena")?.value))return Response.json({error:"Demasiadas consultas. Espera un minuto."},{status:429,headers:{...privateHeaders,"Retry-After":"60"}});
   const dir=directory(req);
-  if(req.nextUrl.searchParams.get("status")==="1")return dir?sessionStatus(req,dir):Response.json({},{headers:privateHeaders});
+  if(req.nextUrl.searchParams.get("status")==="1"){try{return dir?sessionStatus(req,dir):Response.json({},{headers:privateHeaders});}catch{return reject("Sesión temporalmente no disponible.",503);}}
   if(!dir)return demoGate("Abre una copia temporal con tu clave de acceso demo.");
   return handle(req,undefined,dir);
 }
@@ -47,7 +49,7 @@ export async function POST(req) {
   const expected=localOrigin(req);
   const sameOrigin=expected && (hostedDemo()?origin===expected:(!origin || origin===expected));
   if (
-    !req.headers.get("content-type")?.startsWith("application/json") ||
+    !jsonMedia(req.headers.get("content-type")) ||
     req.headers.get("sec-fetch-site") === "cross-site" ||
     !sameOrigin
   )
@@ -69,7 +71,7 @@ export async function POST(req) {
       }catch{return reject("No se pudo preparar la copia temporal. Comprueba la plantilla o reintenta más tarde.",503);}
     }
     if(cmd.op==="demoReset"){
-      if(dir){try{const old=await sessionStatus(req,dir).json();if(old.sid)sire37.purge(old.sid);}catch{/* TTL also bounds memory */}}
+      if(dir){try{const db=openDB(dir);try{for(const {sid} of db.prepare("SELECT sid FROM sessions").all())sire37.purge(sid);}finally{db.close();}}catch{/* TTL also bounds memory */}}
       destroyDemo(dir);
       const response=demoGate("Copia descartada. Puedes comenzar otra.");
       response.headers.append("Set-Cookie",demoCookie("",0));

@@ -494,7 +494,7 @@ try{
  await bi.getByRole("button",{name:"Generar inteligencia comercial por sede"}).click();
  await expect(bi.getByRole("heading",{name:"Inteligencia comercial por sede",exact:true})).toBeVisible();
  await expect(bi.getByRole("heading",{name:"Frecuencia e historial observado",exact:true})).toBeVisible();
- await width("F4-13 reportes");await go("asset");await expect(page.getByRole("heading",{name:"Planes de depreciación lineal"})).toBeVisible();
+ await width("F4-13 reportes");await go("audit");await expect(page.getByRole("heading",{name:"Bitácora de seguridad y operaciones"})).toBeVisible();await page.getByRole("button",{name:"Consultar auditoría"}).click();await expect(page.getByRole("status").filter({hasText:/Página 1/})).toBeVisible();await go("asset");await expect(page.getByRole("heading",{name:"Planes de depreciación lineal"})).toBeVisible();
  await go("journal");await expect(page.getByRole("heading",{name:"Trazabilidad de asientos"})).toBeVisible();await expect(page.getByRole("heading",{name:"Provisiones controladas"})).toBeVisible();
  await go("review");await expect(page.getByRole("heading",{name:"Conciliación de auxiliares de la sede"})).toBeVisible();
  await go("trial");await expect(page.getByRole("heading",{name:"Control de saldos y movimientos"})).toBeVisible();

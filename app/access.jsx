@@ -10,7 +10,7 @@ import {
 import { roles, permissions, labels } from "../lib/policy.mjs";
 import {additionalRolesFor} from "../lib/role-combinations-f403r.mjs";
 import {roleDescriptions,legacyRoles} from "../lib/roles-f401.mjs";
-import { modules as M } from "../lib/catalog.mjs";
+import { modules as M,today } from "../lib/catalog.mjs";
 const date = (ms) =>
   new Date(ms).toLocaleString("es-PE", {
     timeZone: "America/Lima",
@@ -461,48 +461,33 @@ export function Branch({ r, me, send, busy }) {
   );
 }
 export function Events({ me }) {
-  const [filter, set] = useState("");
-  return (
-    <section>
-      <h3>Seguridad · {me.Rol==="Administrador"?"Todas las sedes":"Sede activa"}</h3>
-      <p>Últimos 200 eventos. Horario de Lima.</p>
-      <input
-        placeholder="Filtrar por usuario, evento o referencia"
-        value={filter}
-        onChange={(e) => set(e.target.value)}
-      />
-      <div className="overflow" style={{ maxHeight: 310 }}>
-        <table>
-          <thead>
-            <tr>
-              {["Fecha", "Usuario", "Evento", "Sede", "Referencia"].map((x) => (
-                <th key={x}>{x}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {me.events
-              .filter((e) =>
-                Object.values(e)
-                  .join(" ")
-                  .toLowerCase()
-                  .includes(filter.toLowerCase()),
-              )
-              .map((e) => (
-                <tr key={e.id}>
-                  <td>{date(e.at.replace(" ", "T") + "Z")}</td>
-                  <td>{e.actor}</td>
-                  <td>{e.action}</td>
-                  <td>
-                    {me.places.find((p) => p.id === e.site)?.Sede || "Global"}
-                  </td>
-                  <td>{e.ref}</td>
-                </tr>
-              ))}
-          </tbody>
-        </table>
-      </div>
-      <h3>Operaciones de la sede actual</h3>
-    </section>
-  );
+ const [query,setQuery]=useState(""),[from,setFrom]=useState(()=>new Date(Date.parse(today())-29*86400000).toISOString().slice(0,10)),[to,setTo]=useState(today),[scope,setScope]=useState("site"),[result,setResult]=useState(null),[history,setHistory]=useState([null]),[pending,setPending]=useState(false),[error,setError]=useState("");
+ const change=setter=>e=>{setter(e.target.value);setResult(null);setHistory([null]);setError("");};
+ const search=async(before=null,trail=[null])=>{
+  if(pending)return;setPending(true);setError("");
+  try{
+   const res=await fetch("/api",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({op:"audit54",sid:me.sid,site:me.site,data:{from,to,query,scope,before}})});
+   const body=await res.json();if(!res.ok||!body.audit)throw Error(body.error||"Sesión no disponible. Recarga la página.");
+   setResult(body.audit);setHistory(trail);
+  }catch(e){setError(e.message);}finally{setPending(false);}
+ };
+ const rows=result?result.rows:me.events.filter(e=>scope==="all"||e.site===me.site).slice(0,50);
+ return <section className="inventory-panel">
+  <h3>Bitácora de seguridad y operaciones</h3>
+  <p>Consulta registros protegidos por fecha, usuario, evento o referencia. Las fechas se interpretan en horario de Lima. No permite editar ni eliminar eventos.</p>
+  <form className="inventory-form noPrint" onSubmit={e=>{e.preventDefault();search();}}>
+   <label>Desde<input type="date" required disabled={pending} value={from} onChange={change(setFrom)}/></label>
+   <label>Hasta<input type="date" required disabled={pending} value={to} onChange={change(setTo)}/></label>
+   {me.Rol==="Administrador"&&<label>Alcance<select value={scope} disabled={pending} onChange={change(setScope)}><option value="site">Sede activa</option><option value="all">Todas las sedes y eventos globales</option></select></label>}
+   <label>Buscar<input type="search" value={query} disabled={pending} maxLength={100} onChange={change(setQuery)} placeholder="Usuario, evento o referencia"/></label>
+   <button className="primary" disabled={pending}>{pending?"Consultando…":"Consultar auditoría"}</button>
+  </form>
+  {error&&<p role="alert" className="notice">{error}</p>}
+  <p role="status">{result?"Página "+history.length+" · "+rows.length+" eventos":"Vista rápida de hasta 50 eventos recientes; consulta para aplicar los filtros a todo el historial."}</p>
+  <div className="overflow" role="region" aria-label="Registros de auditoría" tabIndex={0}><table><thead><tr>{["Fecha","Usuario","Evento","Sede","Referencia"].map(x=><th key={x} scope="col">{x}</th>)}</tr></thead><tbody>
+   {rows.map(e=><tr key={e.id}><td>{date(e.at.replace(" ","T")+"Z")}</td><td>{e.actor}</td><td>{e.action}</td><td>{me.places.find(p=>p.id===e.site)?.Sede||(e.site===null?"Global":"Sede "+e.site)}</td><td>{e.ref}</td></tr>)}
+  </tbody></table></div>
+  {!rows.length&&<p>No hay eventos para esta consulta.</p>}
+  {result&&<div className="tools noPrint"><button type="button" disabled={pending||history.length===1} onClick={()=>search(history.at(-2),history.slice(0,-1))}>Anterior</button><button type="button" disabled={pending||result.next===null} onClick={()=>search(result.next,[...history,result.next])}>Siguiente</button></div>}
+ </section>;
 }
